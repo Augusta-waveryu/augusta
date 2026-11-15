@@ -9,7 +9,7 @@ export async function GET() {
     '',
     `> ${SITE.tagline}。${SITE.description}`,
     '',
-    'Augusta，网名 waveryu，在广州，做企业 AI 落地服务。本站内容均为本人原创的观察、思考与学习记录。',
+    'Waveryu，别名 Augusta，在广州，做企业 AI 落地服务。本站内容均为本人原创的观察、思考与学习记录。',
     '',
     '## 文章',
     ...(posts.length

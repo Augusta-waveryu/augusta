@@ -33,6 +33,7 @@ function quality(a){
   ${a.mistakes.length?a.mistakes.map(w=>`<div class="miss"><div><b lang="en">${escape(w.en)}</b>
    <small>${escape(w.zh)}</small></div><span>${w.children} 人 · 错 ${w.misses} 次</span></div>`).join(''):
    '<small>'+(a.attempts?'已记录的回忆与填空都答对了。':'有了回忆和填空记录后，就能看到需要一起复习的词。')+'</small>'}
+  ${a.legacyMisses?'<small>已补入 '+a.legacyMisses+' 条旧错题。每人每词只补有日期的最近一次，未计入正确率。</small>':''}
   <h4>每周挑战</h4>
   <div class="challengeRows">${a.challenges.map(c=>`<div><b>第 ${c.week} 周</b>
    <span>${c.participants} / ${a.children} 人完成</span>

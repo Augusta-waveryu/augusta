@@ -107,3 +107,18 @@ test('A solved due word counts immediately; extra story and multi-device merge p
  await assert.rejects(save({...s,activity:{[date]:1}},2),{status:400});
  await assert.rejects(save({...s,reviewed:{[date]:['garbage']}},2),{status:400});
 });
+test('Dated legacy mistakes appear once without inventing attempts or double counting a retry',async()=>{
+ const {join,save,race,stats}=await setup();await join();
+ const error={last:'hidden',count:12,date,mode:'gap',passed:true};
+ const s={...fresh(),race,mistakes:{'r4-8':error,'p-166':{...error,date:date-15}}};
+ await save(s);
+ const a=await stats();
+ assert.deepEqual([a.legacyMisses,a.attempts,a.activeToday,a.mistakes.length,a.mistakes[0].misses],[1,0,1,1,1]);
+ assert.ok(!JSON.stringify(a).includes('hidden'));
+ s.history={[crypto.randomUUID()]:[date,'r4-8','gap','hidden',false],
+  [crypto.randomUUID()]:[date,'r4-8','retry','hidden',false]};
+ await save(s,1);
+ const b=await stats();
+ assert.deepEqual([b.legacyMisses,b.attempts,b.mistakes[0].misses],[0,1,1]);
+ assert.deepEqual(await stats(),b);
+});

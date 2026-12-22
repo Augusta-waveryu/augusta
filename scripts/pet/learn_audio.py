@@ -1,5 +1,20 @@
 """Play real files to their end. Accelerate only the long regression runs."""
+def silent(page):
+    """Mute before the first play and intercept OS speech only in Playwright."""
+    page.add_init_script("""{
+      const proto=HTMLMediaElement.prototype, play=proto.play;
+      proto.play=function(){
+        this.defaultMuted=true;this.muted=true;this.volume=0;
+        if(!this.muted||this.volume!==0) throw Error("Cannot silence audio");
+        return play.call(this);
+      };
+      const mock={speaking:false,getVoices:()=>[],
+        speak(u){this.speaking=!!u.text},cancel(){this.speaking=false}};
+      Object.defineProperty(window,'speechSynthesis',{value:mock,configurable:true});
+    }""")
+
 def instrument(page,fast=True):
+    silent(page)
     page.add_init_script("""{
       const orig=HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play=function(){

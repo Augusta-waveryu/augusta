@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 from datetime import datetime,timedelta,timezone
 import sys
+from learn_audio import silent
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8774').rstrip('/')+'/pet/'
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome')
@@ -8,7 +9,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
- p.set_default_timeout(18000)
+ silent(p);p.set_default_timeout(18000)
  # Accelerate decoded media in tests only. End callbacks and scoring are unchanged.
  p.add_init_script("""{
  const orig=HTMLMediaElement.prototype.play;

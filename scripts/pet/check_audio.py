@@ -1,13 +1,14 @@
 """Exercise real playback in touch viewports. Only fault injection uses routing."""
 from playwright.sync_api import sync_playwright
 import sys
+from learn_audio import silent
 
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8774').rstrip('/')+'/pet/'
 with sync_playwright() as pw:
     for name,w,h in [('webkit',820,1180),('chrome',1180,820)]:
         browser=pw.webkit.launch() if name=='webkit' else pw.chromium.launch(channel='chrome')
         page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
-        page.set_default_timeout(14000)
+        silent(page);page.set_default_timeout(14000)
         errors=[]
         page.on('pageerror',lambda error: errors.append(str(error)))
         page.add_init_script("""{
@@ -72,6 +73,6 @@ with sync_playwright() as pw:
             act('close')
             wait('!speechSynthesis.speaking')
             page.unroute(path)
-            print(name,'PASS native fallback',path,flush=True)
+            print(name,'PASS simulated speech fallback',path,flush=True)
         assert not errors,errors
         browser.close()

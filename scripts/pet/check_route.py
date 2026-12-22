@@ -1,11 +1,12 @@
 from playwright.sync_api import sync_playwright
 import sys
+from learn_audio import silent
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8774').rstrip('/')+'/pet/'
 keys=['aquarium|give up|captain|by hand|treasure hunt','instrument|make up|documentary|forecast|set off','destination|try on|dessert|sign up for|author','moth|instead of|reduce|keep in touch with|confidence']
 with sync_playwright() as pw:
  b=pw.webkit.launch()
  p=b.new_page(viewport={'width':820,'height':1180},has_touch=True,is_mobile=True)
- p.set_default_timeout(15000)
+ silent(p);p.set_default_timeout(15000)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)

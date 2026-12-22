@@ -1,3 +1,6 @@
+import {journey,collect,heard,focusGroup,groupOf} from './journey.js';
+import {dashboard,wall} from './trail.js';
+let panel=null,playlist=[],celebration;
 import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,normalize} from './core.js';
 import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
 
@@ -22,7 +25,7 @@ function persist(){
 }
 function loadReader(id){
   const state=read(localStorage,progressKey(id));
-  stop();sheet.close();readers.close();
+  stop();sheet.close();readers.close();$('wall').close();$('toast').textContent='';
   readerId=id;s=state;a=null;rate=s.rate||1;
   drill=null;bookOpen=false;
   refreshDay();window.scrollTo(0,0);
@@ -38,6 +41,8 @@ function updateHeader(){
 }
 function showReaders(rename=false,alternate=false){
   if(!s||!persist())return;
+  stop();playlist=[];
+  if($('allWords'))playNext();
   group=roster(localStorage);
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
@@ -45,8 +50,8 @@ function showReaders(rename=false,alternate=false){
     <small>昵称只在本机使用，点名字就能切换。请用小名，不用填真名或手机号。</small>
     <div class="people">${group.people.map(p=>{
       const record=p.id===readerId?s:read(localStorage,progressKey(p.id));
-      const n=listMistakes(record).filter(([,m])=>!m.passed).length;
-      return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}"><span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · 待订正 ${n} 个</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
+      const n=record.badges?Object.keys(record.badges).length:record.next;
+      return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}"><span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · ${n} 枚徽章</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
     }).join('')}</div>
     <form id="signup" data-operation="${naming?'rename':'create'}">
     <label for="nickname">${naming?self.name?'修改我的昵称':'给当前进度注册昵称':'注册新账号'}</label>
@@ -87,8 +92,9 @@ window.addEventListener('storage',e=>{
 });
 function refreshDay(){
   if(!s||!words||a?.date===day())return;
-  stop();sheet.close();archive=null;inLibrary=false;
-  a=openDay(s,lessons,day());persist();render();
+  $('wall').close();
+  stop();sheet.close();archive=null;inLibrary=false;bookOpen=false;drill=null;
+  panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());persist();render();
 }
 async function audioIndex(){
   const controller=new AbortController();
@@ -117,10 +123,60 @@ async function init(){
 init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷新页面。</p>';});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
 window.addEventListener('pageshow',refreshDay);
-function stats(){
-  const due=a.queue.slice(a.pos).filter(id=>!a.ids.includes(id)).length;
-  const pct={read:0,quiz:Math.round(100*((a.ids.length?1:0)+a.pos)/(a.queue.length+(a.ids.length?3:1))),write:Math.round((a.pos+1)*100/(a.pos+3)),rate:a.ids.length?Math.round((a.pos+2)*100/(a.pos+3)):Math.round(100*a.pos/(a.pos+1)),done:100,rest:100}[a.stage];
-  return `<section class="stats"><strong>今日任务</strong><progress max="100" value="${pct}" aria-label="今日完成度"></progress><b>${pct}%</b><span>新词 <b>${a.ids.length}</b></span><span>待复习 <b>${due}</b></span><span>已学 <b>${Object.keys(s.items).length}</b></span></section>`;
+function updateTrail(){
+  if(!$('trail'))return;
+  const left=document.querySelector('.lane')?.scrollLeft;
+  $('trail').innerHTML=dashboard(s,lessons);
+  const lane=document.querySelector('.lane'),current=lane.querySelector('[aria-current=step]');
+  if(left!==undefined)lane.scrollLeft=left;
+  else if(current)lane.scrollLeft=current.offsetLeft-lane.firstElementChild.offsetLeft-20;
+  else if(s.next>=7)lane.scrollLeft=lane.scrollWidth;
+}
+function vocab(){
+  const log=s.listening[a.idx];
+  return `<section class="paper page"><div class="row"><h1>听一听，跟着读</h1><button class="primary" id="allWords" data-do="allWords">依次播放</button></div>
+  <p>点一个词听发音。每个词播完会自动打勾。</p>
+  <div class="vocab">${a.ids.map(id=>`<button data-do="speak" data-id="${id}" class="${log?.words[id]?'heard':''}"><b>${esc(words.get(id).en)}</b><small>${esc(words.get(id).zh)}</small><span>${log?.words[id]?'✓ 已听':'▶ 听发音'}</span></button>`).join('')}</div>
+  <small id="wordAudio" role="status"></small>
+  <div class="end">${b('task','听读故事','plain','story')}${big('read',a.stage==='read'?'去练习':'继续任务')}</div></section>`;
+}
+function playNext(){
+  document.querySelectorAll('.vocab button').forEach(btn=>btn.classList.toggle('playing',btn.dataset.id===playlist[0]));
+  if(playlist.length)pronounce(words.get(playlist[0]));
+  if($('allWords'))$('allWords').textContent=playlist.length?'停止播放':'依次播放';
+}
+document.addEventListener('pet-heard',({detail:{index,word}})=>{
+  if(index===a.idx&&a.ids.length)heard(s,index);
+  else if(word&&a.ids.includes(word))heard(s,a.idx,word);
+  else return;
+  persist();updateTrail();
+  if(word&&playlist[0]===word){
+    const btn=document.querySelector('.vocab .playing');
+    if(btn){btn.classList.add('heard');btn.querySelector('span').textContent='✓ 已听';}
+    playlist.shift();playNext();
+  }
+});
+function goTask(key){
+  const p=journey(s,lessons);
+  panel=null;archive=null;
+  if(key==='story'||key==='words')panel=key;
+  else if(key==='write'&&!p.complete)panel='write';
+  else if(key==='rate'){
+    const missing=p.tasks.find(t=>!t.done);
+    if(missing)return goTask(missing.key);
+    if(a.solved&&a.pos<a.queue.length)advance(a);
+    if(!p.complete)a.stage='rate';
+  }else if(!p.complete&&['review','recall','gap'].includes(key)){
+    if(p.tasks.find(t=>t.key===key)?.done)panel=key;
+    else focusGroup(a,key);
+  }else if(p.complete&&['write','review','recall','gap'].includes(key))panel=key;
+  commit();$('work').scrollIntoView({block:'start'});
+}
+function recapTask(key){
+ const ids=a.queue.filter(k=>groupOf(a,k)===key);
+ return `<section class="paper page"><h2>已完成</h2>
+ ${key==='write'?`<p>${esc(a.draft||'已完成口头造句')}</p>`:`<ul>${ids.map(k=>`<li>${esc(words.get(k).en)}　${esc(words.get(k).zh)}${b('word','复习','plain',k)}</li>`).join('')}</ul>`}
+ ${b('home','返回今日任务')}</section>`;
 }
 function story(index){
   const l=lessons[index];
@@ -134,7 +190,7 @@ function story(index){
     <button type="button" class="plain" id="zhSwitch" data-do="bilingual" aria-pressed="${!s.hideZh}">${s.hideZh?'显示中文':'隐藏中文'}</button>
     <small id="audioStatus">点亮色词看释义</small></div>
     <div class="story${s.hideZh?'':' paired'}" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}<span class="meaning" lang="zh-CN">${esc(l.zh[i])}</span></span> `).join('')}</p></div>
-    <div class="end">${archive!==null?b('home','返回今日任务'):`<small>自己读一遍，再合上故事练回忆。</small>${big('read','我读完了，去练习')}`}</div>
+    <div class="end">${archive!==null?b('home','返回今日任务'):`<small>自己读一遍，再合上故事练回忆。</small>${b('task','跟读目标词','plain','words')+big('read',a.stage==='read'?'去练习':'继续任务')}`}</div>
   </div></article>`;
 }
 function detail(id){
@@ -163,10 +219,10 @@ function write(){
   return `<div class="paper page exercise"><span class="tag">今天我来说</span><h1>挑一个词，自己造句</h1>
   <p>${l.prompt}</p><div class="chips">${a.ids.map(id=>b('choose',words.get(id).en,a.choice===id?'primary':'plain',id)).join('')}</div>
   <p class="note">可以这样开头　<span lang="en">${l.starter}</span>　${esc(l.starterZh)}</p>
-  <textarea id="draft" lang="en" rows="3" aria-label="我的英文例句" placeholder="写一句话，或者直接说给自己听。" maxlength="500">${esc(a.draft)}</textarea>
+  <textarea id="draft" lang="en" rows="3" aria-label="我的英文例句" placeholder="写一句话，也可以用键盘上的麦克风听写。" maxlength="500">${esc(a.draft)}</textarea>
   <p id="feedback" role="status"></p>
-  <div class="row">${b('oral','我已经说了一句')}${big('typed','保存句子')}</div>
-  <small>口头练习不录音。文字只检查是否用到了所选词，语法请自己再读一遍。</small></div>`;
+  <div class="row"><small>可以先说一遍，再输入或听写。</small>${big('typed','保存句子')}</div>
+  <small>只检查是否用到了所选词，语法请自己再读一遍。</small></div>`;
 }
 function rateWords(){
   return `<div class="paper page exercise"><span class="tag">最后一步</span><h1>哪些词还想再练？</h1>
@@ -174,7 +230,7 @@ function rateWords(){
     <ul>${a.queue.map(id=>{
       const w=words.get(id);
       return `<li><div><strong lang="en">${esc(w.en)}</strong><small>${esc(w.zh)}</small></div>${b('rate',a.again[id]?'明天再练':'记住了',a.again[id]?'again':'plain',id)}</li>`;
-    }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${big('finish','完成今日任务')}</div></div>`;
+    }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${journey(s,lessons).ready?big('finish','完成今日任务'):b('task','补齐任务再提交','primary','rate')}</div></div>`;
 }
 function completed(){
   const next=Math.min(...Object.values(s.items).map(i=>i.due??Infinity));
@@ -203,16 +259,24 @@ function openBook(){
 }
 $('errors').onclick=()=>{if(!a)return;if(bookOpen&&!drill){bookOpen=false;render();}else openBook();};
 function render(){
-  stop();
+  playlist=[];stop();
   updateHeader();
   $('library').innerHTML=inLibrary?'返回今日任务':libraryLabel;
   if(inLibrary)return library();
   if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
-  app.innerHTML=archive!==null?story(archive):stats()+({read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed}[a.stage])();
+  if(archive!==null){
+    app.innerHTML=`<div class="row"><strong>${archive<s.next?'重读':'提前看故事 · 不影响今日任务'}</strong>${b('home','返回今日任务')}</div>`+story(archive);
+    return;
+  }
+  const view=panel||a.stage;
+  const renderWork={story:()=>story(a.idx),words:vocab,read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed};
+  const html=panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
+  app.innerHTML='<div id="trail"></div><div id="work">'+html+'</div>';
+  updateTrail();
 }
 function commit(top=false){
   persist();render();
-  if(top)window.scrollTo(0,0);
+  if(top){if($('work')&&!['read','rest','done'].includes(a.stage))$('work').scrollIntoView();else window.scrollTo(0,0);}
 }
 const libraryLabel=$('library').innerHTML;
 function library(){
@@ -236,7 +300,7 @@ $('library').onclick=()=>{if(!a)return;archive=null;drill=null;bookOpen=false;in
 document.addEventListener('input',e=>{
   const {id,value}=e.target;
   if(id==='answer'){(drill||a).typed=value;if(!drill)persist();}
-  if(id==='draft'){a.draft=value;persist();}
+  if(id==='draft'){a.draft=value;a.composed=false;persist();updateTrail();}
   if(id==='search'){limit=40;search();}
 });
 document.addEventListener('change',e=>{
@@ -263,7 +327,7 @@ app.addEventListener('submit',e=>{
   else{
     if(!drill)a.again[id]=true;
     mistake(s,id,$('answer').value,day(),drill?.mode||kind(s,id,words));
-    persist();updateHeader();
+    persist();updateHeader();updateTrail();
     $('feedback').textContent='再试一次。首字母是 '+w.en[0].toUpperCase()+'，共 '+w.en.split(' ').length+' 个单词。';
     $('answer').select();
   }
@@ -275,7 +339,22 @@ document.addEventListener('click',e=>{
   if(a.date!==day())return refreshDay();
   const {do:action,id}=button.dataset;
   switch(action){
-    case 'home':inLibrary=false;archive=null;bookOpen=false;drill=null;break;
+    case 'copyCard':{
+      const card=$('cardText');
+      navigator.clipboard?.writeText(card.textContent).then(()=>{button.textContent='已复制';}).catch(()=>{button.textContent='长按文字复制';});
+      if(!navigator.clipboard)button.textContent='长按文字复制';
+      return;
+    }
+    case 'badges':$('wall').innerHTML=wall(s,lessons);$('wall').showModal();return;
+    case 'closeWall':$('wall').close();return;
+    case 'node':
+      if(Number(id)===a.idx&&a.stage!=='done')return goTask('story');
+      panel=null;archive=Number(id);break;
+    case 'task':return goTask(id);
+    case 'allWords':
+      stop();playlist=playlist.length?[]:[...a.ids];playNext();return;
+    case 'speak':playlist=[id];playNext();return;
+    case 'home':panel=null;inLibrary=false;archive=null;bookOpen=false;drill=null;break;
     case 'book':return openBook();
     case 'retry':drill={id,mode:s.mistakes[id].mode};render();window.scrollTo(0,0);return;
     case 'bilingual':{
@@ -291,9 +370,11 @@ document.addEventListener('click',e=>{
     case 'close':sheet.close();return;
     case 'listen':pronounce(words.get(id));return;
     case 'example':pronounce(words.get(id),true);return;
-    case 'play':case 'restart':toggle(archive??a.idx,action==='restart');return;
+    case 'play':case 'restart':
+      if(archive===null&&!a.started){a.started=true;persist();updateTrail();}
+      toggle(archive??a.idx,action==='restart');return;
     case 'word':detail(id);return;
-    case 'read':a.stage='quiz';break;
+    case 'read':panel=null;if(a.stage==='read')a.stage='quiz';break;
     case 'help':case 'reveal':{
       if(drill){detail(drill.id);return;}
       const k=a.queue[a.pos]; if(a.solved)return;
@@ -301,19 +382,28 @@ document.addEventListener('click',e=>{
       if(action==='reveal')detail(k);
       return;
     }
-    case 'choose':a.choice=id;commit();return;
-    case 'oral':case 'typed':{
+    case 'choose':if(a.choice!==id)a.composed=false;a.choice=id;commit();return;
+    case 'typed':{
       const target=words.get(a.choice).en;
-      if(action==='typed'){
-        const tokens=normalize(a.draft).split(/[^a-z'-]+/).filter(Boolean);
-        if(tokens.length<=target.split(' ').length || !(' '+tokens.join(' ')+' ').includes(' '+target+' ')){
-          $('feedback').textContent='试着用 '+target+' 的原形写一句完整的话。';return;
-        }
+      const tokens=normalize(a.draft).split(/[^a-z'-]+/).filter(Boolean);
+      if(tokens.length<=target.split(' ').length || !(' '+tokens.join(' ')+' ').includes(' '+target+' ')){
+        $('feedback').textContent='试着用 '+target+' 的原形写一句完整的话。';return;
       }
-      a.oral=action==='oral';a.stage='rate';break;
+      a.composed=true;a.oral=false;panel=null;
+      if(a.solved)advance(a);
+      a.stage=a.pos===a.queue.length?'rate':'quiz';break;
     }
     case 'rate':a.again[id]=!a.again[id];commit();return;
-    case 'finish':finish(s,day());break;
+    case 'finish':{
+      if(!finish(s,day(),lessons))return;
+      const won=collect(s,lessons,day());
+      if(won.length){
+        clearTimeout(celebration);
+        $('toast').textContent='获得新徽章！ '+won.map(v=>v.name).join(' · ');
+        celebration=setTimeout(()=>$('toast').textContent='',4200);
+      }
+      break;
+    }
     default:return;
   }
   commit(true);

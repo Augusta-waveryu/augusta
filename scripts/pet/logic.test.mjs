@@ -55,7 +55,7 @@ test('Resume after reload, missed midnight and idempotent completion',()=>{
  s=read(storage);a=openDay(s,lessons,11);
  assert.equal(a.typed,'look');assert.equal(a.pos,1);
  while(a.stage==='quiz')advance(a);
- assert.equal(a.stage,'write');a.stage='rate';finish(s,11);finish(s,11);
+ assert.equal(a.stage,'write');a.stage='rate';prepareSubmission(s);finish(s,11,lessons);finish(s,11,lessons);
  assert.equal(s.next,1);assert.equal(openDay(s,lessons,11).stage,'done');
  a=openDay(s,lessons,12);assert.equal(a.queue.length,12);
  assert.equal(kind(s,a.queue[0],words),'gap');
@@ -71,7 +71,7 @@ test('Finish week and all reviews without losing items or repeated lessons',()=>
   if(a.stage==='read')a.stage='quiz';
   while(a.stage==='quiz')advance(a);
   if(a.stage==='write')a.stage='rate';
-  finish(s,i);
+  prepareSubmission(s);finish(s,i,lessons);
  }
  assert.equal(s.next,7);
  assert.ok(Object.values(s.items).every(w=>w.seen===6 && w.due===null));
@@ -132,4 +132,73 @@ test('A new error reopens a corrected word and preserves the total mistake count
  mistake(state,'p-166','look',12,'recall');
  assert.deepEqual(listMistakes(state)[0],['p-166',{count:2,date:12,mode:'recall',last:'look',passed:false}]);
  assert.deepEqual(state.items,{});
+});
+import {heard,journey,collect,badges,focusGroup} from '../../public/pet/journey.js';
+function prepareSubmission(s){
+ const a=s.session;
+ if(a.idx===null)return;
+ heard(s,a.idx);
+ for(const id of a.ids)heard(s,a.idx,id);
+ a.composed=true;a.draft='I like the '+words.get(a.choice).en+'.';
+}
+test('No due words are exempt. Quiz or playback alone cannot earn a badge.',()=>{
+ const s=fresh(),a=openDay(s,lessons,10);
+ assert.equal(journey(s,lessons).percent,0);
+ assert.equal(journey(s,lessons).total,5);
+ a.stage='quiz';a.typed='aq';focusGroup(a,'gap');
+ assert.equal(a.queue[0],a.ids[1]);
+ focusGroup(a,'recall');assert.equal(a.typed,'aq');
+ a.solved=true;focusGroup(a,'gap');
+ assert.equal(a.pos,1);assert.equal(new Set(a.queue).size,6);
+ while(a.stage==='quiz')advance(a);
+ a.stage='rate';a.composed=true;
+ assert.equal(finish(s,10,lessons),false);
+ for(const id of a.ids)heard(s,0,id);
+ assert.equal(finish(s,10,lessons),false);
+ assert.deepEqual(collect(s,lessons,10),[]);
+ heard(s,0);
+ assert.equal(finish(s,10,lessons),true);
+ assert.equal(journey(s,lessons).percent,100);
+ assert.deepEqual(collect(s,lessons,10).map(b=>b.id),['day1']);
+ assert.deepEqual(collect(s,lessons,11),[]);
+ assert.equal(s.badges.day1,10);
+});
+test('Late submissions, review attribution, milestone grants and legacy migration are idempotent',()=>{
+ const s=fresh();
+ for(let i=0;i<7;i++){
+  const a=openDay(s,lessons,i===0?1:i+2);
+  if(i===0)openDay(s,lessons,2);
+  if(i===1){openDay(s,lessons,3);assert.equal(journey(s,lessons).route[0].due,6);}
+  a.stage='quiz';
+  while(a.stage==='quiz')advance(a);
+  prepareSubmission(s);a.stage='rate';
+  assert.ok(finish(s,i+2,lessons));
+  collect(s,lessons,i+2);
+  assert.equal('five' in s.badges,i>=1);
+  assert.equal('three' in s.badges,i>=2);
+  assert.equal('week' in s.badges,i===6);
+ }
+ const old=structuredClone(s);
+ delete old.badges;delete old.listening;delete old.session.composed;
+ const saved=structuredClone(old);
+ openDay(old,lessons,8);collect(old,lessons,8);
+ assert.deepEqual(old.items,saved.items);
+ assert.deepEqual(old.writes,saved.writes);
+ assert.ok(badges(old,lessons).every(b=>b.earned));
+ assert.equal(collect(old,lessons,9).length,0);
+});
+test('Legacy unfinished quiz retains exact drafts, flags, due dates and partial answers',()=>{
+ const ids=lessons[1].ids.slice(),old=lessons[0].ids;
+ const s={next:1,writes:[{date:55,id:old[0],text:'I went to the aquarium.'}],
+  items:Object.fromEntries(old.map(k=>[k,{seen:1,start:55,due:56,again:false}])),
+  session:{date:56,idx:1,ids,queue:[...old,...ids],pos:2,again:{[old[0]]:true},typed:'cu',stage:'quiz',hint:true,draft:'',choice:ids[0]},
+  mistakes:{[old[0]]:{last:'aq',count:1,date:56,mode:'gap',passed:false}}};
+ const snapshot=structuredClone(s);
+ openDay(s,lessons,56);
+ assert.deepEqual(collect(s,lessons,56).map(b=>b.id),['day1']);
+ for(const field of Object.keys(snapshot))assert.deepEqual(s[field],snapshot[field]);
+ assert.equal(journey(s,lessons).pending,4);
+ assert.equal(journey(s,lessons).route[0].due,4);
+ assert.equal(journey(s,lessons).route[1].status,'进行中');
+ assert.equal(journey(s,lessons).tasks[0].done,false);
 });

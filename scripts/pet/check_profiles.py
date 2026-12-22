@@ -1,3 +1,4 @@
+from learn_audio import instrument,listen
 """Test fresh, returning and shared-device readers with real storage and touch events."""
 from playwright.sync_api import sync_playwright
 from datetime import datetime,timezone
@@ -10,6 +11,7 @@ with sync_playwright() as pw:
         page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,
             timezone_id='Asia/Taipei')
         page.clock.set_fixed_time(datetime(2026,12,22,1,tzinfo=timezone.utc))
+        instrument(page)
         page.set_default_timeout(9000)
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -41,6 +43,7 @@ with sync_playwright() as pw:
         tap('#zhSwitch')
         assert page.locator('.meaning:visible').count()==0
         page.select_option('#speed','0.85')
+        listen(page)
         act('read')
         answer('aquariom')
         text('#errorCount','1')

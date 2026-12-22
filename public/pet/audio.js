@@ -55,8 +55,9 @@ export function stop(){
   if($('wordAudio'))$('wordAudio').textContent='';
 }
 function complete(){
-  const story=task?.story;
+  const {story,index,word}=task;
   stop();
+  document.dispatchEvent(new CustomEvent('pet-heard',{detail:{index,word}}));
   if(story)status('读完了，再试着自己读一遍。');
 }
 function failed(){
@@ -123,13 +124,13 @@ export function toggle(index,first=false){
   if(!first&&mode==='paused')return play(true);
   stop();
   const clip=tracks.stories?.[index];
-  task={story:lessons[index].sentences,clip,native:!clip?.file};
+  task={index,story:lessons[index].sentences,clip,native:!clip?.file};
   play();
 }
 export function pronounce(word,example=false){
   stop();
   const clip=(example?tracks.examples:tracks.words)?.[word.id];
-  task={text:example?word.example:word.en,clip,native:!clip?.file};
+  task={word:example?null:word.id,text:example?word.example:word.en,clip,native:!clip?.file};
   play();
 }
 export function rateChanged(){

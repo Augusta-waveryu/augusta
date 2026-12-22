@@ -1,3 +1,4 @@
+from learn_audio import instrument,listen
 from playwright.sync_api import sync_playwright
 import json,sys,datetime,pathlib
 base=sys.argv[1].rstrip('/') if len(sys.argv)>1 else 'http://127.0.0.1:8774'
@@ -7,6 +8,7 @@ with sync_playwright() as pw:
  for name,w,h in [('webkit',820,1180),('chrome',1180,820)]:
   browser=pw.webkit.launch() if name=='webkit' else pw.chromium.launch(channel='chrome')
   page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,timezone_id='Asia/Taipei')
+  instrument(page)
   page.set_default_timeout(13000)
   page.clock.set_fixed_time(datetime.datetime(2026,12,22,1,tzinfo=datetime.timezone.utc))
   errors=[]
@@ -48,6 +50,7 @@ with sync_playwright() as pw:
   tap('#say');expect('#say','暂停')
   page.select_option('#speed','1')
   act('restart');expect('#audioStatus','第 1')
+  tap('#say');listen(page)
   act('read')
   page.fill('#answer','aquariom');tap('form button');expect('#feedback','再试')
   page.reload();page.wait_for_selector('#answer')

@@ -188,3 +188,57 @@ article .page{padding-top:11px}
 .sentence,.word{scroll-margin-top:100px}
 @media(max-width:670px){.sentence,.word{scroll-margin-top:155px}}
 @media(max-height:500px){article .tools{position:static}}
+.checklist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mission{justify-content:start;text-align:left;gap:9px;padding:9px 12px;border:1px solid var(--line)}
+.mission small,.node small,.routeHead small{font-size:14px}
+.state{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.tick{display:grid;place-items:center;border-radius:50%;border:2px solid #b3cbc0;width:23px;height:23px;flex:none;color:var(--green)}
+.mission[data-state="进行中"]{border-color:#d29f3a;background:#fff3ce}
+.mission[data-state="已完成"] .tick{background:var(--green);color:white;border-color:transparent}
+.mission[data-state="已完成"]{background:#edf8ef}
+.mission:disabled{opacity:1;cursor:default;color:var(--muted);background:transparent;border-style:dashed}
+.submitStep{grid-column:1/-1;min-height:42px;padding:4px;font-size:15px;color:var(--green);background:var(--mint);border:0}
+.routeHead{margin:9px 0 5px;gap:12px}
+.routeHead button{margin-left:auto;background:transparent;border:none;color:#825014;padding:5px}
+.lane{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;margin:0 -3px 10px;overscroll-behavior-x:contain}
+.node{scroll-snap-align:start;display:grid;gap:3px;flex:0 0 205px;text-align:left;justify-content:stretch;padding:10px 13px;font-weight:500;touch-action:auto}
+.node .row{gap:2px;font-size:13px;color:var(--muted)}
+.node[aria-current=step]{border-color:var(--green);box-shadow:0 0 0 1px var(--green);background:#e5f6ed}
+.nodeName{font-size:18px;font-weight:700;display:flex;gap:6px;align-items:center}
+.node .due{color:#90410c;background:#ffe8bb;padding-inline:5px;border-radius:7px}
+.steps{display:flex;gap:4px}
+.steps span{flex:1;border-top:4px solid #d8ded5;font-size:13px;color:var(--muted);text-align:center;padding-top:3px}
+.steps .checked{color:var(--green);border-color:var(--green);font-weight:bold}
+.medal{display:inline-grid;place-items:center;width:32px;height:32px;background:#ffe29a;color:#854711;border:2px solid currentColor;box-shadow:inset 0 0 0 2px #ffffffad;border-radius:50%}
+.medal svg{width:62%;height:62%;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+.node .medal{width:24px;height:24px}
+.tone1{background:#ffdfc8;color:#923f1e}.tone2{background:#c9efdd;color:#056153}.tone3{background:#d7eafb;color:#264d76}
+#wall{width:min(890px,94vw);max-height:88dvh}
+#wall p{font-size:17px;margin:12px 0 4px}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.award{display:flex;align-items:center;flex-direction:column;text-align:center;border-radius:20px;padding:18px 8px;background:#f1f2ec}
+.award .medal{width:64px;height:64px;margin-bottom:10px;filter:grayscale(1);opacity:.52}
+.award.won{background:#fff1c9}.won .medal{filter:none;opacity:1}
+.award small{font-size:14px}
+#toast:not(:empty){position:fixed;bottom:8%;left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:90%;background:#12433f;color:white;text-align:center;border-radius:20px;padding:16px 24px;box-shadow:0 4px 18px #1234;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){#toast:not(:empty){animation:prize .35s ease-out}@keyframes prize{from{opacity:0;transform:translate(-50%,20px)}}}
+.vocab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.vocab button{flex-direction:column;padding:10px 5px;gap:1px}
+.vocab button.playing{background:#ffe198}
+.vocab .heard{background:var(--mint)}
+@media(max-width:850px){
+ .mission{padding:8px;gap:6px}.mission small{font-size:13px}.state{font-size:12px}
+}
+@media(max-width:720px){
+ .checklist,.vocab{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mission{display:grid;grid-template-columns:auto 1fr;gap:1px 7px}
+ .state{grid-column:2;margin:0}.tick{width:18px;height:18px}
+ .routeHead{font-size:16px;gap:2px}.routeHead small{display:none}
+ .badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.postcard{padding:10px 14px;background:var(--mint);border-radius:14px;font-size:16px;margin-top:14px}
+#cardText{-webkit-user-select:text;user-select:text}
+#wall .badges{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:850px){#wall .badges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){#wall .badges{grid-template-columns:repeat(2,minmax(0,1fr))}}

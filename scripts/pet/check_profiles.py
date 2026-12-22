@@ -88,9 +88,8 @@ with sync_playwright() as pw:
         act('typed');act('finish');text('h1','完成')
         page.reload();page.wait_for_selector('[data-do=archive]')
         text('#readerName','Maple');text('.exercise','a key')
-        assert page.locator('#swim .swimmer').count()==2
-        assert page.locator('#swim .swimmer').filter(has_text='Maple').get_attribute('data-stories')=='1'
-        assert page.locator('#swim .swimmer').filter(has_text='Robin').get_attribute('data-stories')=='0'
+        assert page.locator('#swim .swimmer').count()==0
+        assert '加入小组' in page.inner_text('#swim')
         act('archive')
         assert page.input_value('#speed')=='0.85'
         assert page.locator('.meaning:visible').count()==0

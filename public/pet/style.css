@@ -259,10 +259,13 @@ article .page{padding-top:11px}
 #wall>.row:first-child{position:sticky;top:0;background:var(--paper);z-index:2}
 #taskList{margin:14px 0}
 .taskLabel{margin:8px 0;font-size:16px}
-#swim{margin-bottom:15px;font-size:16px;color:var(--muted)}
+#swim{margin:26px 0 15px;font-size:16px;color:var(--muted)}
 .swimmers{padding:9px 18px 11px;border-radius:18px;background:#fffefa;border:1px solid var(--line);color:var(--ink)}
 .swimmers small{font-size:14px}
-.tracks{max-height:180px;overflow:auto}
+#ranks .tracks{max-height:180px;overflow:auto}
+#swim .swimmer{height:auto;min-height:52px}
+#swim .swimmer b{white-space:normal;overflow-wrap:anywhere}
+#swim .swimmers{padding-block:16px}
 .swimmer{display:grid;grid-template-columns:15% 1fr 56px;gap:20px;align-items:center;font-size:15px;height:44px}
 .swimmer b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .swimmer strong{text-align:right;font-variant-numeric:tabular-nums}

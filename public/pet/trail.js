@@ -31,8 +31,7 @@ export function dashboard(s,lessons,week,expanded){
  <span class="steps">${['听读','词汇','练习','造句'].map((t,j)=>`<span class="${n.steps[j]?'checked':''}">${t}</span>`).join('')}</span>
  </button>`).join('')}</div>
  <div class="row taskLabel"><b>${s.session.ids.length?'《'+lessons[s.session.idx].titleZh+'》':'本月故事已读完'} · ${p.pending?'待复习 '+p.pending:p.reviews&&s.session.queue.length>s.session.ids.length?'复习完成':'今天没有到期复习'}</b><small>已读 ${s.next} / 30 篇</small></div>
- </section>
- <div id="swim"></div>`;
+ </section>`;
 }
 export function wall(s,lessons){
  const all=badges(s,lessons);

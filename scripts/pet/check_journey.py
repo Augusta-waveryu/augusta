@@ -72,7 +72,7 @@ with sync_playwright() as pw:
    act('finish')
    assert page.locator('#toast').inner_text()
    assert page.locator('.node[data-state="已完成"]').count()==i+1
-   assert page.locator('.mine').get_attribute('data-stories')==str(i+1)
+   assert state()['next']==i+1
    if not i:snap('reward')
    earned=state()['badges']
    page.reload();page.wait_for_selector('.node',state='attached')

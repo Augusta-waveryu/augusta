@@ -84,6 +84,10 @@ with sync_playwright() as pw:
   assert replay.locator('#ranks li').count()==3
   op(replay,'back')
   assert replay.locator('#swim .swimmer').count()==3
+  assert replay.evaluate("document.querySelector('#swim').getBoundingClientRect().top>document.querySelector('#work').getBoundingClientRect().bottom")
+  assert replay.locator('#swim .mine').inner_text().startswith('Mint')
+  assert replay.locator('#swim .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='1'
+  replay.locator('#swim').scroll_into_view_if_needed()
   replay.screenshot(path=prefix+'swimmers.png')
   assert replay.evaluate("""async other=>{
     const r=JSON.parse(localStorage.getItem('pet.morning.v1')).race;

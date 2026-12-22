@@ -1,5 +1,5 @@
 import {rounds,weekOf,dailyResult} from './month.js';
-import {contests,swim} from './contest.js';
+import {contests} from './contest.js';
 import {scene,sky} from './illustrations.js';
 let routeWeek,expanded=false;
 import {journey,collect,heard,focusGroup,groupOf} from './journey.js';
@@ -27,16 +27,7 @@ function persist(){
   try{save(localStorage,s,progressKey(readerId));return true;}
   catch{warning();return false;}
 }
-function drawSwim(){
- if(!$('swim'))return;
- if(s.race){race.drawSwim();return;}
- const members=group.people.map((p,i)=>{
-  const r=p.id===readerId?s:read(localStorage,progressKey(p.id));
-  return {name:esc(p.name||'我'),avatar:i%6,stories:r.next,self:p.id===readerId};
- });
- $('swim').innerHTML=swim(members,'本机泳道');
-}
-const race=contests(()=>s,persist,drawSwim);
+const race=contests(()=>s,persist);
 function loadReader(id){
   $('contest').close();$('round').close();
   const state=read(localStorage,progressKey(id));
@@ -101,7 +92,7 @@ readers.addEventListener('click',e=>{
 window.addEventListener('storage',e=>{
   if(!s||!storageReady)return;
   if(e.key===rosterKey){
-    group=roster(localStorage);readers.close();updateHeader();drawSwim();
+    group=roster(localStorage);readers.close();updateHeader();
   }else if(e.key===progressKey(readerId)&&e.newValue){
     loadReader(readerId);
   }
@@ -144,7 +135,7 @@ function updateTrail(){
   if(!$('trail'))return;
   const left=document.querySelector('#taskList:not([hidden]) .lane')?.scrollLeft;
   $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded);
-  drawSwim();
+  race.drawSwim();
   const lane=document.querySelector('.lane'),current=lane.querySelector('[aria-current=step]');
   if(left!==undefined)lane.scrollLeft=left;
   else if(current)lane.scrollLeft=current.offsetLeft-lane.firstElementChild.offsetLeft-20;

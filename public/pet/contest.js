@@ -13,20 +13,26 @@ async function api(body){
  if(!response.ok)throw new Error(result.error||'连接失败，请重试');
  return result;
 }
-export function swim(members,title){
+function swim(members,title){
  return `<section class="swimmers"><div class="row"><strong>${title}</strong><small>已读故事 · 共 30 篇</small></div>
  <div class="tracks">${members.map(m=>`<div class="swimmer${m.self?' mine':''}" data-stories="${m.stories}">
- <b>${m.name}</b><div class="track" style="--pos:${m.stories/30*100}%;--color:${['#3aa2cc','#d98932','#e4708d','#7774cb','#359a79','#c26441'][m.avatar]}"><span>${avatar(m.avatar)}</span></div><strong>${m.stories} 篇</strong></div>`).join('')}</div></section>`;
+ <b>${m.name}${m.self?'（我）':''}</b><div class="track" style="--pos:${m.stories/30*100}%;--color:${['#3aa2cc','#d98932','#e4708d','#7774cb','#359a79','#c26441'][m.avatar]}"><span>${avatar(m.avatar)}</span></div><strong>${m.stories} 篇</strong></div>`).join('')}</div></section>`;
 }
-export function contests(state,save,redraw){
+export function contests(state,save){
  let period='total',busy=false,last=null;
  const status=t=>{const el=dialog.querySelector('[role=status]');if(el)el.textContent=t;};
  const race=()=>state()?.race;
  function drawSwim(){
   const r=race(),el=document.getElementById('swim');
-  if(!r||!el)return;
-  if(last?.code!==r.code){el.textContent='小组泳道正在同步，点「同学比赛」查看详情。';return;}
-  el.innerHTML=last.members.length?swim(last.members.map(m=>({...m,self:m.name===r.name})),'小组泳道'):'房间已建好，邀请同学加入后就能看到泳道。';
+  if(!el)return;
+  const button=document.querySelector('.raceOpen');
+  if(button)button.textContent=r?.host?'家长组织台':'同学比赛';
+  if(!r){
+   el.innerHTML='<div class="row swimmers"><div><strong>同学泳道</strong><small>用房间码加入小组，看看同学们各读完了几篇。</small></div><button data-do="room" class="plain">加入小组</button></div>';
+   return;
+  }
+  if(last?.code!==r.code){el.textContent='正在同步同学们的进度…';return;}
+  el.innerHTML=last.members.length?swim(last.members.map(m=>({...m,self:m.name===r.name})),'同学泳道 · '+last.members.length+' 人'):'房间已建好，邀请同学加入后就能看到泳道。';
  }
  function show(){
 
@@ -49,10 +55,7 @@ export function contests(state,save,redraw){
    <div id="confirm"></div>`}
    ${rules}`;
   if(!dialog.open)dialog.showModal();
-  if(r){
-   refresh();
-
-  }
+  if(r)refresh();
  }
  function draw(){
   if(!last||!dialog.open||last.code!==race()?.code)return;
@@ -61,7 +64,7 @@ export function contests(state,save,redraw){
   const end=new Date(last.end*86400000).toISOString().slice(0,10);
   let rank=0;
   dialog.querySelector('#ranks').innerHTML=`<small>${rows.length} 位同学 · ${day()>last.end?'已结束':'截至 '+end} · 第 ${week+1} 周挑战</small>
-    ${rows.length?swim(rows,'小组泳道')+'<ul>'+rows.map((m,i)=>{
+    ${rows.length?swim(rows,'同学泳道')+'<ul>'+rows.map((m,i)=>{
      if(!i||rows[i-1][period]!==m[period])rank=i+1;
      return `<li><b>${rank}</b>${avatar(m.avatar)}<div><b>${m.name}</b>
        <small>完成 ${m.days} 天 · 徽章 ${m.badges} 枚 · 周挑战 ${m.challenges[week]===null?'未完成':m.challenges[week]+' 分'}</small></div>
@@ -80,10 +83,14 @@ export function contests(state,save,redraw){
     last=result;
     if(event){r.pending.shift();save();}
    }while(r.pending.length);
-   redraw();draw();status('已同步 · 每 30 秒更新');
+   drawSwim();draw();status('已同步 · 每 30 秒更新');
   }catch(err){
-   if(r===race())status(err.message+(r.pending.length?'，成绩仍在本机等待同步。':''));
-  }finally{busy=false;if(r!==race()&&race()&&dialog.open)refresh();}
+   if(r===race()){
+    status(err.message+(r.pending.length?'，成绩仍在本机等待同步。':''));
+    const el=document.getElementById('swim');
+    if(el)el.innerHTML='<div class="row swimmers">同学泳道暂时未更新<button class="plain" data-do="room">查看比赛</button></div>';
+   }
+  }finally{busy=false;if(r!==race()&&race())refresh();}
  }
  async function enter(host,fields={}){
   if(race()||busy)return;
@@ -93,7 +100,7 @@ export function contests(state,save,redraw){
    const result=await api({...fields,...(host?{}:{stories:s.next,badges:Object.keys(s.badges).length}),op:host?'create':'join',token});
    if(state()!==s)return;
    s.race={host,token,code:result.code,name:fields.name,end:result.end,pending:[]};
-   if(!save())throw Error('浏览器没有保存身份，请检查本机存储权限。');last=result;redraw();
+   if(!save())throw Error('浏览器没有保存身份，请检查本机存储权限。');last=result;drawSwim();
    if(dialog.open){busy=false;show();draw();}
   }catch(e){status(e.message);}
   finally{busy=false;}
@@ -122,7 +129,7 @@ export function contests(state,save,redraw){
     busy=true;
     if(r.host)await api({op:'close',token:r.token,code:r.code});
     if(r!==race())return;
-    delete state().race;last=null;save();redraw();show();
+    delete state().race;last=null;save();drawSwim();show();
    }catch(err){status(err.message);}
    finally{busy=false;}
   }

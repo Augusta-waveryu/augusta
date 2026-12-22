@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,schedule} from '../../public/pet/core.js';
-import {lessons} from '../../public/pet/lessons.js';
+const lessons=JSON.parse(fs.readFileSync(new URL('../../public/pet/lessons.json',import.meta.url)));
 const rows=JSON.parse(fs.readFileSync(new URL('../../public/pet/words.json',import.meta.url)));
 const words=prepare(rows,lessons);
 test('PDF sequence, categories, high frequency and edges',()=>{
@@ -75,4 +75,24 @@ test('Finish week and all reviews without losing items or repeated lessons',()=>
  }
  assert.equal(s.next,7);
  assert.ok(Object.values(s.items).every(w=>w.seen===6 && w.due===null));
+});
+test('All story sentences, target words and examples have local audio',()=>{
+ const audio=new URL('../../public/pet/audio/',import.meta.url);
+ const index=JSON.parse(fs.readFileSync(new URL('index.json',audio)));
+ function check(clip,file){
+  assert.equal(clip.file,file);
+  assert.ok(fs.statSync(new URL(file,audio)).size>1024);
+ }
+ lessons.forEach((lesson,i)=>{
+  const id=String(i+1).padStart(2,'0'),story=index.stories[i];
+  check(story,'stories/'+id+'.mp3');
+  assert.equal(story.cuts.length,lesson.lines.length);
+  assert.equal(story.cuts[0],0);
+  assert.ok(story.cuts.every((n,j)=>j===0||n>story.cuts[j-1]));
+  for(const key of lesson.ids){
+   check(index.words[key],'words/'+key+'.mp3');
+   const line=lesson.lines.findIndex(line=>line.includes('['+key+']'))+1;
+   check(index.examples[key],'examples/'+id+'-'+String(line).padStart(2,'0')+'.mp3');
+  }
+ });
 });

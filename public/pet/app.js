@@ -1,6 +1,5 @@
 import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,normalize} from './core.js';
-import {lessons} from './lessons.js';
-import {pronounce,toggle,stop,rateChanged} from './audio.js';
+import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
 
 const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -10,7 +9,7 @@ const origin=w=>`${w.id.startsWith('p')?w.group:names[Number(w.group)-1]} · 第
 const b=(action,text,cls='plain',id='')=>`<button class="${cls}" data-do="${action}" data-id="${id}">${text}</button>`;
 const big=(action,text)=>b(action,text+' <span aria-hidden="true">→</span>','primary');
 const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>';
-let s,a,words,archive=null,inLibrary=false,limit=40,rate=.85;
+let lessons,s,a,words,archive=null,inLibrary=false,limit=40,rate=1;
 function warning(){ $('warning').textContent='设备没有保存学习记录。请检查浏览器的存储权限。'; }
 function persist(){try{save(localStorage,s);}catch{warning();}}
 function refreshDay(){
@@ -18,10 +17,24 @@ function refreshDay(){
   stop();sheet.close();archive=null;inLibrary=false;
   a=openDay(s,lessons,day());persist();render();
 }
+async function audioIndex(){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),5000);
+  try{
+    const result=await fetch('audio/index.json',{signal:controller.signal});
+    return result.ok?await result.json():{};
+  }catch{return {};}
+  finally{clearTimeout(timer);}
+}
 async function init(){
-  const response=await fetch('words.json');
-  if(!response.ok)throw Error('words');
-  words=prepare(await response.json(),lessons);
+  const [rows,stories,clips]=await Promise.all([
+    fetch('words.json').then(r=>r.json()),
+    fetch('lessons.json').then(r=>r.json()),
+    audioIndex()
+  ]);
+  lessons=stories;
+  words=prepare(rows,lessons);
+  setAudio(clips,lessons);
   try{s=read(localStorage);}catch{s=fresh();warning();}
   refreshDay();
 }
@@ -40,7 +53,7 @@ function story(index){
   <h1 lang="en">${l.title}</h1><p>${l.question}</p></div><img src="${l.art==='sea'?'sea.svg':'art.svg#'+l.art}" alt=""></div>
   <div class="page">
     <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
-    <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'常速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
+    <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'原速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
     ${b('restart','↻ 重播','link')}
     <small id="audioStatus">点亮色词看释义</small></div>
     <div class="story" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}</span> `).join('')}</p></div>
@@ -162,9 +175,9 @@ document.addEventListener('click',e=>{
     case 'more':limit+=40;search();return;
     case 'archive':archive=Number(id);break;
     case 'close':sheet.close();return;
-    case 'listen':pronounce(words.get(id).en);return;
-    case 'example':pronounce(words.get(id).example);return;
-    case 'play':case 'restart':toggle(lessons[archive??a.idx].sentences,action==='restart');return;
+    case 'listen':pronounce(words.get(id));return;
+    case 'example':pronounce(words.get(id),true);return;
+    case 'play':case 'restart':toggle(archive??a.idx,action==='restart');return;
     case 'word':detail(id);return;
     case 'read':a.stage='quiz';break;
     case 'help':case 'reveal':{

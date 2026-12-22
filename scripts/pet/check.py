@@ -42,7 +42,7 @@ with sync_playwright() as pw:
   act('home');tap('.word');expect('#sheet','水族馆');expect('blockquote','Saturday');act('close')
   page.select_option('#speed','0.7')
   tap('#say');page.wait_for_timeout(240)
-  print(name,'synth started',page.evaluate('speechSynthesis.speaking'),page.locator('#audioStatus').inner_text())
+  print(name,'audio status',page.locator('#audioStatus').inner_text())
   expect('#say','暂停');tap('#say');expect('#say','继续')
   assert not page.evaluate('speechSynthesis.speaking')
   tap('#say');expect('#say','暂停')

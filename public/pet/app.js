@@ -31,6 +31,8 @@ const race=contests(()=>s,persist);
 function loadReader(id){
   $('contest').close();$('round').close();
   const state=read(localStorage,progressKey(id));
+  // A shared learner profile is never a management credential.
+  if(state.race?.host)delete state.race;
   stop();sheet.close();readers.close();$('wall').close();$('toast').textContent='';
   expanded=false;readerId=id;s=state;a=null;rate=s.rate||1;
   drill=null;bookOpen=false;

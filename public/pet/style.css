@@ -287,3 +287,6 @@ article .page{padding-top:11px}
  .swimmer{grid-template-columns:22% 1fr 45px;gap:18px}
  .swimmers{padding:7px 12px}
 }
+#privateLink{display:block;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-size:15px;margin:16px 0;padding:14px;border-radius:14px;background:var(--sand)}
+.private{max-width:700px;padding-block:24px}
+.private #contest{width:100%;margin-top:18px;max-height:none}

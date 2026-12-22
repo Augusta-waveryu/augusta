@@ -16,7 +16,7 @@ export function dashboard(s,lessons,week,expanded){
  return `<div class="routeHead">
  <button class="taskToggle" data-do="expand" aria-expanded="${expanded}" aria-controls="taskList">任务列表 ${expanded?'⌃':'⌄'}</button>
  <button id="collection" data-do="badges"><span class="samples">${[0,2,4].map(medal).join('')}</span>徽章墙 <small>${count} / ${all.length}</small></button>
- <button class="raceOpen" data-do="room">${s.race?.host?'家长组织台':'同学比赛'}</button>
+ <button class="raceOpen" data-do="room">同学比赛</button>
  <button class="again" data-do="challenge" data-id="${week}">第 ${week+1} 周挑战 ${s.rounds?.[week]?.done?s.rounds[week].right*2+' 分':'→'}</button></div>
  <section id="taskList" ${expanded?'':'hidden'}>
  <div class="weeks">${themes.map((title,i)=>{

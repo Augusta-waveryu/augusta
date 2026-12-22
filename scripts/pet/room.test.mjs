@@ -22,8 +22,8 @@ test('Score range and first-attempt rules',()=>{
 });
 test('Room isolation, concurrent joins, token validation, duplicate attempts, periods and closure',async()=>{
  const store=memory(),r=(args,t=100)=>run(store,args,t);
- const {code}=await r({op:'create',token:host});
- const other=await r({op:'create',token:host});
+ const {code,adminKey}=await r({op:'create',version:2});
+ const other=await r({op:'create',version:2});
  const member={code,token,op:'join',name:'Test',avatar:1};
  await Promise.all([r(member),r({...member,name:'Blue',token:'c'.repeat(64)})]);
  const first=await r(member);
@@ -41,16 +41,16 @@ test('Room isolation, concurrent joins, token validation, duplicate attempts, pe
  await assert.rejects(r({...submit,event:{...event,n:3}}));
  const weekEvent={...event,n:1,type:'week',right:4};
  await r({...submit,event:weekEvent});
- const later=await r({op:'view',code,token:host},110);
+ const later=await r({op:'manage',code,adminKey},110);
  assert.deepEqual([later.members[0].today,later.members[0].week,later.members[0].total],[0,0,38]);
  await assert.rejects(r({...submit,event:{...event,n:4,date:132}},132));
  await assert.rejects(r({op:'close',code,token}));
- await r({op:'close',code,token:host});
+ await r({op:'close',code,adminKey});
  await assert.rejects(r({op:'view',code,token}));
 });
 test('Existing reading distance appears on join, with no backdated points',async()=>{
  const store=memory(),r=args=>run(store,args,100);
- const {code}=await r({op:'create',token:host});
+ const {code,adminKey}=await r({op:'create',version:2});
  const join={code,token,op:'join',name:'Star',avatar:1,stories:7,badges:10};
  await assert.rejects(r({...join,stories:31}));
  await assert.rejects(r({...join,badges:35}));
@@ -58,4 +58,63 @@ test('Existing reading distance appears on join, with no backdated points',async
  assert.deepEqual([m.stories,m.badges,m.total,m.days],[7,10,0,0]);
  const [next]=(await r({op:'submit',token,code,event:{...event,n:8,badges:11}})).members;
  assert.deepEqual([next.stories,next.badges,next.total,next.days],[8,11,30,1]);
+});
+
+import {migrate} from './migrate_admin.mjs';
+import {createHash} from 'node:crypto';
+const digest=t=>createHash('sha256').update(t).digest('hex');
+test('Only the server-generated key grants management and closure for one room',async()=>{
+ const store=memory(),r=args=>run(store,args,100);
+ const {code,adminKey}=await r({op:'create',version:2,token:host,adminKey:host});
+ const other=await r({op:'create',version:2});
+ assert.match(adminKey,/^[0-9a-f]{64}$/);
+ assert.notEqual(adminKey,host);
+ const {room}=await store.read(code);
+ assert.ok(!JSON.stringify(room).includes(adminKey));
+ const joined=await r({op:'join',code,token,avatar:1,name:'Kid'});
+ assert.equal(joined.start,undefined);
+ for(const op of ['manage','close']){
+  for(const value of [undefined,code,host,token,room.adminDigest,other.adminKey,null,{},'']){
+   await assert.rejects(r({op,code,adminKey:value,token,host:true}),{status:403});
+  }
+ }
+ const publicBoard=await r({op:'view',code,token,host:true});
+ assert.deepEqual(publicBoard,joined);
+ assert.ok(!JSON.stringify(publicBoard).match(/admin|auth|host|start|token/i));
+ const management=await r({op:'manage',code,adminKey});
+ assert.equal(management.start,100);
+ assert.ok(!JSON.stringify(management).match(/admin|auth|host|token/i));
+ await r({op:'close',code,adminKey});
+ await assert.rejects(r({op:'manage',code,adminKey}),{status:403});
+});
+test('Legacy upgrade preserves members, events and scores and retires the local host',async()=>{
+ const db=memory(),code='ABCD2345',adminKey='d'.repeat(64);
+ const r=args=>run(db,{code,...args},100);
+ await db.write(code,{host:digest(host),start:99,members:[]},null);
+ await r({op:'join',name:'Kid',avatar:2,token});
+ await r({op:'submit',token,event});
+ await r({op:'submit',token,event:{type:'week',n:1,right:3,date:100,badges:3}});
+ const board=await r({op:'view',token});
+ const orig=await db.read(code);
+ const upgraded=await migrate(db,code,adminKey);
+ assert.deepEqual(upgraded.members,orig.room.members);
+ assert.equal(upgraded.start,99);
+ assert.equal(upgraded.host,undefined);
+ assert.deepEqual(await migrate(db,code,adminKey),upgraded);
+ await assert.rejects(migrate(db,code,host));
+ await assert.rejects(r({op:'manage',adminKey:host}),{status:403});
+ await assert.rejects(r({op:'close',token:host}),{status:403});
+ await assert.rejects(r({op:'view',token:host}),{status:403});
+ assert.deepEqual(await r({op:'view',token}),board);
+ assert.equal((await r({op:'manage',adminKey})).members[0].total,36);
+});
+test('Concurrent learner update stops migration without replacing scores',async()=>{
+ const db=memory(),code='ABCD2345';
+ await db.write(code,{host:digest(host),start:99,members:[]},null);
+ const racing={...db,async write(...args){
+  await run(db,{op:'join',token,code,name:'Late',avatar:0},100);
+  return db.write(...args);
+ }};
+ await assert.rejects(migrate(racing,code,'d'.repeat(64)),{conflict:true});
+ assert.equal((await db.read(code)).room.members[0].name,'Late');
 });

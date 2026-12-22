@@ -1,22 +1,5 @@
-import {get,put,BlobPreconditionFailedError} from '@vercel/blob';
+import {store} from '../lib/pet-blob.js';
 import {run} from '../lib/pet-room.js';
-const path=id=>'pet/rooms/v1/'+id+'.json';
-const store={
- async read(id){
-  const result=await get(path(id),{access:'private',useCache:false});
-  if(!result)return null;
-  return {version:result.blob.etag,room:await new Response(result.stream).json()};
- },
- async write(id,room,version){
-  try{
-   await put(path(id),JSON.stringify(room),{access:'private',contentType:'application/json',
-    addRandomSuffix:false,allowOverwrite:!!version,...(version?{ifMatch:version}:{})});
-  }catch(e){
-   if(e instanceof BlobPreconditionFailedError)e.conflict=true;
-   throw e;
-  }
- }
-};
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
  if(req.method!=='POST'||!/^application\/json\b/i.test(req.headers['content-type']||'')||

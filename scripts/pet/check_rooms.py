@@ -20,15 +20,39 @@ with sync_playwright() as pw:
   return p
  def op(p,k):p.tap('[data-race="'+k+'"]')
  def act(p,k):p.locator('[data-do="'+k+'"]').first.tap()
- def sync(p):p.wait_for_function("document.querySelector('#contest [role=status]')?.innerText.includes('已同步')")
- def create(p):
-  act(p,'room');op(p,'create')
-  p.wait_for_selector('.roomCode strong')
+ def sync(p):p.locator('#contest [role=status]').filter(has_text='已同步').wait_for()
+ links={}
+ def open_admin(p):
+  p.goto(links[p],wait_until='domcontentloaded')
   sync(p)
-  return p.inner_text('.roomCode strong')
+  assert '#' not in p.url and '?' not in p.url
+  assert '家长组织台' in p.inner_text('#contest')
+  assert p.evaluate("!JSON.stringify(localStorage).includes('adminKey')&&!sessionStorage.length")
+ def create(p):
+  assert '组织台' not in p.inner_text('body')
+  act(p,'room');op(p,'create')
+  p.wait_for_selector('#privateLink')
+  code=p.inner_text('.roomCode strong')
+  links[p]=p.inner_text('#privateLink')
+  assert '#room='+code+'&key=' in links[p]
+  assert '私下保存、不要转发' in p.inner_text('#contest')
+  op(p,'back')
+  p.wait_for_selector('#privateLink',state='detached')
+  assert not p.evaluate("JSON.parse(localStorage.getItem('pet.morning.v1')).race")
+  act(p,'room')
+  assert not p.locator('#privateLink').count()
+  op(p,'back')
+  p.goto(url+'manage.html#room='+code)
+  p.wait_for_selector('text=请使用家长保存的完整管理链接。')
+  assert not p.locator('.roomCode').count()
+  open_admin(p)
+  p.reload()
+  p.wait_for_selector('text=请使用家长保存的完整管理链接。')
+  open_admin(p)
+  return code
  def close(p):
-  if not p.locator('#contest').is_visible():act(p,'room');sync(p)
-  op(p,'leave');op(p,'confirm');p.wait_for_selector('#joinRoom')
+  open_admin(p)
+  op(p,'leave');op(p,'confirm');p.wait_for_selector('text=比赛已结束，房间已清空。')
  def submit_round(p,wrong):
   act(p,'challenge')
   for idx,answer in enumerate(['aquarium','give up','captain','by hand','treasure hunt']):
@@ -69,7 +93,7 @@ with sync_playwright() as pw:
   submit_round(players[1],0);submit_round(players[2],2)
   expected={'Pine':25,'Mint':10,'Oak':6}
   print('Completed daily tasks and two different weekly results')
-  host.reload();act(host,'room');sync(host)
+  open_admin(host);open_admin(host2)
   assert host.locator('#ranks .swimmer').count()==3
   assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='1'
   for period in ['today','week','total']:
@@ -97,7 +121,24 @@ with sync_playwright() as pw:
     const same=b.members.find(x=>x.name==='Mint').total===10;
     return same&&(await submit(other)).status===403;
    }""",other)
-  assert len(errors)==1 and errors[0][1]==403,errors
+  assert replay.evaluate("""async ()=>{
+    const r=JSON.parse(localStorage.getItem('pet.morning.v1')).race;
+    for(const op of ['manage','close']){
+     const reply=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({op,token:r.token,code:r.code,adminKey:r.token,host:true})});
+     if(reply.status!==403||Object.keys(await reply.json()).join()!=='error')return false;
+    }
+    return true;
+  }""")
+  assert not replay.locator('[data-race=confirm]').count()
+  replay.goto(url+'manage.html#room='+code+'&key='+'0'*64)
+  replay.wait_for_selector('text=请使用家长保存的完整管理链接。')
+  assert '家长组织台' not in replay.inner_text('body') and not replay.locator('#ranks').count()
+  assert len(errors)==4 and all(err[1]==403 for err in errors),errors
+  print('PASS: one-time private link, locked on reload, missing/invalid key, no management using learner identity')
+  op(host,'exit')
+  host.wait_for_selector('text=已退出管理。')
+  assert not host.locator('#ranks').count()
   print('PASS: today/week/month, reload, idempotent replay, foreign room token rejected')
  finally:
   if 'other' in locals():close(host2)

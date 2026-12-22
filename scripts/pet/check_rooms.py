@@ -184,7 +184,17 @@ with sync_playwright() as pw:
   assert host.locator('#ranks .swimmer').count()==3
   assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='2'
   assert '完成 1 天 · 已读 2 篇 · 徽章 2 枚' in host.locator('#ranks li').filter(has_text='Pine').inner_text()
-  print('PASS organiser sees 2 stories, 2 badges, 1 day')
+  host.wait_for_selector('#analysis tbody tr')
+  assert host.locator('#analysis tbody tr').count()==3
+  assert host.locator('#analysis .daily').count()==14
+  assert '2 篇' in host.locator('#analysis .overview').inner_text()
+  assert '3 人' in host.locator('#analysis .overview').inner_text()
+  assert host.locator('.challengeRows>div').first.inner_text().find('平均 8 分')>=0
+  host.tap('[data-sort=stories]')
+  assert 'Pine' in host.locator('#analysis tbody tr').first.inner_text()
+  host2.wait_for_selector('#metrics p')
+  assert '还没有同学加入' in host2.inner_text('#metrics')
+  print('PASS organiser sees 2 stories, 2 badges, 1 day, 14-day trend, challenges and isolated empty room')
   for period in ['today','week','total']:
    op(host,period)
    for name,n in expected.items():
@@ -213,7 +223,7 @@ with sync_playwright() as pw:
    }""",other)
   assert replay.evaluate("""async ()=>{
     const r=JSON.parse(localStorage.getItem('pet.morning.v1')).race;
-    for(const op of ['manage','close']){
+    for(const op of ['manage','close','analytics']){
      const reply=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},
        body:JSON.stringify({op,token:r.token,code:r.code,adminKey:r.token,host:true})});
      if(reply.status!==403||Object.keys(await reply.json()).join()!=='error')return false;
@@ -224,7 +234,7 @@ with sync_playwright() as pw:
   replay.goto(url+'manage.html#room='+code+'&key='+'0'*64)
   replay.wait_for_selector('text=请使用家长保存的完整管理链接。')
   assert '家长组织台' not in replay.inner_text('body') and not replay.locator('#ranks').count()
-  assert sorted(err[1] for err in errors)==[403,403,403,403,403,403,409],errors
+  assert sorted(err[1] for err in errors)==[403,403,403,403,403,403,403,409],errors
   print('PASS: private management, locked on reload, missing/invalid key, no management using learner identity')
   op(host,'exit')
   host.wait_for_selector('text=已退出管理。')

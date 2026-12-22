@@ -10,7 +10,7 @@ async function memberToken(id,code){
 const rules=`<details><summary>怎样得分？会分享什么？</summary>
 <p>房间长期开放，累计总榜一直保留得分。今日榜和本周榜按北京时间统计，周一换周。每天最多读两篇新故事。加入后，每天只给第一篇晨读计分。再学一课也能拿徽章、增加篇数，不会改变当天的晨读分数。完成第一篇得 10 分，六个新词每个首次独立答对得 10/6 分，合计四舍五入。看提示或错后重试不加首次分。有到期词并完成复习得 5 分，提交含所选词的造句得 5 分。晨读每天最高 30 分。</p>
 <p>每周挑战共 5 题，每题首次答对得 2 分。每篇和每周只记一次，可再练。缺勤不扣分，平分并列。</p>
-<p>同学只看到昵称、头像、课程完成情况、徽章数和分数。错题、答案、造句跟着学习 ID 同步，不会展示给同学。房间码可给同学，学习 ID 请自己保管。</p></details>`;
+<p>同学只看到昵称、头像、课程完成情况、徽章数和分数。房间家长还可以查看学习时间、正确率、待复习数和全组易错词统计。个人答案和造句不会展示给家长或同学。房间码可给同学，学习 ID 请自己保管。</p></details>`;
 export async function api(body){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
  let response;
@@ -60,7 +60,7 @@ export function contests(state,save,reader){
    <fieldset><legend>选个头像　<span id="chosenAvatar" aria-live="polite">${avatarNames[0]}</span></legend>
     <div class="portraitGrid">${avatarNames.map((label,i)=>`<label><input type="radio" name="icon" aria-label="${label}" value="${i}" ${i?'':'checked'}><span>${avatar(i)}</span></label>`).join('')}</div>
    </fieldset>
-   <small>${name?'':'小名会绑定到学习 ID。'}同学能看到你的小名、头像、已读篇数、徽章和分数。同学看不到你的错题和造句。</small>
+   <small>${name?'':'小名会绑定到学习 ID。'}同学能看到你的小名、头像、已读篇数、徽章和分数。房间家长还能看学习时间、正确率、待复习数和全组易错词。大家都看不到你的答案和造句。</small>
    <div role="status"></div>
    <button class="primary" type="submit">加入比赛</button></form>`:
    `<div role="status"></div><div class="row roomCode"><div>房间码 <strong>${esc(r.code)}</strong><small>${esc(r.name)} · 只计加入后的新成绩</small></div>

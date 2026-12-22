@@ -34,7 +34,12 @@ const cloud=cloudProfiles(()=>lessons,(id,g)=>{
   if($('profileStatus'))$('profileStatus').textContent=text;
 });
 function flushActive(){if(storageReady&&readerId)cloud.flush(readerId);}
+function activity(){
+  const now=Date.now();
+  (s.activity??={})[Math.floor((now+28800000)/86400000)]=now;
+}
 function recordAttempt(id,mode,answer,ok){
+  activity();
   (s.history??={})[crypto.randomUUID()]=[day(),id,mode,answer,ok];
 }
 function persist(){
@@ -239,7 +244,7 @@ document.addEventListener('pet-heard',({detail:{index,word}})=>{
   if(index===a.idx&&a.ids.length)heard(s,index);
   else if(word&&a.ids.includes(word))heard(s,a.idx,word);
   else return;
-  persist();updateTrail();
+  activity();persist();updateTrail();
   if($('vocabHint')&&a.ids.every(id=>s.listening[a.idx]?.words[id]))$('vocabHint').hidden=true;
   if(word&&playlist[0]===word){
     const btn=document.querySelector('.vocab .playing');
@@ -539,6 +544,7 @@ document.addEventListener('click',e=>{
     case 'finish':{
       if(button.disabled||!finish(s,day(),lessons))return;
       button.disabled=true;
+      activity();
       const won=collect(s,lessons,day());
       if(a.idx!==null&&a.composed)race.submit(dailyResult(a));
       if(a.idx===null&&s.next<lessons.length){

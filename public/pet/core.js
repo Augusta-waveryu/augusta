@@ -91,6 +91,8 @@ export function finish(s,today,lessons){
   const a=s.session;
   if(a.idx!==null&&atLimit(s,today))return false;
   if(a.stage!=='rate' || a.pos!==a.queue.length || !journey(s,lessons).ready)return false;
+  const reviews=a.queue.filter(id=>!a.ids.includes(id));
+  if(reviews.length)(s.reviewed??={})[today]=[...new Set([...(s.reviewed[today]||[]),...reviews])];
   for(const id of a.queue)s.items[id]=schedule(s.items[id],today,!!a.again[id]);
   if(a.idx!==null){
     s.writes[s.next]={idx:a.idx,date:today,id:a.choice,text:a.oral?'':a.draft.trim()};

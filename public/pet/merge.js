@@ -53,6 +53,8 @@ export function mergeProfiles(base,local,remote,lessons,date){
  });
  s.writes=[...done.values()];s.next=s.writes.length;
  s.history={...b.history,...a.history};
+ s.activity=maps(a.activity,b.activity,(x,y)=>Math.max(x,y));
+ s.reviewed=maps(a.reviewed,b.reviewed,(x,y)=>[...new Set([...x,...y])]);
  s.badges=maps(a.badges,b.badges,(x,y)=>Math.min(x,y));
  s.items=maps(a.items,b.items,(x,y)=>x.seen!==y.seen?x.seen>y.seen?x:y:
   x.start>y.start||x.start===y.start&&x.again?x:y);

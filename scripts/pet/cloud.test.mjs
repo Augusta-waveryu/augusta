@@ -102,3 +102,18 @@ test('Room conditional write contention retries, concurrent event types and iden
  const [m]=(await run(db,{op:'view',token,code},day)).members;
  assert.deepEqual([m.total,m.days,m.stories],[35,1,1]);
 });
+
+import {readVersion} from '../../lib/pet-blob.js';
+test('A compressed read uses the matching storage ETag only, and retries when bytes changed',async()=>{
+ let reads=0;
+ const get=async(key,options)=>{
+  assert.equal(options.headers['Accept-Encoding'],'identity');
+  const n=++reads;
+  return {blob:{etag:'W/"'+n+'"'},stream:JSON.stringify({n})};
+ };
+ const head=async()=>({etag:'"2"'});
+ assert.deepEqual(await readVersion('fixture',get,head),{version:'"2"',room:{n:2}});
+ assert.equal(reads,2);
+ await assert.rejects(readVersion('fixture',get,head),{status:503});
+ await assert.rejects(readVersion('fixture',async()=>({blob:{etag:''},stream:'{}'})),{status:503});
+});

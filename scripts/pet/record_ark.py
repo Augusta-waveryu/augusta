@@ -28,6 +28,7 @@ def plan():
 
 def source(i,kind,lines):
     version=hashlib.sha256(json.dumps(lines).encode()).hexdigest()[:10]
+    if 'islander' in lines:version+='-silent-s'
     return CACHE/f'{i:02}-{kind}-{version}.wav'
 
 def published():

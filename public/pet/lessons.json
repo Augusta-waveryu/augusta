@@ -223,5 +223,670 @@
       "我们飞奔回家，去找宝藏。",
       "我高兴极了，原来宝藏是一块蛋糕，形状和我们那艘蓝色小船一模一样！"
     ]
+  },
+  {
+    "title": "The Empty Chair",
+    "titleZh": "空椅子",
+    "art": "stage",
+    "question": "谁在音乐会上留了一把空椅子？",
+    "prompt": "你想学什么乐器？",
+    "starter": "I want to learn …",
+    "starterZh": "我想学……",
+    "lines": [
+      "I wanted to [p-307] the school [r1-119], but I had a problem.",
+      "I had never played a musical [r1-97] before.",
+      "Our music teacher invited me to [p-140] anyway.",
+      "She sat me beside a young [r3-126] and showed me the music.",
+      "My job was to turn the pages at exactly the right moment.",
+      "At our first concert, I noticed an empty chair in the front row.",
+      "It was mine, but I felt much more useful on stage.",
+      "Now I know how much [r3-51] a little job can give you."
+    ],
+    "zh": [
+      "我想报名参加学校管弦乐队，却碰上了难题。",
+      "我以前从没演奏过乐器。",
+      "音乐老师还是请我试一试。",
+      "她让我坐在一位小钢琴家身边，把乐谱指给我看。",
+      "我的任务是在恰当的时候翻谱。",
+      "第一次开音乐会时，我发现前排有把空椅子。",
+      "那是我的座位，可我觉得在台上更能帮上忙。",
+      "现在我知道，一件小差事也能给人很大的信心。"
+    ]
+  },
+  {
+    "title": "A Paper City",
+    "titleZh": "纸城",
+    "art": "night",
+    "question": "纸城里为什么要留一条缝？",
+    "prompt": "你会怎样设计自己的小城？",
+    "starter": "My city needs …",
+    "starterZh": "我的城市需要……",
+    "lines": [
+      "For our art [r1-141], we had to build a city from [r3-151] paper.",
+      "Ben drew a [r2-48] of the streets on the board.",
+      "We agreed to [p-177] every piece of paper we could find.",
+      "Soon we had a cinema, a bridge and even a little hospital.",
+      "Only one [r3-117] gap remained between two houses.",
+      "I wanted to fill it, but Ben had another idea.",
+      "He decided to [p-213] a tiny shop there.",
+      "It sold bookmarks, of course."
+    ],
+    "zh": [
+      "美术课上，我们要用再生纸做一座城市。",
+      "本在黑板上画了一张街道示意图。",
+      "我们约好把能找到的每张纸都利用起来。",
+      "很快，电影院、桥和小医院都有了。",
+      "只有两栋房子之间还留着一道窄缝。",
+      "我想把它填上，本却有了另一个主意。",
+      "他决定在那里开一家迷你商店。",
+      "它卖的当然是书签啦。"
+    ]
+  },
+  {
+    "title": "A Voice at Lunch",
+    "titleZh": "午餐时的声音",
+    "art": "stage",
+    "question": "广播里的怪声从哪里来？",
+    "prompt": "你想采访学校里的谁？",
+    "starter": "I would ask …",
+    "starterZh": "我会问……",
+    "lines": [
+      "Every Friday our school radio [r2-136] begins with a strange sound.",
+      "As the new [r3-131], I had to choose the sound this week.",
+      "I went to [r2-102] the cook and asked about her favourite kitchen tool.",
+      "She told me to close my eyes and [p-377] a gentle tapping noise.",
+      "Was she breaking eggs or cutting carrots?",
+      "I tried to [p-345] the rhythm.",
+      "Then I heard a laugh and opened my eyes.",
+      "The cook was playing a [r3-187] on three empty cups!"
+    ],
+    "zh": [
+      "每周五，学校的广播节目都以一种奇怪的声音开场。",
+      "我是新主持人，这周轮到我挑声音。",
+      "我去采访厨师，问她最喜欢哪件厨具。",
+      "她让我闭上眼睛，听一阵轻轻的敲击声。",
+      "她是在敲鸡蛋，还是在切胡萝卜？",
+      "我努力专心听节奏。",
+      "接着，我听见笑声，睁开了眼睛。",
+      "原来厨师正用三个空杯子敲出一支曲子！"
+    ]
+  },
+  {
+    "title": "The Wrong Ending",
+    "titleZh": "不一样的结局",
+    "art": "night",
+    "question": "作者为什么把结局藏起来？",
+    "prompt": "你想给故事加什么结局？",
+    "starter": "My story ends with …",
+    "starterZh": "我的故事以……结尾",
+    "lines": [
+      "An [r2-16] visited our library to read us her latest book.",
+      "The main [r2-28] was a quiet boy who could hear trees talking.",
+      "Just before the last page, our visitor suddenly closed the book.",
+      "She asked us to [p-180] our own endings.",
+      "I used my [r2-96] and wrote about a singing forest.",
+      "We had to [p-308] the ending we liked best.",
+      "To my surprise, nobody chose the [r2-128] ending, which she had secretly added to the pile.",
+      "She laughed and asked to borrow our ideas."
+    ],
+    "zh": [
+      "一位作家来图书馆给我们读她的新书。",
+      "主人公是个安静的男孩，他能听见树说话。",
+      "眼看就要读到最后一页，客人忽然合上了书。",
+      "她请我们自己编结局。",
+      "我发挥想象力，写了一片会唱歌的森林。",
+      "我们要投票选出最喜欢的结局。",
+      "没想到，她悄悄放进去的原版结局竟然没人选。",
+      "她笑着问能不能借用我们的点子。"
+    ]
+  },
+  {
+    "title": "A Race in Slow Motion",
+    "titleZh": "慢动作比赛",
+    "art": "hills",
+    "question": "谁能最后到达终点？",
+    "prompt": "给慢骑比赛定一条规则。",
+    "starter": "Each rider must …",
+    "starterZh": "每个骑手都必须……",
+    "lines": [
+      "Our cycling club held an unusual [r1-41] on the school field.",
+      "The last [r4-30] to cross the line would win.",
+      "Our [r4-90] told us to keep both feet on the pedals.",
+      "I thought it would be easy to [p-349] going slowly.",
+      "Then a butterfly landed on my nose and I began to shake.",
+      "I had to [p-404] to stay on my bike.",
+      "I finished first and lost the race.",
+      "My little sister became the [r1-34] without passing a single person."
+    ],
+    "zh": [
+      "自行车社在学校操场上办了一场特别的比赛。",
+      "最后一个过线的选手获胜。",
+      "教练告诉我们，双脚都要留在踏板上。",
+      "我以为只要专心慢慢骑就很容易。",
+      "这时一只蝴蝶停在我鼻子上，我开始摇晃。",
+      "为了不从车上掉下来，我只好加速。",
+      "我第一个到达终点，却输了比赛。",
+      "妹妹一个人都没超过，却成了冠军。"
+    ]
+  },
+  {
+    "title": "A Camera for Ants",
+    "titleZh": "蚂蚁的相机",
+    "art": "hills",
+    "question": "怎样拍出蚂蚁眼中的世界？",
+    "prompt": "你想从哪种动物的角度拍电影？",
+    "starter": "My camera would …",
+    "starterZh": "我的相机会……",
+    "lines": [
+      "Our class decided to make a [r2-57] about the school garden.",
+      "I was [p-338] the camera, although I had never used such expensive [r2-67].",
+      "We wanted to [p-245] the garden from an ant's point of view.",
+      "I placed the camera beside a [r3-171] and waited.",
+      "On the screen, the grass looked like an [r4-53] forest.",
+      "Suddenly a football rolled past like a planet.",
+      "When we showed the film, everyone recognised the ball.",
+      "Nobody recognised the garden outside our classroom."
+    ],
+    "zh": [
+      "我们班决定拍一部关于学校花园的纪录片。",
+      "我负责摄像，虽然我从来没用过这么贵的设备。",
+      "我们想从蚂蚁的视角了解花园。",
+      "我把相机放在一块石头旁边，等了起来。",
+      "屏幕上的小草看起来就像一片巨大的森林。",
+      "忽然，一只足球像行星一样滚了过去。",
+      "放电影时，大家都认出了那只球。",
+      "却没人认出教室外那座花园。"
+    ]
+  },
+  {
+    "title": "The Library Detective",
+    "titleZh": "图书馆侦探",
+    "art": "night",
+    "question": "图书馆里的书为什么自己换了位置？",
+    "prompt": "设计一道图书馆谜题。",
+    "starter": "My first clue is …",
+    "starterZh": "我的第一条线索是……",
+    "lines": [
+      "The school librarian asked me to solve a [r3-145] on Monday.",
+      "Every morning, the books in one [r2-160] were in a different order.",
+      "Each book had a small [r1-103] showing where it should go.",
+      "Who would move them [p-356] and why?",
+      "I stayed after school to [p-164] the room.",
+      "A younger boy was arranging the books by colour.",
+      "He had a perfectly good [r4-60] for his work.",
+      "His sister could not read yet, but she knew her favourite book was purple."
+    ],
+    "zh": [
+      "星期一，学校图书管理员请我解一道谜题。",
+      "每天早上，有一个区域的书都换了顺序。",
+      "每本书都有一张小标签，标明它的位置。",
+      "谁会故意挪动它们呢？为什么？",
+      "放学后，我留下来四处查看。",
+      "一个小男孩正按颜色排列图书。",
+      "他对自己的做法有个很合理的解释。",
+      "他的妹妹还不识字，但她知道自己最喜欢的书是紫色的。"
+    ]
+  },
+  {
+    "title": "The Train That Waited",
+    "titleZh": "等人的火车",
+    "art": "hills",
+    "question": "火车为什么迟迟不开？",
+    "prompt": "假如火车晚点，你会做什么？",
+    "starter": "During a delay, I could …",
+    "starterZh": "晚点时，我可以……",
+    "lines": [
+      "We arrived at the station an hour before our [r1-54].",
+      "Dad always likes to buy tickets [p-325] and arrive early.",
+      "An [r3-12] warned us of a short [r1-53].",
+      "I checked the map to see how far we were from our [r1-56].",
+      "Just then a woman ran past carrying a large brown box.",
+      "She was trying to [p-99] to her seat before the train left.",
+      "A tiny voice inside the box said hello.",
+      "Even her parrot was glad she had made it!"
+    ],
+    "zh": [
+      "我们在发车前一小时到了车站。",
+      "爸爸总爱提前买票，早早到站。",
+      "一则广播通知我们，火车会稍晚出发。",
+      "我查看地图，想知道离目的地还有多远。",
+      "就在这时，一位女士抱着一个大棕箱子跑了过去。",
+      "她想在火车开动前赶回座位。",
+      "箱子里传来一声小小的问候。",
+      "连她的鹦鹉都很高兴她赶上了车！"
+    ]
+  },
+  {
+    "title": "A Blue Door",
+    "titleZh": "蓝色的门",
+    "art": "sea",
+    "question": "明明有地图，怎么还会迷路？",
+    "prompt": "给初来小镇的朋友指路。",
+    "starter": "First, go past …",
+    "starterZh": "首先，经过……",
+    "lines": [
+      "On our first morning by the [r2-29], we decided to visit a fishing village.",
+      "Mum gave me a [r2-110] with a map on the back.",
+      "She told me to [p-122] the main street until I saw a blue door.",
+      "How could we possibly [p-112] with such clear directions?",
+      "Then we turned a corner and stopped outside a white [r2-38].",
+      "Every door in the village was blue!",
+      "Luckily, a friendly [r2-104] showed us the way to the harbour.",
+      "Next time, I shall ask about the windows too."
+    ],
+    "zh": [
+      "来到海边的第一个早晨，我们决定去一个渔村。",
+      "妈妈给了我一张背面印着地图的宣传单。",
+      "她让我沿着大街走，直到看见一扇蓝门。",
+      "指路指得这么清楚，我们怎么可能迷路呢？",
+      "接着，我们拐过一个弯，在一栋白色小屋前停下。",
+      "村里每扇门都是蓝色的！",
+      "幸好一位热心的岛民带我们去了港口。",
+      "下次我还要问问窗户是什么样的。"
+    ]
+  },
+  {
+    "title": "The Giant Boots",
+    "titleZh": "巨人靴子",
+    "art": "stage",
+    "question": "谁需要这么大的靴子？",
+    "prompt": "你想为哪种演出挑衣服？",
+    "starter": "I need a pair of …",
+    "starterZh": "我需要一双……",
+    "lines": [
+      "A [r4-38] came into my uncle's shoe shop with a very unusual request.",
+      "She wanted to [p-237] the biggest boots in the window.",
+      "They were made of soft [r4-94] and were nearly as tall as me.",
+      "My uncle explained that the boots were only [p-354].",
+      "He could offer her a [r1-59] on a smaller pair.",
+      "She smiled and showed us a photo of a [r4-75] puppet.",
+      "It needed new shoes for the town parade.",
+      "We finally understood why she had brought a van."
+    ],
+    "zh": [
+      "一位顾客走进叔叔的鞋店，提出了很特别的要求。",
+      "她想试穿橱窗里最大的靴子。",
+      "靴子是用柔软的皮革做的，几乎和我一样高。",
+      "叔叔解释说，这双靴子只供展示。",
+      "小一点的靴子倒是可以给她打折。",
+      "她笑着给我们看了一张巨型木偶的照片。",
+      "它需要穿双新鞋参加镇上的游行。",
+      "我们终于明白她为什么开着货车来了。"
+    ]
+  },
+  {
+    "title": "The Secret Soup",
+    "titleZh": "神秘的汤",
+    "art": "stage",
+    "question": "汤里最特别的配料是什么？",
+    "prompt": "你会在汤里加什么？",
+    "starter": "I would add …",
+    "starterZh": "我会加入……",
+    "lines": [
+      "My grandfather gave me a [r1-149] for the soup he makes every winter.",
+      "I went to the market to [p-187] the vegetables with my own money.",
+      "One [r1-94] on his list was impossible to buy.",
+      "It was a good story!",
+      "Grandpa said that talking to friends improved the [r2-79] of any meal.",
+      "So I invited our new neighbours to [p-53] their favourite stories.",
+      "We forgot to serve the [r4-42] because we were laughing so much.",
+      "Nobody seemed to mind, except my little brother."
+    ],
+    "zh": [
+      "爷爷给了我一份他每年冬天都用的汤谱。",
+      "我去市场用自己的钱买菜。",
+      "清单上有一样配料怎么买也买不到。",
+      "那就是一个好故事！",
+      "爷爷说，和朋友聊天能让任何一顿饭更有滋味。",
+      "于是我邀请新邻居带着他们最喜欢的故事来。",
+      "我们笑个不停，连甜点都忘了端出来。",
+      "除了弟弟，似乎没人介意。"
+    ]
+  },
+  {
+    "title": "Postcards from Home",
+    "titleZh": "从家乡寄出的明信片",
+    "art": "sea",
+    "question": "自己的照片为什么又寄回来了？",
+    "prompt": "给远方的朋友写一句问候。",
+    "starter": "I hope you …",
+    "starterZh": "我希望你……",
+    "lines": [
+      "I promised to [p-157] my best friend when she moved to another town.",
+      "Every month we chose a different place in our [r4-108] to photograph.",
+      "We printed the pictures and sent them as postcards.",
+      "One day I was [r3-52] to receive my own picture back.",
+      "Inside the [r3-72] was a second card showing the same old bridge.",
+      "I was thrilled to [p-155] her about her recent visit home.",
+      "I had [r4-2] photographed her waving from the other side!"
+    ],
+    "zh": [
+      "好朋友搬到另一个镇时，我答应和她保持联系。",
+      "每个月，我们都会在各自住处附近选一个不同的地方拍照。",
+      "我们把照片印成明信片寄出去。",
+      "有一天，我竟收到了自己拍的照片，真让人摸不着头脑。",
+      "信封里还有第二张卡片，拍的也是那座老桥。",
+      "收到她的来信，听她说起最近回家探亲的事，我特别高兴。",
+      "我竟然无意中拍到了她在桥对岸朝我挥手的样子！"
+    ]
+  },
+  {
+    "title": "The Tent with Wheels",
+    "titleZh": "会跑的帐篷",
+    "art": "hills",
+    "question": "为什么睡醒时窗外变了样？",
+    "prompt": "你会为露营准备什么？",
+    "starter": "Before our trip, we should …",
+    "starterZh": "旅行前我们应该……",
+    "lines": [
+      "We planned to [p-203] a tent beside the lake for the weekend.",
+      "When the campsite closed for repairs, we had to change our plans.",
+      "Dad suggested we [r2-92] a small [r2-23] for two nights.",
+      "The seats turned into quite [r3-46] beds.",
+      "I packed a [r3-183] [p-326] I needed to read in the dark.",
+      "We slept beside the lake on Saturday and near the sea on Sunday.",
+      "My brother thought our tent had learnt to swim.",
+      "He had slept through the entire drive!"
+    ],
+    "zh": [
+      "我们打算周末在湖边搭帐篷。",
+      "营地关门维修，我们只好改变计划。",
+      "爸爸建议我们租一辆小型露营车，住上两晚。",
+      "座椅可以变成相当舒适的床。",
+      "我带了一支手电筒，以防要在黑暗中看书。",
+      "星期六我们睡在湖边，星期天则睡在海边。",
+      "弟弟觉得我们的帐篷学会了游泳。",
+      "原来一路上他都在睡觉！"
+    ]
+  },
+  {
+    "title": "The Ticket Exchange",
+    "titleZh": "换票记",
+    "art": "stage",
+    "question": "一张票为什么能帮到两个人？",
+    "prompt": "假如不能去演出，你会怎么办？",
+    "starter": "I could give my ticket to …",
+    "starterZh": "我可以把票送给……",
+    "lines": [
+      "I had a ticket for a Friday dance [r1-128] at the town hall.",
+      "Unfortunately, my cousin's birthday party was going to [p-222] that evening.",
+      "I went to the ticket [r3-57] to [p-299] a different date.",
+      "The [r4-100] said there were no seats left on Saturday.",
+      "A girl behind me heard our conversation.",
+      "She wanted to [r1-68] her Saturday ticket for a Friday one.",
+      "We both left smiling, with exactly the tickets we needed.",
+      "Sometimes a long queue can be a good thing."
+    ],
+    "zh": [
+      "我有一张星期五去市政厅看舞蹈演出的票。",
+      "不巧，表亲的生日聚会也在那天晚上举行。",
+      "我去售票柜台，想请他们换个日期。",
+      "经理说星期六已经没有座位了。",
+      "我身后的女孩听见了我们的谈话。",
+      "她想把星期六的票换成星期五的。",
+      "我们俩笑着离开了，手里都拿着自己需要的票。",
+      "有时候排长队也是件好事。"
+    ]
+  },
+  {
+    "title": "A Hotel for Moths",
+    "titleZh": "飞蛾旅馆",
+    "art": "night",
+    "question": "一张白床单能请来哪些客人？",
+    "prompt": "你想观察哪种夜行动物？",
+    "starter": "At night, I might see …",
+    "starterZh": "夜里我也许能看到……",
+    "lines": [
+      "Our science club wanted to [p-348] the insects that visit our gardens after dark.",
+      "A local [r2-71] helped us hang a white sheet between two trees.",
+      "We used a lamp to [r4-10] visitors to our unusual hotel.",
+      "The first [r2-122] to arrive had beautiful pink wings.",
+      "We took photographs to [r2-97] each visitor later.",
+      "There were thirty guests [p-331] before we turned the light off.",
+      "By morning, every guest had left without paying for a room.",
+      "At least we had no beds to make!"
+    ],
+    "zh": [
+      "科学社想研究天黑之后来花园做客的昆虫。",
+      "当地一位专家帮我们在两棵树之间挂起了一张白床单。",
+      "我们用一盏灯把客人吸引到这家特别的旅馆。",
+      "第一只到来的飞蛾长着漂亮的粉色翅膀。",
+      "我们拍下照片，好在之后辨认每一位来客。",
+      "关灯前，我们一共接待了三十位客人。",
+      "到了早上，客人们连房钱都没付就全走了。",
+      "好在我们连床都不用铺！"
+    ]
+  },
+  {
+    "title": "A Shady Seat",
+    "titleZh": "树荫下的座位",
+    "art": "hills",
+    "question": "操场上最凉快的地方在哪儿？",
+    "prompt": "你会在哪里放一张长椅？",
+    "starter": "I would put it …",
+    "starterZh": "我会把它放在……",
+    "lines": [
+      "Our school wanted to [r1-87] the playground by adding a wooden bench.",
+      "We had to choose the best [r4-98] for it.",
+      "The tallest tree seemed perfect because it offered [p-343] [r2-165] in the morning.",
+      "Then our teacher asked us to [p-232] the time we actually used the playground.",
+      "We went back after lunch with a map and a pencil.",
+      "The shadow had moved across the fence!",
+      "Our [r4-146] was to put the bench beside the library wall.",
+      "Now we can read outside without the sun in our eyes."
+    ],
+    "zh": [
+      "学校想添一张木长椅，改善操场环境。",
+      "我们得为它挑个最好的位置。",
+      "最高的树早上能投下大片树荫，看起来再合适不过了。",
+      "老师请我们想一想，自己究竟在什么时候使用操场。",
+      "午饭后，我们带着地图和铅笔又去了操场。",
+      "树影已经移到了围栏外面！",
+      "我们的解决办法是把长椅放在图书馆的墙边。",
+      "现在我们能在室外看书，阳光也不会晃眼了。"
+    ]
+  },
+  {
+    "title": "The Shortest Walk",
+    "titleZh": "最短的散步",
+    "art": "hills",
+    "question": "爷爷散步为什么要带一本小本子？",
+    "prompt": "你想怎样改变放学后的习惯？",
+    "starter": "After school I could …",
+    "starterZh": "放学后我可以……",
+    "lines": [
+      "My grandad decided to change his daily [r3-158] and walk before breakfast.",
+      "I agreed to [p-115] early and join him on Saturday.",
+      "He carried a little notebook to measure the [r4-45] we covered.",
+      "We walked only a hundred metres before we met an old friend.",
+      "Then we stopped to [p-409] a neighbour's shopping.",
+      "An hour later, we were still outside our house.",
+      "I wondered how we would ever [p-178] at this speed.",
+      "Grandad wrote down our greatest [r3-4] that morning in just two words.",
+      "Six smiles!"
+    ],
+    "zh": [
+      "爷爷决定改变日常作息，早饭前出去走走。",
+      "我答应星期六早起陪他一起去。",
+      "他带了个小本子，想记录我们走过的距离。",
+      "才走了一百米，我们就遇见了一位老朋友。",
+      "接着我们停下来帮邻居提东西。",
+      "一小时后，我们还在家门口。",
+      "我想，这么慢，怎么才能取得进步呢？",
+      "爷爷只用了两个词，就写下了那天早上最大的收获。",
+      "六个笑容！"
+    ]
+  },
+  {
+    "title": "The Beach Museum",
+    "titleZh": "沙滩博物馆",
+    "art": "sea",
+    "question": "什么样的博物馆会被海水带走？",
+    "prompt": "你会为海边的展览画什么？",
+    "starter": "My picture would show …",
+    "starterZh": "我的画会展现……",
+    "lines": [
+      "Our art teacher asked us to [r1-120] an [r1-70] on the beach.",
+      "We could use anything we found, but we had to [p-427] one important rule.",
+      "Everything had to stay exactly where it was.",
+      "I noticed a [r4-134] rock shaped like a sleeping bear.",
+      "I drew a picture frame in the sand [p-339] moving the rock.",
+      "My friends did the same with shells and bits of wood.",
+      "We watched our little museum [r2-55] as the sea came in.",
+      "The bear was still asleep."
+    ],
+    "zh": [
+      "美术老师让我们在沙滩上组织一次展览。",
+      "找到的东西都能用，但我们必须记住一条重要规则。",
+      "所有东西都得留在原处。",
+      "我发现一块粗糙的石头，形状像一头睡着的熊。",
+      "我没有搬动石头，而是在周围的沙子上画了个画框。",
+      "朋友们也给贝壳和小木块画上了框。",
+      "海水涨上来，我们看着小小的博物馆消失了。",
+      "那头熊还在睡呢。"
+    ]
+  },
+  {
+    "title": "A Message in the Snow",
+    "titleZh": "雪地里的留言",
+    "art": "hills",
+    "question": "是谁在雪地里画了箭头？",
+    "prompt": "你会怎样给朋友留下线索？",
+    "starter": "I could leave …",
+    "starterZh": "我可以留下……",
+    "lines": [
+      "After a night of snowfall left a [r4-158] blanket of white, I noticed a line of marks outside.",
+      "They began [p-279] the garden and went straight towards our kitchen.",
+      "I put on my boots to [p-212] in search of the visitor.",
+      "The marks formed a perfect arrow beside the back door.",
+      "My brother suggested a [r3-116] animal was trying to send us a message.",
+      "Then a blackbird landed on the [r2-91].",
+      "I watched it hop towards some bread and leave an [r4-59] copy of the arrow.",
+      "It was simply a footprint!"
+    ],
+    "zh": [
+      "下了一夜大雪，我发现屋外有一行印记。",
+      "印记从花园尽头开始，一直通往厨房。",
+      "我穿上靴子，出发寻找这位访客。",
+      "后门旁的印记组成了一个端端正正的箭头。",
+      "弟弟猜想，有只神秘动物在给我们传信。",
+      "这时，一只乌鸫落在树篱上。",
+      "我看着它跳向一块面包，留下一个一模一样的箭头。",
+      "原来那只是个脚印！"
+    ]
+  },
+  {
+    "title": "An Unusual Umbrella",
+    "titleZh": "特别的雨伞",
+    "art": "hills",
+    "question": "一把旧雨伞能帮到谁？",
+    "prompt": "用旧物设计一个新东西。",
+    "starter": "We could turn it into …",
+    "starterZh": "我们可以把它变成……",
+    "lines": [
+      "Our neighbours were going to [p-364] their garage and offered us an old umbrella.",
+      "Its handle was in poor [r1-43], but the bright red cloth looked new.",
+      "Mum wanted to [r1-159] the broken part.",
+      "I had a different idea after watching birds [p-312] the rain under our roof.",
+      "With Dad's help, I fixed the umbrella above the bird table.",
+      "Our first visitor was a [r2-185] brown bird with a yellow beak.",
+      "It stayed dry through a whole afternoon of heavy [r1-175].",
+      "Now we call our garden the red cafe."
+    ],
+    "zh": [
+      "邻居要清理车库，问我们要不要一把旧雨伞。",
+      "伞柄坏了，可鲜红的伞布看起来还很新。",
+      "妈妈想换掉坏掉的部分。",
+      "看到小鸟在屋檐下躲雨后，我有了另一个主意。",
+      "在爸爸的帮助下，我把伞固定在喂鸟台上方。",
+      "第一位访客是一只长着黄色小嘴的棕色小鸟。",
+      "整个下午阵雨很大，它却一点也没淋湿。",
+      "现在我们把花园叫作红色咖啡馆。"
+    ]
+  },
+  {
+    "title": "The Quiet Team",
+    "titleZh": "安静的队伍",
+    "art": "stage",
+    "question": "不能说话，怎样一起完成游戏？",
+    "prompt": "想一个不用说话也能传递信息的办法。",
+    "starter": "We can communicate by …",
+    "starterZh": "我们可以通过……交流。",
+    "lines": [
+      "At sports camp we played a game to [p-102].",
+      "Our [r2-109] asked us to stand in order of [r3-90] without speaking.",
+      "That was easy because we could see one another.",
+      "Then we had to [r3-47] our birthdays using only our hands.",
+      "I held up four fingers for April and hoped nobody would [p-185].",
+      "A boy opposite me did [r3-74] the same thing.",
+      "It turned out that we were born on the same day, in the same hospital!"
+    ],
+    "zh": [
+      "在运动营里，我们玩了一个互相认识的游戏。",
+      "领队请我们一声不响地按身高排队。",
+      "这很容易，因为我们能看见彼此。",
+      "接下来，我们只能用双手告诉别人自己的生日。",
+      "我伸出四根手指表示四月，希望没人弄错。",
+      "对面的男孩也做了完全一样的动作。",
+      "原来我们是同一天在同一家医院出生的！"
+    ]
+  },
+  {
+    "title": "The Last Bottle",
+    "titleZh": "最后一只瓶子",
+    "art": "sea",
+    "question": "为什么大家都在等最后一只瓶子？",
+    "prompt": "你能怎样减少塑料垃圾？",
+    "starter": "Our class could reduce …",
+    "starterZh": "我们班可以减少……",
+    "lines": [
+      "Our class wanted to [r1-152] the amount of plastic we used at school.",
+      "We decided to [p-202] a model whale using empty bottles from the recycling bin.",
+      "A visitor from the sea centre explained how plastic can [p-39] sea animals.",
+      "By Friday, the whale was almost [r1-42].",
+      "We needed just one more bottle for its tail.",
+      "An entire week passed without a single new bottle.",
+      "Everyone had remembered to [p-255] a reusable cup.",
+      "That missing bottle was proof we could [p-182]."
+    ],
+    "zh": [
+      "我们班想减少在学校使用的塑料量。",
+      "我们决定用回收箱里的空瓶子拼出一条鲸鱼模型。",
+      "海洋中心的访客解释了塑料会怎样危害海洋动物。",
+      "到了星期五，鲸鱼快要完工了。",
+      "我们只差一只瓶子来做尾巴。",
+      "整整一周过去了，一只新瓶子也没有。",
+      "大家都记得随身带着可重复使用的杯子。",
+      "缺少的那只瓶子证明，我们能带来改变。"
+    ]
+  },
+  {
+    "title": "A Letter for Tomorrow",
+    "titleZh": "写给明天的信",
+    "art": "night",
+    "question": "打开一个月前的信，你会读到什么？",
+    "prompt": "给下个月的自己写一句话。",
+    "starter": "Next month I hope to …",
+    "starterZh": "下个月我希望……",
+    "lines": [
+      "A month ago, our teacher asked us to [p-384] our future selves.",
+      "My [r2-5] was to tell a story in English without looking at my notes.",
+      "I wrote down one small [r3-141] to practise every morning.",
+      "Today we opened our letters to see what we had managed to [r3-3].",
+      "I stood up to [p-229] my first day at school.",
+      "Halfway through, I forgot an important word.",
+      "I described it in English and my friends guessed it [r4-84].",
+      "The missing word was dictionary!"
+    ],
+    "zh": [
+      "一个月前，老师让我们给未来的自己写信。",
+      "我的目标是不看笔记，用英语讲一个故事。",
+      "我写下了一个小小的承诺，每天早晨都练习。",
+      "今天我们拆开信，看看自己做到了什么。",
+      "我站起来，讲起自己上学第一天的经历。",
+      "讲到一半，我忘了一个重要的词。",
+      "我用英语描述了一下，朋友们马上猜出来了。",
+      "忘掉的那个词就是“词典”！"
+    ]
   }
 ]

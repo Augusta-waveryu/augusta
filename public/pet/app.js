@@ -1,3 +1,7 @@
+import {rounds,weekOf,dailyResult} from './month.js';
+import {contests,swim} from './contest.js';
+import {scene,sky} from './illustrations.js';
+let routeWeek,expanded=false;
 import {journey,collect,heard,focusGroup,groupOf} from './journey.js';
 import {dashboard,wall} from './trail.js';
 let panel=null,playlist=[],celebration;
@@ -23,12 +27,24 @@ function persist(){
   try{save(localStorage,s,progressKey(readerId));return true;}
   catch{warning();return false;}
 }
+function drawSwim(){
+ if(!$('swim'))return;
+ if(s.race){race.drawSwim();return;}
+ const members=group.people.map((p,i)=>{
+  const r=p.id===readerId?s:read(localStorage,progressKey(p.id));
+  return {name:esc(p.name||'我'),avatar:i%6,stories:r.next,self:p.id===readerId};
+ });
+ $('swim').innerHTML=swim(members,'本机泳道');
+}
+const race=contests(()=>s,persist,drawSwim);
 function loadReader(id){
+  $('contest').close();$('round').close();
   const state=read(localStorage,progressKey(id));
   stop();sheet.close();readers.close();$('wall').close();$('toast').textContent='';
-  readerId=id;s=state;a=null;rate=s.rate||1;
+  expanded=false;readerId=id;s=state;a=null;rate=s.rate||1;
   drill=null;bookOpen=false;
   refreshDay();window.scrollTo(0,0);
+  if(s.race)race.refresh();
 }
 function updateHeader(){
   const who=group.people.find(p=>p.id===readerId);
@@ -85,16 +101,17 @@ readers.addEventListener('click',e=>{
 window.addEventListener('storage',e=>{
   if(!s||!storageReady)return;
   if(e.key===rosterKey){
-    group=roster(localStorage);readers.close();updateHeader();
+    group=roster(localStorage);readers.close();updateHeader();drawSwim();
   }else if(e.key===progressKey(readerId)&&e.newValue){
     loadReader(readerId);
   }
 });
 function refreshDay(){
   if(!s||!words||a?.date===day())return;
+  $('round').close();
   $('wall').close();
   stop();sheet.close();archive=null;inLibrary=false;bookOpen=false;drill=null;
-  panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());persist();render();
+  panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());routeWeek=weekOf(a.idx??s.next);persist();render();
 }
 async function audioIndex(){
   const controller=new AbortController();
@@ -125,12 +142,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay
 window.addEventListener('pageshow',refreshDay);
 function updateTrail(){
   if(!$('trail'))return;
-  const left=document.querySelector('.lane')?.scrollLeft;
-  $('trail').innerHTML=dashboard(s,lessons);
+  const left=document.querySelector('#taskList:not([hidden]) .lane')?.scrollLeft;
+  $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded);
+  drawSwim();
   const lane=document.querySelector('.lane'),current=lane.querySelector('[aria-current=step]');
   if(left!==undefined)lane.scrollLeft=left;
   else if(current)lane.scrollLeft=current.offsetLeft-lane.firstElementChild.offsetLeft-20;
-  else if(s.next>=7)lane.scrollLeft=lane.scrollWidth;
+  else if(s.next>=30)lane.scrollLeft=lane.scrollWidth;
 }
 function vocab(){
   const log=s.listening[a.idx];
@@ -138,7 +156,7 @@ function vocab(){
   <p>点一个词听发音。每个词播完会自动打勾。</p>
   <div class="vocab">${a.ids.map(id=>`<button data-do="speak" data-id="${id}" class="${log?.words[id]?'heard':''}"><b>${esc(words.get(id).en)}</b><small>${esc(words.get(id).zh)}</small><span>${log?.words[id]?'✓ 已听':'▶ 听发音'}</span></button>`).join('')}</div>
   <small id="wordAudio" role="status"></small>
-  <div class="end">${b('task','听读故事','plain','story')}${big('read',a.stage==='read'?'去练习':'继续任务')}</div></section>`;
+  <div class="end">${b('task','听读故事','plain','story')}${big('read',a.stage==='read'?'去练习':'继续学习')}</div></section>`;
 }
 function playNext(){
   document.querySelectorAll('.vocab button').forEach(btn=>btn.classList.toggle('playing',btn.dataset.id===playlist[0]));
@@ -176,13 +194,13 @@ function recapTask(key){
  const ids=a.queue.filter(k=>groupOf(a,k)===key);
  return `<section class="paper page"><h2>已完成</h2>
  ${key==='write'?`<p>${esc(a.draft||'已完成口头造句')}</p>`:`<ul>${ids.map(k=>`<li>${esc(words.get(k).en)}　${esc(words.get(k).zh)}${b('word','复习','plain',k)}</li>`).join('')}</ul>`}
- ${b('home','返回今日任务')}</section>`;
+ ${b('home','回到晨读')}</section>`;
 }
 function story(index){
   const l=lessons[index];
   return `<article class="paper">
-  <div class="cover ${l.art}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
-  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div><img src="${l.art==='sea'?'sea.svg':'art.svg#'+l.art}" alt=""></div>
+  <div class="cover" style="background:${sky(index)}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
+  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div>${scene(index)}</div>
   <div class="page">
     <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
     <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'原速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
@@ -190,7 +208,7 @@ function story(index){
     <button type="button" class="plain" id="zhSwitch" data-do="bilingual" aria-pressed="${!s.hideZh}">${s.hideZh?'显示中文':'隐藏中文'}</button>
     <small id="audioStatus">点亮色词看释义</small></div>
     <div class="story${s.hideZh?'':' paired'}" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}<span class="meaning" lang="zh-CN">${esc(l.zh[i])}</span></span> `).join('')}</p></div>
-    <div class="end">${archive!==null?b('home','返回今日任务'):`<small>自己读一遍，再合上故事练回忆。</small>${b('task','跟读目标词','plain','words')+big('read',a.stage==='read'?'去练习':'继续任务')}`}</div>
+    <div class="end">${archive!==null?b('home','回到晨读'):`<small>自己读一遍，再合上故事练回忆。</small>${b('task','跟读目标词','plain','words')+big('read',a.stage==='read'?'去练习':'继续学习')}`}</div>
   </div></article>`;
 }
 function detail(id){
@@ -225,20 +243,21 @@ function write(){
   <small>只检查是否用到了所选词，语法请自己再读一遍。</small></div>`;
 }
 function rateWords(){
+  const missing=journey(s,lessons).tasks.find(t=>!t.done);
   return `<div class="paper page exercise"><span class="tag">最后一步</span><h1>哪些词还想再练？</h1>
     <p>点右边的按钮切换。答错或看过提示的词，明天会再见。</p>
     <ul>${a.queue.map(id=>{
       const w=words.get(id);
       return `<li><div><strong lang="en">${esc(w.en)}</strong><small>${esc(w.zh)}</small></div>${b('rate',a.again[id]?'明天再练':'记住了',a.again[id]?'again':'plain',id)}</li>`;
-    }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${journey(s,lessons).ready?big('finish','完成今日任务'):b('task','补齐任务再提交','primary','rate')}</div></div>`;
+    }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${!missing?big('finish','提交自评'):b('task','还差 · '+missing.title,'primary','rate')}</div></div>`;
 }
 function completed(){
   const next=Math.min(...Object.values(s.items).map(i=>i.due??Infinity));
   const count=Object.values(s.items).filter(i=>i.due===day()+1).length;
   const recap=count?'明天复习 '+count+' 个词。':isFinite(next)?(next-day())+' 天后还有复习。':'这轮复习已经结束。';
   return `<div class="paper page exercise"><span class="tag">${s.next} / ${lessons.length} 篇故事</span>
-  <h1>${a.stage==='rest'?'今天没有到期的词':'今日任务完成！'}</h1>
-  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'首周故事全部读完了，可以重读喜欢的篇目。'}</p>
+  <h1>${a.stage==='rest'?'今天没有到期的词':'晨读完成！'}</h1>
+  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'本月故事全部读完了，可以重读喜欢的篇目。'}</p>
   <ul>${lessons.slice(0,s.next).map((l,i)=>`<li><div><strong lang="en">${l.title}</strong><small>${esc(s.writes[i]?.text||l.question)}</small></div>${b('archive','重读','plain',i)}</li>`).join('')}</ul></div>`;
 }
 function notebook(){
@@ -261,11 +280,11 @@ $('errors').onclick=()=>{if(!a)return;if(bookOpen&&!drill){bookOpen=false;render
 function render(){
   playlist=[];stop();
   updateHeader();
-  $('library').innerHTML=inLibrary?'返回今日任务':libraryLabel;
+  $('library').innerHTML=inLibrary?'回到晨读':libraryLabel;
   if(inLibrary)return library();
   if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
   if(archive!==null){
-    app.innerHTML=`<div class="row"><strong>${archive<s.next?'重读':'提前看故事 · 不影响今日任务'}</strong>${b('home','返回今日任务')}</div>`+story(archive);
+    app.innerHTML=`<div class="row"><strong>${archive<s.next?'重读':'提前看故事 · 不改变学习记录'}</strong>${b('home','回到晨读')}</div>`+story(archive);
     return;
   }
   const view=panel||a.stage;
@@ -325,7 +344,7 @@ app.addEventListener('submit',e=>{
     commit();
   }
   else{
-    if(!drill)a.again[id]=true;
+    if(!drill){a.again[id]=true;(a.missed??={})[id]=true;}
     mistake(s,id,$('answer').value,day(),drill?.mode||kind(s,id,words));
     persist();updateHeader();updateTrail();
     $('feedback').textContent='再试一次。首字母是 '+w.en[0].toUpperCase()+'，共 '+w.en.split(' ').length+' 个单词。';
@@ -339,6 +358,10 @@ document.addEventListener('click',e=>{
   if(a.date!==day())return refreshDay();
   const {do:action,id}=button.dataset;
   switch(action){
+    case 'expand':expanded=!expanded;updateTrail();return;
+    case 'week':routeWeek=Number(id);updateTrail();document.querySelector('.lane').scrollLeft=0;return;
+    case 'room':stop();if(persist())race.show();return;
+    case 'challenge':stop();showRound(Number(id));return;
     case 'copyCard':{
       const card=$('cardText');
       navigator.clipboard?.writeText(card.textContent).then(()=>{button.textContent='已复制';}).catch(()=>{button.textContent='长按文字复制';});
@@ -374,11 +397,13 @@ document.addEventListener('click',e=>{
       if(archive===null&&!a.started){a.started=true;persist();updateTrail();}
       toggle(archive??a.idx,action==='restart');return;
     case 'word':detail(id);return;
-    case 'read':panel=null;if(a.stage==='read')a.stage='quiz';break;
+    case 'read':
+      if(a.stage==='rate'&&!journey(s,lessons).ready)return goTask('rate');
+      panel=null;if(a.stage==='read')a.stage='quiz';break;
     case 'help':case 'reveal':{
       if(drill){detail(drill.id);return;}
       const k=a.queue[a.pos]; if(a.solved)return;
-      a.hint=true;a.again[k]=true;commit();
+      a.hint=true;a.again[k]=true;(a.missed??={})[k]=true;commit();
       if(action==='reveal')detail(k);
       return;
     }
@@ -397,6 +422,7 @@ document.addEventListener('click',e=>{
     case 'finish':{
       if(!finish(s,day(),lessons))return;
       const won=collect(s,lessons,day());
+      if(a.idx!==null&&a.composed)race.submit(dailyResult(a));
       if(won.length){
         clearTimeout(celebration);
         $('toast').textContent='获得新徽章！ '+won.map(v=>v.name).join(' · ');
@@ -407,4 +433,48 @@ document.addEventListener('click',e=>{
     default:return;
   }
   commit(true);
+});
+
+const roundDialog=$('round');
+function showRound(w){
+ s.rounds??={};
+ const state=s.rounds[w]??={pos:0,right:0};
+ const qs=rounds[w];
+ roundDialog.dataset.week=w;
+ roundDialog.innerHTML=`<div class="row"><strong>第 ${w+1} 周挑战</strong><button class="link" data-round="close">返回</button></div>
+ ${state.done&&!state.replay?`<h2>完成挑战 · ${state.right*2} / 10 分</h2>
+ <p>首次答对 ${state.right} 题。再练不会改变比赛成绩。</p><button class="primary" data-round="again">再练一次</button>`:
+ `<small>${state.replay?'再练不计分':'每题首次答对得 2 分'} · ${state.pos+1} / 5</small>
+ <div class="cue"><span lang="en">${qs[state.pos][1]}</span><small>${esc(words.get(qs[state.pos][0]).zh)}</small></div>
+ <form id="roundForm"><input required aria-label="挑战答案" maxlength="90" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+ <button class="primary">检查</button></form>
+ <p role="status"></p><button class="link" data-round="hint">看答案再试</button>`}`;
+ if(!roundDialog.open)roundDialog.showModal();
+}
+roundDialog.addEventListener('click',e=>{
+ const op=e.target.dataset.round,w=Number(roundDialog.dataset.week),r=s.rounds[w];
+ if(op==='close')roundDialog.close();
+ if(op==='again'){Object.assign(r,{pos:0,replay:true,miss:false});persist();showRound(w);}
+ if(op==='hint'){
+  r.miss=true;persist();
+  roundDialog.querySelector('[role=status]').textContent='再写一次 · '+words.get(rounds[w][r.pos][0]).en;
+ }
+});
+roundDialog.addEventListener('submit',e=>{
+ e.preventDefault();
+ const w=Number(roundDialog.dataset.week),r=s.rounds[w],input=e.target.querySelector('input');
+ if(!normalize(input.value))return;
+ if(!correct(input.value,words.get(rounds[w][r.pos][0]).en)){
+  r.miss=true;persist();input.select();
+  roundDialog.querySelector('[role=status]').textContent='再想一想，也可以看答案后重试。';return;
+ }
+ if(!r.miss&&!r.replay)r.right++;
+ r.miss=false;
+ if(++r.pos===5){
+  if(!r.done){
+   r.done=true;race.submit({type:'week',n:w+1,right:r.right});
+  }
+  r.replay=false;updateTrail();
+ }
+ persist();showRound(w);
 });

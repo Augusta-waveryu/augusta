@@ -88,13 +88,16 @@ with sync_playwright() as pw:
         act('typed');act('finish');text('h1','完成')
         page.reload();page.wait_for_selector('[data-do=archive]')
         text('#readerName','Maple');text('.exercise','a key')
+        assert page.locator('#swim .swimmer').count()==2
+        assert page.locator('#swim .swimmer').filter(has_text='Maple').get_attribute('data-stories')=='1'
+        assert page.locator('#swim .swimmer').filter(has_text='Robin').get_attribute('data-stories')=='0'
         act('archive')
         assert page.input_value('#speed')=='0.85'
         assert page.locator('.meaning:visible').count()==0
         page.clock.set_fixed_time(datetime(2026,12,23,1,tzinfo=timezone.utc))
         page.reload();page.wait_for_selector('#say')
-        text('h1','A Hat for Two');text('.stats','待复习 6')
-        switch('Robin');text('.stats','待复习 0')
+        text('h1','A Hat for Two');text('.taskLabel','待复习 6')
+        switch('Robin');text('.taskLabel','今天没有到期复习')
         assert page.input_value('#answer')=='look after'
         tap('#reader');tap('[data-mode]');register('Leaf')
         page.reload();page.wait_for_selector('#answer');text('#readerName','Leaf')

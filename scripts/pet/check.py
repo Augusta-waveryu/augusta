@@ -66,7 +66,7 @@ with sync_playwright() as pw:
   shot('complete');act('archive');act('home')
   page.clock.set_fixed_time(datetime.datetime(2026,12,23,1,tzinfo=datetime.timezone.utc))
   page.reload(wait_until='networkidle');page.wait_for_selector('#say')
-  expect('h1','A Hat for Two');expect('.stats','待复习 6')
+  expect('h1','A Hat for Two');expect('.taskLabel','待复习 6')
   shot('day2');act('read');expect('.tag','到期复习');expect('.cue','_____');study(1,'aquarium')
   page.goto(base+'/learning/',wait_until='networkidle')
   assert page.locator('a[href="/pet/"]').count()>=1

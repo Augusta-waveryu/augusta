@@ -37,6 +37,8 @@ def generate(lines, kind, output):
         guide += '这是六条独立的英文词汇示范。每条只读一次，清楚慢读，每条之间静默一秒半，短语内部连贯。'
     else:
         guide += '像在给孩子读一个有趣的故事，每分钟约120词，句间停顿半秒。'
+    if 'islander' in lines:
+        guide += '注意 islander 读 /ˈaɪləndə/，其中 s 不发音。'
     prompt = guide+'\n'+'\n\n'.join('“'+line+'”' for line in lines)
     body = {'model':MODEL,'content':[{'type':'text','text':prompt}],
             'output_format':'wav','audio_config':{'sample_rate':44100}}

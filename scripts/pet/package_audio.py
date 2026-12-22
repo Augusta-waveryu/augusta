@@ -31,8 +31,14 @@ def align(wav, lines):
             matched.update(zip(range(a,b),range(c,d)))
         else:
             print(wav.stem,'CHECK',op,expected[a:b],'vs',heard[c:d])
+            if op=='replace' and b-a==d-c:
+                matched.update(zip(range(a,b),range(c,d)))
     quiet=pauses(wav)
     total=duration(wav)
+    if '-words-' in wav.name:
+        spaces=[round((lo+hi)/2,3) for lo,hi in quiet if hi-lo>.65 and lo>.15 and hi<total-.15]
+        if len(spaces)==len(lines)-1:
+            return [0.,*spaces,round(total,3)],quiet,heard==expected
     cuts=[0.]
     boundary=0
     for line in lines[:-1]:

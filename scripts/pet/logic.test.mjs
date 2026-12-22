@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,schedule} from '../../public/pet/core.js';
+import {normalize,prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,schedule} from '../../public/pet/core.js';
 const lessons=JSON.parse(fs.readFileSync(new URL('../../public/pet/lessons.json',import.meta.url)));
 const rows=JSON.parse(fs.readFileSync(new URL('../../public/pet/words.json',import.meta.url)));
 const words=prepare(rows,lessons);
@@ -61,11 +61,11 @@ test('Resume after reload, missed midnight and idempotent completion',()=>{
  assert.equal(kind(s,a.queue[0],words),'gap');
  assert.deepEqual(a.queue.slice(0,6),lessons[0].ids);
 });
-test('Finish week and all reviews without losing items or repeated lessons',()=>{
+test('Finish month and all reviews without losing items or repeated lessons',()=>{
  const s=fresh();
- for(let i=0;i<22;i++){
+ for(let i=0;i<45;i++){
   const a=openDay(s,lessons,i);
-  if(i<7)assert.equal(a.idx,i);
+  if(i<30)assert.equal(a.idx,i);
   else assert.equal(a.idx,null);
   if(a.stage==='rest')continue;
   if(a.stage==='read')a.stage='quiz';
@@ -73,7 +73,7 @@ test('Finish week and all reviews without losing items or repeated lessons',()=>
   if(a.stage==='write')a.stage='rate';
   prepareSubmission(s);finish(s,i,lessons);
  }
- assert.equal(s.next,7);
+ assert.equal(s.next,30);collect(s,lessons,44);assert.equal(Object.keys(s.badges).length,34);
  assert.ok(Object.values(s.items).every(w=>w.seen===6 && w.due===null));
 });
 test('All story sentences, target words and examples have local audio',()=>{
@@ -184,7 +184,8 @@ test('Late submissions, review attribution, milestone grants and legacy migratio
  openDay(old,lessons,8);collect(old,lessons,8);
  assert.deepEqual(old.items,saved.items);
  assert.deepEqual(old.writes,saved.writes);
- assert.ok(badges(old,lessons).every(b=>b.earned));
+ assert.equal(badges(old,lessons).filter(b=>b.earned).length,10);
+ assert.equal(openDay(old,lessons,9).idx,7);
  assert.equal(collect(old,lessons,9).length,0);
 });
 test('Legacy unfinished quiz retains exact drafts, flags, due dates and partial answers',()=>{
@@ -201,4 +202,41 @@ test('Legacy unfinished quiz retains exact drafts, flags, due dates and partial 
  assert.equal(journey(s,lessons).route[0].due,4);
  assert.equal(journey(s,lessons).route[1].status,'进行中');
  assert.equal(journey(s,lessons).tasks[0].done,false);
+});
+import {rounds,weekOf,dailyResult} from '../../public/pet/month.js';
+test('30 bilingual stories, 180 distinct targets, correct cloze text and independent weekly keys',()=>{
+ assert.equal(lessons.length,30);
+ assert.equal(new Set(lessons.flatMap(l=>l.ids.map(k=>normalize(words.get(k).en)))).size,180);
+ const seen=new Map();
+ lessons.forEach((l,i)=>{
+  assert.equal(l.ids.length,6);
+  for(const k of l.ids){
+   const w=words.get(k);
+   assert.ok(w.en&&w.zh&&w.exampleZh&&w.blank.includes('_____'));
+   assert.ok(l.sentences.includes(w.blank.replace('_____',w.en)));
+   assert.ok(correct(w.en,w.en));
+   seen.set(k,weekOf(i));
+  }
+ });
+ const keys=['aquarium|give up|captain|by hand|treasure hunt','instrument|make up|documentary|forecast|set off',
+ 'destination|try on|dessert|sign up for|author','moth|instead of|reduce|keep in touch with|confidence'];
+ assert.equal(rounds.length,4);
+ rounds.forEach((set,i)=>{
+  assert.equal(set.length,5);
+  assert.equal(set.filter(([k])=>seen.get(k)===i).length,i?3:5);
+  set.forEach(([k,prompt],j)=>{
+   assert.equal(prompt.split('_____').length,2);
+   assert.ok(seen.get(k)<=i);
+   assert.ok(correct(keys[i].split('|')[j],words.get(k).en));
+  });
+ });
+ assert.deepEqual(dailyResult({idx:1,ids:lessons[1].ids,queue:Array(12),missed:{[lessons[1].ids[0]]:true},composed:true}),{type:'day',n:2,right:5,review:true,wrote:true});
+});
+test('Distinct story cover and stamp for every lesson',async()=>{
+ const {sky,scene,stamp}=await import('../../public/pet/illustrations.js');
+ for(const draw of [sky,scene,stamp]){
+  const drawings=Array.from({length:30},(_,i)=>draw(i));
+  assert.equal(new Set(drawings).size,30);
+  assert.ok(drawings.every(v=>!v.includes('undefined')));
+ }
 });

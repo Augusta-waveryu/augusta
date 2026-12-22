@@ -84,8 +84,11 @@ export function journey(s,lessons){
     count:required.filter(t=>t.done).length,total:required.length};
 }
 export function badges(s,lessons,progress=journey(s,lessons)){
-  const names=['寻钥侦探','魔术新星','小鸭领跑员','月光收藏家','月球工程师','小鼠守护者','海边寻宝家'];
-  const list=lessons.slice(0,7).map((l,i)=>{
+  const names=['寻钥侦探','魔术新星','小鸭领跑员','月光收藏家','月球工程师','小鼠守护者','海边寻宝家',
+   '翻谱小助手','纸城建筑师','午间主播','故事编剧','慢骑高手','蚂蚁摄影师','书架侦探',
+   '列车观察员','蓝门向导','巨靴裁缝','暖汤大厨','明信片信使','露营达人','换票搭档',
+   '夜间观察员','树荫设计师','微笑收藏家','沙滩策展人','雪地追踪员','红伞发明家','手势队长','护鲸使者','未来写信人'];
+  const list=lessons.map((l,i)=>{
     const node=progress.route[i];
     const missing=['听读','词汇','练习','造句'].filter((_,j)=>!node.steps[j]);
     if(node.active&&progress.pending)missing.push('复习');
@@ -95,7 +98,8 @@ export function badges(s,lessons,progress=journey(s,lessons)){
   for(const [id,name,rule,target,value,unit] of [
     ['three','晨读新芽','完成 3 天故事',3,s.next,'天'],
     ['five','复习能手','提交 5 个到期词',5,progress.reviews,'个词'],
-    ['week','七日探险家','完成首周 7 篇故事',7,s.next,'篇']
+    ['week','七日探险家','完成首周 7 篇故事',7,s.next,'篇'],
+    ['month','晨读领航员','完成 30 篇故事',30,s.next,'篇']
   ])list.push({id,name,rule,eligible:value>=target,left:'还差 '+Math.max(0,target-value)+' '+unit});
   return list.map(b=>({...b,earned:Object.hasOwn(s.badges,b.id)}));
 }

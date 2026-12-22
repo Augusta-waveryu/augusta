@@ -23,13 +23,16 @@ with sync_playwright() as pw:
   def goto(offset):
    page.clock.set_fixed_time(start+timedelta(days=offset))
    page.reload()
-   page.wait_for_selector('.node')
+   page.wait_for_selector('.node',state='attached')
   page.goto(base+'/pet/')
-  page.wait_for_selector('.mission')
+  page.wait_for_selector('#collection')
+  assert not page.locator('#taskList').is_visible()
+  assert not page.locator('.stats,progress').count()
+  act('expand')
   print(name,'loaded',base,flush=True)
   assert page.locator('.node').count()==7
-  assert '今天没有到期复习' in page.locator('.checklist').inner_text()
-  assert page.locator('.mission[data-state="已完成"]').count()==0
+  assert '今天没有到期复习' in page.locator('.taskLabel').inner_text()
+  assert page.locator('.steps .checked').count()==0
   snap('tasks')
   tap('.node[data-id="6"]')
   assert 'Last Clue' in page.locator('h1').inner_text()
@@ -40,7 +43,7 @@ with sync_playwright() as pw:
    if i==0:
     act('play');page.wait_for_function("window.track&&track.currentTime>0.12")
     act('play')
-    assert '已完成' not in page.locator('.mission[data-id=story]').inner_text()
+    assert not page.locator('.steps .checked').count()
     goto(1)
     assert state()['session']['idx']==0
    if i:
@@ -65,29 +68,29 @@ with sync_playwright() as pw:
     }""",[session['queue'],bank])
    page.fill('#draft','I can use the words '+bank[session['ids'][0]]+' in a sentence.')
    act('typed')
-   assert page.locator('.mission[data-state="已完成"]').count()==(6 if i else 5)
+   assert page.locator('.node[aria-current=step] .steps .checked').count()==4
    act('finish')
    assert page.locator('#toast').inner_text()
    assert page.locator('.node[data-state="已完成"]').count()==i+1
-   assert page.locator('progress').get_attribute('value')=='100'
+   assert page.locator('.mine').get_attribute('data-stories')==str(i+1)
    if not i:snap('reward')
    earned=state()['badges']
-   page.reload();page.wait_for_selector('.node')
+   page.reload();page.wait_for_selector('.node',state='attached')
    assert not page.locator('#toast').inner_text() and state()['badges']==earned
    assert 'day'+str(i+1) in earned
    print(name,i+1,'awards',len(earned),flush=True)
   assert len(state()['badges'])==10
-  assert '首周已完成' in page.locator('.routeHead').inner_text()
+  assert '7 / 30' in page.locator('.taskLabel').text_content()
   act('badges');assert page.locator('.won').count()==10
   snap('wall');act('closeWall')
   old=state()
   for key in ['listening','badges']: del old[key]
   old['session'].pop('composed',None)
   page.evaluate("old=>localStorage.setItem('pet.morning.v1',JSON.stringify(old))",old)
-  page.reload();page.wait_for_selector('.node')
+  page.reload();page.wait_for_selector('.node',state='attached')
   assert state()['items']==old['items'] and state()['writes']==old['writes']
   assert len(state()['badges'])==10 and not page.locator('#toast').inner_text()
-  goto(8);assert page.locator('.mission').count()==1
+  goto(8);assert state()['session']['idx']==7
   assert not errors,errors
-  print(name,'PASS migration, delayed lesson, 7 days, review, 10 awards, idempotency, review-only day')
+  print(name,'PASS migration, delayed lesson, 7 days, review, 10 awards, idempotency, continue to day 8')
   browser.close()

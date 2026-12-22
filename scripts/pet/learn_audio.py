@@ -11,7 +11,7 @@ def instrument(page,fast=True):
 
 def listen(page):
     page.locator('[data-do=play]').tap()
-    page.wait_for_selector('.mission[data-id=story][data-state="已完成"]',timeout=75000)
-    page.locator('.mission[data-id=words]').tap()
+    page.wait_for_selector('.node[aria-current=step] .steps span:first-child.checked',state='attached',timeout=75000)
+    page.locator('#work [data-do=task][data-id=words]').tap()
     page.locator('#allWords').tap()
     page.wait_for_function("document.querySelectorAll('.vocab .heard').length===6",timeout=40000)

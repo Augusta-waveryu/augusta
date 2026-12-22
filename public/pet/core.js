@@ -1,4 +1,4 @@
-import {journey,firstUnread,completedOrder,initJourney,resumeQuestion} from './journey.js';
+import {journey,atLimit,firstUnread,completedOrder,initJourney,resumeQuestion} from './journey.js';
 export const offsets=[1,2,4,7,14];
 export const key='pet.morning.v1';
 export function day(date=new Date()){
@@ -49,7 +49,7 @@ function session(today,idx,ids,due,priorReview=false){
 // A completed day stays complete until the reader explicitly opts in.
 export function startExtra(s,lessons,today,idx=firstUnread(s,lessons)){
   const a=s.session;
-  if(a?.date!==today||a.stage!=='done'||a.idx===null||
+  if(a?.date!==today||a.stage!=='done'||a.idx===null||a.extra||atLimit(s,today)||
     !Number.isInteger(idx)||!lessons[idx]||completedOrder(s).includes(idx))return false;
   s.session={...session(today,idx,lessons[idx].ids,[]),extra:true};
   return true;
@@ -89,6 +89,7 @@ export function advance(a){
 }
 export function finish(s,today,lessons){
   const a=s.session;
+  if(a.idx!==null&&atLimit(s,today))return false;
   if(a.stage!=='rate' || a.pos!==a.queue.length || !journey(s,lessons).ready)return false;
   for(const id of a.queue)s.items[id]=schedule(s.items[id],today,!!a.again[id]);
   if(a.idx!==null){

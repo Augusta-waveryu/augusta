@@ -2,7 +2,7 @@ import {course,weekOf,dailyResult} from './month.js';
 import {contests} from './contest.js';
 import {scene,sky} from './illustrations.js';
 let routeWeek,themes,rounds,expanded=false;
-import {journey,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
+import {journey,readToday,atLimit,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
 import {dashboard,wall} from './trail.js';
 let panel=null,playlist=[],celebration;
 import {prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,normalize} from './core.js';
@@ -187,8 +187,9 @@ function goTask(key){
   commit();$('work').scrollIntoView({block:'start'});
 }
 function recapTask(key){
- const ids=a.queue.filter(k=>groupOf(a,k)===key);
- return `<section class="paper page"><h2>已完成</h2>
+ const review=key==='todayWords';
+ const ids=review?readToday(s,a.date).flatMap(i=>lessons[i].ids):a.queue.filter(k=>groupOf(a,k)===key);
+ return `<section class="paper page"><h2>${review?'复习今天的词':'已完成'}</h2>
  ${key==='write'?`<p>${esc(a.draft||'已完成口头造句')}</p>`:`<ul>${ids.map(k=>`<li>${esc(words.get(k).en)}　${esc(words.get(k).zh)}${b('word','复习','plain',k)}</li>`).join('')}</ul>`}
  ${b('home','回到晨读')}</section>`;
 }
@@ -252,15 +253,19 @@ function completed(){
   const count=Object.values(s.items).filter(i=>i.due===day()+1).length;
   const recap=count?'明天复习 '+count+' 个词。':isFinite(next)?(next-day())+' 天后还有复习。':'这轮复习已经结束。';
   const order=completedOrder(s);
-  const today=order.filter((_,i)=>s.writes[i]?.date===a.date);
+  const today=readToday(s,a.date);
   const newWords=today.reduce((n,i)=>n+lessons[i].ids.length,0);
   const upcoming=lessons[a.paused?a.idx:firstUnread(s,lessons)];
   return `<div class="paper page exercise"><span class="tag">累计已读 ${s.next} / ${lessons.length} 篇故事</span>
   <h1>${a.stage==='rest'?'今天没有到期的词':'晨读完成！'}</h1>
   ${today.length?`<p>今天读了 ${today.length} 篇 · 学了 ${newWords} 个新词</p>`:''}
-  ${upcoming&&a.idx!==null?`<section class="row extraLesson"><div>
+  ${atLimit(s,a.date)?`<section class="extraLesson">
+    <strong>今天学得真棒！明天再来吧。</strong>
+    <small>今天的两课都学完了，可以休息，也可以回顾一下学过的词。</small>
+    <div class="tools">${b('todayWords','复习今天的词','primary')}${b('browse','浏览词库')}</div>
+  </section>`:upcoming&&a.idx!==null?`<section class="row extraLesson"><div>
     <strong>${a.paused?'进度已保存，下次接着读吧。':'今天的内容学完啦，还想再学一课吗？'}</strong>
-    <small>《${esc(upcoming.titleZh)}》 · ${upcoming.ids.length} 个新词 · ${a.paused?'随时可以继续':'也可以明天读'}</small></div>
+    <small>《${esc(upcoming.titleZh)}》 · ${upcoming.ids.length} 个新词 · ${a.paused?'随时可以继续':'每天最多两课，也可以明天读'}</small></div>
     ${a.paused?big('resumeExtra','继续加学'):big('extra','再学一课')}</section>`:''}
   <p>${recap}${upcoming?'':'新故事会继续更新，你也可以重读喜欢的篇目。'}</p>
   <ul>${order.map((idx,i)=>`<li><div><strong lang="en">${esc(lessons[idx].title)}</strong><small>${esc(s.writes[i]?.text||lessons[idx].question)}</small></div>${b('archive','重读','plain',idx)}</li>`).reverse().join('')}</ul></div>`;
@@ -290,15 +295,16 @@ function render(){
   if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
   if(archive!==null){
     const done=completedOrder(s).includes(archive);
-    const choose=!done&&a.stage==='done'&&a.idx!==null;
+    const choose=!done&&a.stage==='done'&&a.idx!==null&&!atLimit(s,a.date);
     app.innerHTML=`<div class="row"><strong>${done?'重读':'提前看故事 · 不改变学习记录'}</strong>
       ${choose?b('extra','加学这一课','primary',archive):''}${b('home','回到晨读')}</div>`+story(archive);
     return;
   }
   const view=panel||a.stage;
   const renderWork={story:()=>story(a.idx),words:vocab,read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed};
-  const html=a.paused?completed():panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
-  const breakBar=a.extra&&!a.paused&&a.stage!=='done'?
+  const capped=atLimit(s,a.date);
+  const html=panel==='todayWords'?recapTask(panel):a.paused||capped?completed():panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
+  const breakBar=!capped&&a.extra&&!a.paused&&a.stage!=='done'?
     `<div class="row extraLesson"><strong>今天已完成 · 这课可以随时停</strong>${b('pauseExtra','今天先到这里')}</div>`:'';
   app.innerHTML='<div id="trail"></div><div id="work">'+breakBar+html+'</div>';
   updateTrail();
@@ -380,6 +386,8 @@ document.addEventListener('click',e=>{
     }
     case 'badges':$('wall').innerHTML=wall(s,lessons);$('wall').showModal();return;
     case 'closeWall':$('wall').close();return;
+    case 'todayWords':panel='todayWords';break;
+    case 'browse':$('library').click();return;
     case 'extra':
       if(!startExtra(s,lessons,day(),id?Number(id):undefined))return;
       a=s.session;routeWeek=weekOf(a.idx);expanded=false;panel=null;archive=null;
@@ -389,6 +397,9 @@ document.addEventListener('click',e=>{
       a.paused=action==='pauseExtra';panel=null;expanded=false;
       break;
     case 'node':
+      if(atLimit(s,a.date)&&!completedOrder(s).includes(Number(id))){
+        panel=null;expanded=false;break;
+      }
       if(Number(id)===a.idx&&a.stage!=='done'){delete a.paused;return goTask('story');}
       panel=null;archive=Number(id);break;
     case 'task':return goTask(id);

@@ -91,56 +91,65 @@ with sync_playwright() as pw:
   p.fill('#draft','I saw a fish at the aquarium.')
   act(p,'typed');act(p,'finish')
   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
-  # Extra stories, including a jump ahead, use the same listening and quiz checks.
+  # The learner can follow the suggestion or pick another future story.
   bank=p.evaluate("async()=>Object.fromEntries((await (await fetch('words.json')).json()).map(r=>r.slice(0,2)))")
-  def verify_done(n):
-   p.wait_for_selector('[data-do=extra]')
-   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
-   assert f'今天读了 {n} 篇 · 学了 {6*n} 个新词' in p.inner_text('#work')
-   assert '今天的内容学完啦，还想再学一课吗？' in p.inner_text('#work')
+  assert '今天的内容学完啦，还想再学一课吗？' in p.inner_text('#work')
+  assert '今天读了 1 篇 · 学了 6 个新词' in p.inner_text('#work')
+  act(p,'extra')
+  act(p,'pauseExtra');p.reload()
+  act(p,'resumeExtra')
+  session=p.evaluate("JSON.parse(localStorage.getItem('pet.morning.v1')).session")
+  assert session['idx']==1 and session['ids']==session['queue']
+  listen(p);act(p,'read')
+  for key in session['ids']:
+   p.fill('#answer',bank[key]);p.tap('#answerForm button');p.tap('#answerForm button')
+  p.fill('#draft','I can use '+bank[session['ids'][0]]+' in a sentence.')
+  act(p,'typed');act(p,'finish')
+  p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
+  def capped():
+   p.wait_for_selector('[data-do=todayWords]')
+   assert '今天学得真棒！明天再来吧' in p.inner_text('#work')
+   assert '今天读了 2 篇 · 学了 12 个新词' in p.inner_text('#work')
+   assert not p.locator('[data-do=extra],[data-do=resumeExtra],#say').count()
    assert p.evaluate("document.body.scrollWidth<=innerWidth")
-  verify_done(1)
-  for idx in [1,3]:
-   if idx==3:
-    act(p,'expand')
-    p.tap('.node[data-id="3"]')
-   act(p,'extra')
-   assert not p.locator('[data-do=extra]').count()
-   if idx==1:
-    act(p,'pauseExtra');p.reload()
-    act(p,'resumeExtra')
-   session=p.evaluate("JSON.parse(localStorage.getItem('pet.morning.v1')).session")
-   assert session['idx']==idx and session['ids']==session['queue']
-   listen(p);act(p,'read')
-   for key in session['ids']:
-    p.fill('#answer',bank[key]);p.tap('#answerForm button');p.tap('#answerForm button')
-   p.fill('#draft','I can use '+bank[session['ids'][0]]+' in a sentence.')
-   act(p,'typed');act(p,'finish')
-   verify_done(2 if idx==1 else 3)
-   if idx==1:p.set_viewport_size({'width':1180,'height':820})
-  p.reload();verify_done(3)
+  capped()
+  p.screenshot(path=prefix+'extra-portrait.png')
+  p.set_viewport_size({'width':1180,'height':820})
+  p.reload();capped()
   assert not p.inner_text('#toast')
-  assert p.locator('.node[data-state="已完成"]').count()==3
+  assert p.locator('.node[data-state="已完成"]').count()==2
+  act(p,'expand');p.tap('.node[data-id="2"]');capped()
+  act(p,'todayWords')
+  assert p.locator('#work li').count()==12
+  act(p,'home');act(p,'browse');p.wait_for_selector('#search')
+  p.tap('#library');capped()
   p.screenshot(path=prefix+'extra.png')
+  assert p.evaluate("""async()=>{
+    const r=JSON.parse(localStorage.getItem('pet.morning.v1')).race;
+    const response=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({op:'submit',code:r.code,token:r.token,event:{type:'day',n:3,stories:3,
+      date:Math.floor((Date.now()+28800000)/86400000),right:6,badges:4,wrote:true,review:false}})});
+    return response.status===409 && (await response.json()).error.includes('明天再来');
+  }""")
   p.clock.set_fixed_time((p.evaluate('Date.now()')+86400000)/1000)
   p.reload();p.wait_for_selector('#say')
-  assert '待复习 18' in p.inner_text('.taskLabel')
+  assert '待复习 12' in p.inner_text('.taskLabel')
   assert p.evaluate("""()=>{
     const s=JSON.parse(localStorage.getItem('pet.morning.v1')),a=s.session;
-    return a.idx===2 && a.queue.length===24 && new Set(a.queue).size===24 &&
-       Object.keys(s.badges).sort().join(',')==='day1,day2,day4,three';
+    return a.idx===2 && a.queue.length===18 && new Set(a.queue).size===18 &&
+       Object.keys(s.badges).sort().join(',')==='day1,day2';
   }""")
   act(p,'read')
   assert '到期复习' in p.inner_text('#work .tag')
-  print('PASS WebKit portrait + landscape, pause/resume, 1/2/4 completed, 18 new words due tomorrow, next lesson 3')
+  print('PASS WebKit portrait + landscape, pause/resume, cap after 2, third blocked in UI and API, 12 due tomorrow, next lesson 3')
   submit_round(players[1],0);submit_round(players[2],2)
   expected={'Pine':25,'Mint':10,'Oak':6}
   print('Completed daily tasks and two different weekly results')
   open_admin(host);open_admin(host2)
   assert host.locator('#ranks .swimmer').count()==3
-  assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='3'
-  assert '完成 1 天 · 已读 3 篇 · 徽章 4 枚' in host.locator('#ranks li').filter(has_text='Pine').inner_text()
-  print('PASS organiser sees 3 stories, 4 badges, 1 day')
+  assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='2'
+  assert '完成 1 天 · 已读 2 篇 · 徽章 2 枚' in host.locator('#ranks li').filter(has_text='Pine').inner_text()
+  print('PASS organiser sees 2 stories, 2 badges, 1 day')
   for period in ['today','week','total']:
    op(host,period)
    for name,n in expected.items():
@@ -156,7 +165,7 @@ with sync_playwright() as pw:
   assert replay.locator('#swim .swimmer').count()==3
   assert replay.evaluate("document.querySelector('#swim').getBoundingClientRect().top>document.querySelector('#work').getBoundingClientRect().bottom")
   assert replay.locator('#swim .mine').inner_text().startswith('Mint')
-  assert replay.locator('#swim .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='3'
+  assert replay.locator('#swim .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='2'
   replay.locator('#swim').scroll_into_view_if_needed()
   replay.screenshot(path=prefix+'swimmers.png')
   assert replay.evaluate("""async other=>{
@@ -180,7 +189,7 @@ with sync_playwright() as pw:
   replay.goto(url+'manage.html#room='+code+'&key='+'0'*64)
   replay.wait_for_selector('text=请使用家长保存的完整管理链接。')
   assert '家长组织台' not in replay.inner_text('body') and not replay.locator('#ranks').count()
-  assert len(errors)==4 and all(err[1]==403 for err in errors),errors
+  assert sorted(err[1] for err in errors)==[403,403,403,403,409],errors
   print('PASS: one-time private link, locked on reload, missing/invalid key, no management using learner identity')
   op(host,'exit')
   host.wait_for_selector('text=已退出管理。')

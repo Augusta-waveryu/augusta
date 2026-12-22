@@ -297,11 +297,11 @@ function completeLesson(s,at){
  assert.equal(finish(s,at,lessons),false);
  collect(s,lessons,at);
 }
-test('Two voluntary extras: independent queues, awards, five review dates and no extra debt',()=>{
+test('One optional lesson, no third lesson, independent queues, awards and five review dates',()=>{
  const s=fresh();
  openDay(s,lessons,10);
  assert.equal(startExtra(s,lessons,10),false);
- for(let i=0;i<3;i++){
+ for(let i=0;i<2;i++){
   if(i)assert.ok(startExtra(s,lessons,10));
   assert.equal(s.session.idx,i);
   assert.deepEqual(s.session.queue,lessons[i].ids);
@@ -310,10 +310,14 @@ test('Two voluntary extras: independent queues, awards, five review dates and no
   assert.equal(startExtra(s,lessons,10,i),false);
   assert.equal(startExtra(s,lessons,10,lessons.length),false);
  }
- assert.deepEqual(Object.keys(s.badges),['day1','day2','day3','three']);
- assert.equal(journey(s,lessons).route.filter(n=>n.done).length,3);
+ assert.deepEqual(Object.keys(s.badges),['day1','day2']);
+ assert.equal(journey(s,lessons).route.filter(n=>n.done).length,2);
+ const before=structuredClone(s);
+ assert.equal(startExtra(s,lessons,10),false);
+ assert.equal(startExtra(s,lessons,10,8),false);
+ assert.deepEqual(s,before);
  assert.deepEqual(collect(s,lessons,10),[]);
- const ids=lessons.slice(0,3).flatMap(l=>l.ids);
+ const ids=lessons.slice(0,2).flatMap(l=>l.ids);
  for(const date of [11,12,14,17,24]){
   const a=openDay(s,lessons,date);
   assert.equal(new Set(a.queue).size,a.queue.length);
@@ -342,16 +346,19 @@ test('Old profile, jump ahead, paused extra overnight, fill skipped lessons and 
  assert.equal(s.items[lessons[0].ids[0]].start,20);
  assert.equal(s.badges.day9,21);
  for(let i=1;i<=6;i++){
-  assert.ok(startExtra(s,lessons,21));
+  const date=21+Math.floor(i/2);
+  if(i%2)assert.ok(startExtra(s,lessons,date));
+  else openDay(s,lessons,date);
   assert.equal(s.session.idx,i);
-  assert.equal(s.session.queue.length,6);
-  completeLesson(s,21);
+  if(i%2)assert.equal(s.session.queue.length,6);
+  completeLesson(s,date);
   assert.equal('week' in s.badges,i===6);
  }
  assert.deepEqual(s.writes[0],old);
- assert.equal(openDay(s,lessons,22).idx,7);
- completeLesson(s,22);
- assert.ok(startExtra(s,lessons,22));assert.equal(s.session.idx,9);
+ assert.equal(s.badges.three,21);
+ assert.ok(startExtra(s,lessons,24));assert.equal(s.session.idx,7);
+ completeLesson(s,24);
+ assert.equal(openDay(s,lessons,25).idx,9);
 });
 test('No extra after the last story until a new one is published',()=>{
  const s=fresh();

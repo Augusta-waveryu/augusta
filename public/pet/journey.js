@@ -1,3 +1,4 @@
+import {dailyLimit} from './month.js';
 // Completed legacy stories used the same final submission and already count.
 // Legacy records have no playback history. Never infer playback for unfinished work.
 export function initJourney(s){
@@ -44,6 +45,12 @@ const count=(ids,predicate)=>ids.filter(predicate).length;
 // Before optional lessons, completion order was exactly the catalogue order.
 export function completedOrder(s){
   return Array.from({length:s.next},(_,i)=>s.writes[i]?.idx??i);
+}
+export function readToday(s,date){
+  return completedOrder(s).filter((_,i)=>s.writes[i]?.date===date);
+}
+export function atLimit(s,date){
+  return readToday(s,date).length>=dailyLimit;
 }
 export function firstUnread(s,lessons){
   const done=new Set(completedOrder(s));

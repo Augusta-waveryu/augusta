@@ -1,3 +1,4 @@
+export const dailyLimit=2;
 const originalThemes=['生活探险','校园兴趣','旅行与购物','自然与成长'];
 // Keep the published 7 + 7 + 7 + 9 grouping and all historical challenge IDs.
 export const weekOf=i=>i<30?Math.min(3,Math.floor(i/7)):4+Math.floor((i-30)/7);

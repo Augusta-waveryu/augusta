@@ -159,15 +159,15 @@ test('Extra lessons grow distance and badges once, never improve a daily result 
  await assert.rejects(send({n:12,stories:12}));
  await assert.rejects(send({n:12,stories:0}));
  await Promise.all([send({n:12,stories:2}),send({n:12,stories:2})]);
- await send({n:2,stories:3,badges:4});
+ await assert.rejects(send({n:2,stories:3,badges:4}),{status:409});
  const view=async date=>{
   const [m]=(await r({op:'manage',adminKey,code},date)).members;
   return [m.stories,m.days,m.badges,m.today,m.total];
  };
- assert.deepEqual(await view(100),[3,1,4,20,20]);
- await send({n:2,date:101,stories:3,badges:4},101);
- assert.deepEqual(await view(101),[3,1,4,0,20]);
- await send({n:3,date:101,stories:4,badges:6},101);
- await send({n:4,date:101,stories:5,badges:7,review:false},101);
- assert.deepEqual(await view(101),[5,2,7,30,50]);
+ assert.deepEqual(await view(100),[2,1,2,20,20]);
+ await send({n:12,date:101,stories:2},101);
+ assert.deepEqual(await view(101),[2,1,2,0,20]);
+ await send({n:2,date:101,stories:3,badges:5},101);
+ await send({n:3,date:101,stories:4,badges:6,review:false},101);
+ assert.deepEqual(await view(101),[4,2,6,30,50]);
 });

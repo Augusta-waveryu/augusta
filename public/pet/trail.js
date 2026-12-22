@@ -1,5 +1,5 @@
 import {weekOf} from './month.js';
-import {journey,badges} from './journey.js';
+import {journey,badges,atLimit} from './journey.js';
 import {stamp} from './illustrations.js';
 const milestones=[
  '<path d="M12 21V10Q12 2 21 3q0 8-9 8M12 16Q2 16 3 7q9 0 9 9M6 21h12"/>',
@@ -12,6 +12,7 @@ function medal(i,lesson,milestone){
 }
 export function dashboard(s,lessons,week,expanded,themes){
  const p=journey(s,lessons),all=badges(s,lessons,p);
+ const capped=atLimit(s,s.session.date);
  const count=all.filter(b=>b.earned).length;
  return `<div class="routeHead">
  <button class="taskToggle" data-do="expand" aria-expanded="${expanded}" aria-controls="taskList">任务列表 ${expanded?'⌃':'⌄'}</button>
@@ -25,7 +26,7 @@ export function dashboard(s,lessons,week,expanded,themes){
  }).join('')}</div>
  <div class="lane" aria-label="本周学习路线">${p.route.filter(n=>weekOf(n.i)===week).map(n=>`
  <button class="node" data-do="node" data-id="${n.i}" data-state="${n.status}" aria-current="${n.active?'step':'false'}">
- <span class="row"><b>DAY ${String(n.i+1).padStart(2,'0')}</b><span>${n.active&&!n.done?'当前 · ':''}${n.status}</span></span>
+ <span class="row"><b>DAY ${String(n.i+1).padStart(2,'0')}</b><span>${capped&&!n.done?'明天再读':(n.active&&!n.done?'当前 · ':'')+n.status}</span></span>
  <span class="nodeName">${medal(n.i,lessons[n.i])}${lessons[n.i].titleZh}</span>
  <span class="row"><small>${lessons[n.i].ids.length} 个词</small>${n.due?`<small class="due">复习 ${n.due}</small>`:''}</span>
  <span class="steps">${['听读','词汇','练习','造句'].map((t,j)=>`<span class="${n.steps[j]?'checked':''}">${t}</span>`).join('')}</span>

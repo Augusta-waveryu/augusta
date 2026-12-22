@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 188">
+<defs>
+ <g id="bubble" fill="none" stroke="#fff" stroke-width="2"><circle r="7"/><path d="M-3 0q0-3 3-3"/></g>
+ <g id="fish"><path d="M-26 0l-16-13q-4 14 0 26Z" fill="#ff865c"/><path d="M-30 0Q-8-27 21 0Q-5 25-30 0" fill="#ffd35e"/><path d="M-13-10q-5 10 0 20M-4-11q-5 11 0 22" fill="none" stroke="#fff4d6" stroke-width="5"/><circle cx="10" cy="-2" r="2" fill="#123f45"/></g>
+ <path id="leaf" d="M0 0Q-55-45-18-95Q-29-50-6-38Q-11-70 11-75Q27-74 11-49Q-5-25 2-20Q7-43 31-44Q37-34 0 0" fill="#077e80"/>
+</defs>
+<path fill="#99dfd4" d="M50 189q82-14 76-85T210 0H420v189"/>
+<path fill="#70ccc7" d="M123 189Q174 164 175 122Q168 49 256 32L420 2V189"/>
+<path fill="#fff" opacity=".19" d="M265 0L147 189H187L295 0ZM345 0l-60 189h20L362 0Z"/>
+<use href="#leaf" transform="translate(390 208) scale(1.6)"/><use href="#leaf" transform="translate(359 222) rotate(-13) scale(1.1)"/>
+<use href="#leaf" transform="translate(140 210) rotate(-15) scale(.77)"/>
+<path fill="#438d96" d="M30 189Q101 153 178 169T300 167Q355 136 420 150V190Z"/>
+<g transform="translate(265 91) rotate(8)">
+ <g stroke-linecap="round" fill="none" stroke-width="17">
+ <path stroke="#d35b42" d="M-33 17q-15 63-56 18m113-3q18 59 57 32M-4 30q-10 37-28 42"/>
+ <path stroke="#fb805a" d="M-36 11Q-81 52-80-1M35 12q36 47 52-10M-15 28Q-29 82-69 64M17 21q31 72 55 27M-1 24Q0 65 23 65"/>
+ </g>
+ <path d="M-51 21Q-60-58-1-60Q61-59 49 19Q40 41 0 41Q-35 40-51 21" fill="#ff8860"/>
+ <path d="M-39-24Q-32-43-13-46" stroke="#ffb785" stroke-linecap="round" stroke-width="8" fill="none"/>
+ <g fill="#173b41"><ellipse cx="-23" cy="-2" rx="5" ry="7"/><ellipse cx="16" cy="-2" rx="5" ry="7"/></g>
+ <path d="M-10 5q6 12 14 0" stroke="#173b41" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <g fill="#ee6051"><ellipse cx="-34" cy="9" rx="8" ry="4"/><ellipse cx="28" cy="9" rx="8" ry="4"/></g>
+</g>
+<g transform="translate(179 60) rotate(-31)" stroke="#ffcf43" stroke-width="7" stroke-linecap="round" fill="none"><circle r="12"/><path d="M0 13V49h-9M0 37h-6"/></g>
+<use href="#fish" transform="translate(94 101) scale(.8)"/><use href="#fish" transform="translate(368 44) scale(-.76 .76)"/>
+<use href="#bubble" x="118" y="82"/><use href="#bubble" x="134" y="57"/><use href="#bubble" transform="translate(114 38) scale(.6)"/><use href="#bubble" x="334" y="30"/><use href="#bubble" transform="translate(347 13) scale(.56)"/>
+</svg>

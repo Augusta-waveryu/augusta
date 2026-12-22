@@ -1,0 +1,81 @@
+export const offsets=[1,2,4,7,14];
+export const key='pet.morning.v1';
+export function day(date=new Date()){
+  return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;
+}
+export function normalize(s){
+  return s.normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").trim().replace(/[.!?。！？,，]+$/,'').trim().replace(/\s+/g,' ');
+}
+export function correct(input,expected){
+  return !!normalize(input) && normalize(input)===normalize(expected);
+}
+export function prepare(rows,lessons){
+  const words=new Map(rows.map(([id,en,zh,group,hot,page])=>[id,{id,en,zh,group,hot,page}]));
+  for(const lesson of lessons){
+    lesson.ids=[];
+    lesson.sentences=lesson.lines.map(line=>line.replace(/\[([\w-]+)\]/g,(_,id)=>{
+      lesson.ids.push(id);
+      return words.get(id).en;
+    }));
+    lesson.lines.forEach((line,i)=>{
+      for(const id of lesson.ids){
+        if(!line.includes('['+id+']'))continue;
+        const word=words.get(id);
+        word.example=lesson.sentences[i];
+        word.blank=line.replace('['+id+']','_____').replace(/\[([\w-]+)\]/g,(_,k)=>words.get(k).en);
+      }
+    });
+  }
+  return words;
+}
+export function fresh(){return {next:0,items:{},session:null,writes:[]};}
+export function read(storage){
+  const s=JSON.parse(storage.getItem(key)||'null');
+  return s||fresh();
+}
+export function save(storage,s){storage.setItem(key,JSON.stringify(s));}
+// Absolute local calendar days, not repeated intervals. A missed word restarts tomorrow.
+export function schedule(item,today,again){
+  const start=(!item||again)?today:item.start;
+  const due=offsets.map(n=>start+n).find(d=>d>today)??null;
+  return {start,due,again,seen:(item?.seen||0)+1};
+}
+export function openDay(s,lessons,today){
+  let a=s.session;
+  if(a?.date===today)return a;
+  const due=Object.keys(s.items).filter(k=>s.items[k].due!==null && s.items[k].due<=today)
+    .sort((x,y)=>s.items[x].due-s.items[y].due);
+  const idx=s.next<lessons.length?s.next:null;
+  const ids=lessons[idx]?.ids||[];
+  // Resume a partly completed story across midnight. Insert newly due words before rating.
+  if(a && a.stage!=='done' && a.stage!=='rest'){
+    a.date=today;
+    const added=due.filter(id=>!a.queue.includes(id));
+    a.queue.push(...added);
+    if(added.length && ['write','rate'].includes(a.stage))a.stage='quiz';
+    return a;
+  }
+  return s.session={date:today,idx,ids,queue:[...due,...ids],pos:0,again:{},draft:'',choice:ids[0]||due[0],
+    stage:ids.length?'read':due.length?'quiz':'rest'};
+}
+export function kind(s,id,words){
+  const a=s.session,i=a.ids.indexOf(id);
+  const odd=i<0 ? s.items[id].seen%2 : i%2;
+  return odd && words.get(id).blank?'gap':'recall';
+}
+export function advance(a){
+  if(a.stage!=='quiz')return;
+  a.pos++;
+  a.typed='';a.solved=false;a.hint=false;
+  if(a.pos===a.queue.length)a.stage=a.ids.length?'write':'rate';
+}
+export function finish(s,today){
+  const a=s.session;
+  if(a.stage!=='rate' || a.pos!==a.queue.length)return;
+  for(const id of a.queue)s.items[id]=schedule(s.items[id],today,!!a.again[id]);
+  if(a.idx!==null){
+    s.next++;
+    s.writes.push({date:today,id:a.choice,text:a.oral?'':a.draft.trim()});
+  }
+  a.stage='done';
+}

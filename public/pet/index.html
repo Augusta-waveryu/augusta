@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PET 晨读">
+<meta name="theme-color" content="#fbf7ed">
+<meta name="robots" content="noindex,nofollow">
+<title>PET 晨读 · 孩子的学习</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="pet.webmanifest">
+<link rel="stylesheet" href="/kids-bar.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aug-bar"><a class="aug-brand" href="/">Augusta</a><a href="/learning/">← 孩子的学习</a></div>
+<div class="wrap">
+<header>
+ <div class="brand"><img src="icon.png" width="48" height="48" alt="">PET 晨读</div>
+ <button class="plain" id="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button>
+</header>
+<p id="warning" role="alert"></p>
+<main id="app">正在打开今天的故事…</main>
+<footer>学习记录仅保存在当前设备的这个浏览器中。<br>在 iPad 上，点 Safari 的分享按钮，选择「添加到主屏幕」。建议以后从同一入口打开。</footer>
+</div>
+<dialog id="sheet" aria-labelledby="wordTitle"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

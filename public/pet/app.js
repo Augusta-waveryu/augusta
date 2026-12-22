@@ -1,0 +1,192 @@
+import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,normalize} from './core.js';
+import {lessons} from './lessons.js';
+import {pronounce,toggle,stop,rateChanged} from './audio.js';
+
+const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const names=['Reading Part 1','Reading Part 2','Reading Part 3','Reading Part 4','核心短语'];
+const mark=w=>w.hot?'<span class="star">★ 高频</span>':'';
+const origin=w=>`${w.id.startsWith('p')?w.group:names[Number(w.group)-1]} · 第 ${w.page} 页 · #${w.id.split('-')[1]}`;
+const b=(action,text,cls='plain',id='')=>`<button class="${cls}" data-do="${action}" data-id="${id}">${text}</button>`;
+const big=(action,text)=>b(action,text+' <span aria-hidden="true">→</span>','primary');
+const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>';
+let s,a,words,archive=null,inLibrary=false,limit=40,rate=.85;
+function warning(){ $('warning').textContent='设备没有保存学习记录。请检查浏览器的存储权限。'; }
+function persist(){try{save(localStorage,s);}catch{warning();}}
+function refreshDay(){
+  if(!s||!words||a?.date===day())return;
+  stop();sheet.close();archive=null;inLibrary=false;
+  a=openDay(s,lessons,day());persist();render();
+}
+async function init(){
+  const response=await fetch('words.json');
+  if(!response.ok)throw Error('words');
+  words=prepare(await response.json(),lessons);
+  try{s=read(localStorage);}catch{s=fresh();warning();}
+  refreshDay();
+}
+init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷新页面。</p>';});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
+window.addEventListener('pageshow',refreshDay);
+function stats(){
+  const due=a.queue.slice(a.pos).filter(id=>!a.ids.includes(id)).length;
+  const pct={read:0,quiz:Math.round(100*((a.ids.length?1:0)+a.pos)/(a.queue.length+(a.ids.length?3:1))),write:Math.round((a.pos+1)*100/(a.pos+3)),rate:a.ids.length?Math.round((a.pos+2)*100/(a.pos+3)):Math.round(100*a.pos/(a.pos+1)),done:100,rest:100}[a.stage];
+  return `<section class="stats"><strong>今日任务</strong><progress max="100" value="${pct}" aria-label="今日完成度"></progress><b>${pct}%</b><span>新词 <b>${a.ids.length}</b></span><span>待复习 <b>${due}</b></span><span>已学 <b>${Object.keys(s.items).length}</b></span></section>`;
+}
+function story(index){
+  const l=lessons[index];
+  return `<article class="paper">
+  <div class="cover ${l.art}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
+  <h1 lang="en">${l.title}</h1><p>${l.question}</p></div><img src="${l.art==='sea'?'sea.svg':'art.svg#'+l.art}" alt=""></div>
+  <div class="page">
+    <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
+    <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'常速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
+    ${b('restart','↻ 重播','link')}
+    <small id="audioStatus">点亮色词看释义</small></div>
+    <div class="story" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}</span> `).join('')}</p></div>
+    <div class="end">${archive!==null?b('home','返回今日任务'):`<small>自己读一遍，再合上故事练回忆。</small>${big('read','我读完了，去练习')}`}</div>
+  </div></article>`;
+}
+function detail(id){
+  stop();
+  const w=words.get(id);
+  sheet.innerHTML=`<div class="row"><small>${origin(w)} ${mark(w)}</small>${b('close','关闭')}</div>
+    <h2 id="wordTitle" lang="en">${esc(w.en)}</h2><p>${esc(w.zh)}</p>
+    ${w.example?`<blockquote lang="en">${esc(w.example)}</blockquote>`:''}
+    <div class="row">${b('listen',speaker+' 听发音','primary',id)}${w.example?b('example','听例句','plain',id):''}</div><small id="wordAudio"></small>`;
+  sheet.showModal();
+}
+function quiz(){
+  const id=a.queue[a.pos],w=words.get(id),gap=kind(s,id,words)==='gap',review=!a.ids.includes(id);
+  return `<div class="paper page exercise"><div class="row"><span class="tag">${review?'到期复习':'新词回忆'} · ${a.pos+1} / ${a.queue.length}</span>${b('help','看提示','link')}</div>
+    <h1>${gap?'把故事里的空补上':'看中文，想英文'}</h1>
+    <div class="cue">${gap?`<p lang="en">${esc(w.blank)}</p>`:''}<p class="${gap?'note':''}">${esc(w.zh)}</p></div>
+    <form id="answerForm"><input id="answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="${w.en.includes(' ')?'输入英文短语':'输入英文单词'}" maxlength="100" aria-label="英文答案" value="${esc(a.typed)}" ${a.solved?'disabled':''}>
+    <button class="primary">${a.solved?'下一步 →':'检查答案'}</button></form>
+    <p id="feedback" role="status" class="${a.solved?'positive':''}">${a.solved?'答对了！ '+esc(w.example):a.hint?'提示 · '+w.en.split(' ').map(t=>t[0]+' _'.repeat(t.length-1)).join('　'):''}</p>
+    <div class="row">${a.solved?b('example',speaker+' 听例句','plain',id):b('reveal','查看答案再试','link')}</div>
+  </div>`;
+}
+function write(){
+  const l=lessons[a.idx];
+  return `<div class="paper page exercise"><span class="tag">今天我来说</span><h1>挑一个词，自己造句</h1>
+  <p>${l.prompt}</p><div class="chips">${a.ids.map(id=>b('choose',words.get(id).en,a.choice===id?'primary':'plain',id)).join('')}</div>
+  <p class="note">可以这样开头　<span lang="en">${l.starter}</span></p>
+  <textarea id="draft" lang="en" rows="3" aria-label="我的英文例句" placeholder="写一句话，或者直接说给自己听。" maxlength="500">${esc(a.draft)}</textarea>
+  <p id="feedback" role="status"></p>
+  <div class="row">${b('oral','我已经说了一句')}${big('typed','保存句子')}</div>
+  <small>口头练习不录音。文字只检查是否用到了所选词，语法请自己再读一遍。</small></div>`;
+}
+function rateWords(){
+  return `<div class="paper page exercise"><span class="tag">最后一步</span><h1>哪些词还想再练？</h1>
+    <p>点右边的按钮切换。答错或看过提示的词，明天会再见。</p>
+    <ul>${a.queue.map(id=>{
+      const w=words.get(id);
+      return `<li><div><strong lang="en">${esc(w.en)}</strong><small>${esc(w.zh)}</small></div>${b('rate',a.again[id]?'明天再练':'记住了',a.again[id]?'again':'plain',id)}</li>`;
+    }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${big('finish','完成今日任务')}</div></div>`;
+}
+function completed(){
+  const next=Math.min(...Object.values(s.items).map(i=>i.due??Infinity));
+  const count=Object.values(s.items).filter(i=>i.due===day()+1).length;
+  const recap=count?'明天复习 '+count+' 个词。':isFinite(next)?(next-day())+' 天后还有复习。':'这轮复习已经结束。';
+  return `<div class="paper page exercise"><span class="tag">${s.next} / ${lessons.length} 篇故事</span>
+  <h1>${a.stage==='rest'?'今天没有到期的词':'今日任务完成！'}</h1>
+  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'首周故事全部读完了，可以重读喜欢的篇目。'}</p>
+  <ul>${lessons.slice(0,s.next).map((l,i)=>`<li><div><strong lang="en">${l.title}</strong><small>${esc(s.writes[i]?.text||l.question)}</small></div>${b('archive','重读','plain',i)}</li>`).join('')}</ul></div>`;
+}
+function render(){
+  stop();
+  $('library').innerHTML=inLibrary?'返回今日任务':libraryLabel;
+  if(inLibrary)return library();
+  app.innerHTML=archive!==null?story(archive):stats()+({read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed}[a.stage])();
+}
+function commit(top=false){
+  persist();render();
+  if(top)window.scrollTo(0,0);
+}
+const libraryLabel=$('library').innerHTML;
+function library(){
+  app.innerHTML=`<section class="paper page bank"><div class="row"><h1>全部词库</h1>${b('home','回到晨读')}</div>
+  <p>Reading 四个部分共 770 条，核心短语 429 条。星号沿用原资料。</p>
+  <div class="filters"><input type="search" id="search" placeholder="查英文或中文" aria-label="查英文或中文">
+  <select id="part" aria-label="资料分类"><option value="">全部分类</option>${names.map((name,i)=>`<option value="${i===4?'p':'r'+(i+1)}">${name}</option>`).join('')}</select>
+  <select id="topic" aria-label="短语分组"><option value="">短语分组</option>${[...new Set([...words.values()].filter(w=>w.id.startsWith('p')).map(w=>w.group))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
+  <label><input type="checkbox" id="hot"> 只看高频</label></div>
+  <p id="found" role="status"></p><ul id="results"></ul><div id="more"></div></section>`;
+  limit=40;search();
+}
+function search(){
+  const query=normalize($('search').value),part=$('part').value,group=$('topic').value;
+  const list=[...words.values()].filter(w=>w.id.startsWith(part)&&(!group||w.group===group)&&(!$('hot').checked||w.hot)&&normalize(w.en+' '+w.zh).includes(query));
+  $('found').textContent='找到 '+list.length+' 条';
+  $('results').innerHTML=list.slice(0,limit).map(w=>`<li><div><strong lang="en">${esc(w.en)}</strong> ${mark(w)}<p>${esc(w.zh)}</p><small>${origin(w)}</small></div>${b('word','查看','plain',w.id)}</li>`).join('');
+  $('more').innerHTML=limit<list.length?b('more','再看 40 条'):'';
+}
+$('library').onclick=()=>{if(!a)return;archive=null;inLibrary=!inLibrary;commit(true);};
+document.addEventListener('input',e=>{
+  const {id,value}=e.target;
+  if(id==='answer'){a.typed=value;persist();}
+  if(id==='draft'){a.draft=value;persist();}
+  if(id==='search'){limit=40;search();}
+});
+document.addEventListener('change',e=>{
+  const {id,value}=e.target;
+  if(id==='speed'){rate=Number(value);rateChanged();}
+  if(['part','hot','topic'].includes(id)){
+    if(id==='topic' && value)$('part').value='p';
+    if(id==='part' && value!=='p')$('topic').value='';
+    limit=40;search();
+  }
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(a.date!==day())return refreshDay();
+  if(a.solved){advance(a);commit(true);return;}
+  const id=a.queue[a.pos],w=words.get(id);
+  if(!normalize($('answer').value)){$('feedback').textContent='试着写下你想到的英文。';return;}
+  if(correct($('answer').value,w.en)){a.solved=true;commit();}
+  else{
+    a.again[id]=true;persist();
+    $('feedback').textContent='再试一次。首字母是 '+w.en[0].toUpperCase()+'，共 '+w.en.split(' ').length+' 个单词。';
+    $('answer').select();
+  }
+});
+sheet.addEventListener('close',stop);
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-do]');
+  if(!button||!a)return;
+  if(a.date!==day())return refreshDay();
+  const {do:action,id}=button.dataset;
+  switch(action){
+    case 'home':inLibrary=false;archive=null;break;
+    case 'more':limit+=40;search();return;
+    case 'archive':archive=Number(id);break;
+    case 'close':sheet.close();return;
+    case 'listen':pronounce(words.get(id).en);return;
+    case 'example':pronounce(words.get(id).example);return;
+    case 'play':case 'restart':toggle(lessons[archive??a.idx].sentences,action==='restart');return;
+    case 'word':detail(id);return;
+    case 'read':a.stage='quiz';break;
+    case 'help':case 'reveal':{
+      const k=a.queue[a.pos]; if(a.solved)return;
+      a.hint=true;a.again[k]=true;commit();
+      if(action==='reveal')detail(k);
+      return;
+    }
+    case 'choose':a.choice=id;commit();return;
+    case 'oral':case 'typed':{
+      const target=words.get(a.choice).en;
+      if(action==='typed'){
+        const tokens=normalize(a.draft).split(/[^a-z'-]+/).filter(Boolean);
+        if(tokens.length<=target.split(' ').length || !(' '+tokens.join(' ')+' ').includes(' '+target+' ')){
+          $('feedback').textContent='试着用 '+target+' 的原形写一句完整的话。';return;
+        }
+      }
+      a.oral=action==='oral';a.stage='rate';break;
+    }
+    case 'rate':a.again[id]=!a.again[id];commit();return;
+    case 'finish':finish(s,day());break;
+    default:return;
+  }
+  commit(true);
+});

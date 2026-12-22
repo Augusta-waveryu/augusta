@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180">
+<style>g.scene{display:none}g.scene:target{display:inline}</style>
+<g class="scene" id="hills">
+<circle cx="236" cy="66" r="51" fill="#ffbf47"/>
+<path d="M15 180L132 54L225 118L306 20L400 104V180" fill="#7ebda5"/>
+<path d="M262 73L306 20L350 59L317 56L307 70L294 57" fill="#fff9ea"/>
+<path d="M0 180Q132 63 241 123Q284 95 400 89V180" fill="#348476"/>
+<path d="M143 180Q287 133 400 124V180" fill="#0f6059"/>
+<g fill="#124b46"><path id="tree" d="M327 146l15-43h-9l20-50 19 50h-7l16 43Z"/><use href="#tree" transform="translate(110 39) scale(.69)"/></g>
+<path d="M78 52q12-4 20 9 1-14 18-14M141 26q12-4 20 9 1-14 18-14" fill="none" stroke="#184543" stroke-width="4"/>
+</g>
+<g class="scene" id="night">
+<path d="M0 180C138 139 67 8 235 0H400V180" fill="#334c70"/>
+<path d="M151 180C155 120 311 161 324 0H400V180" fill="#254059"/>
+<path d="M270 37a59 59 0 1 0 42 80Q221 129 270 37" fill="#ffdc82"/>
+<path id="s" d="M316 39l7 18 18 7-18 6-7 19-6-19-19-6 19-7Z" fill="#fff5b4"/>
+<use href="#s" transform="translate(43 60) scale(.4)"/><use href="#s" transform="translate(161 85) scale(.59)"/><use href="#s" transform="translate(39 121) scale(.29)"/>
+<path d="M100 180Q127 147 165 160Q176 125 221 159Q240 151 250 180" fill="#fff8e9"/>
+</g>
+<g class="scene" id="stage">
+<path d="M100 180Q150 0 224 0H400V180" fill="#f7c087"/>
+<path d="M332 0Q319 55 355 90Q306 120 317 180H400V0" fill="#dc6c51"/>
+<g transform="rotate(8 228 120)"><g stroke="#fffefa" stroke-width="24" stroke-linecap="round"><path d="M215 100L178 24M239 100L270 24"/></g>
+<path d="M215 100L178 24M239 100L270 24" stroke="#ffbaa6" stroke-width="9" stroke-linecap="round"/>
+<circle cx="226" cy="103" r="46" fill="#fffdf6"/>
+<g fill="#233c42"><circle cx="208" cy="90" r="4"/><circle cx="244" cy="90" r="4"/><path d="M220 98h12l-6 6Z"/></g>
+<path d="M149 107H303V120H283L271 180H182L168 120H149Z" fill="#243f50"/><path d="M170 124H282L279 140H173Z" fill="#df6b55"/>
+</g></g>
+</svg>

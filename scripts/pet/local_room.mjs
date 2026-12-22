@@ -11,6 +11,7 @@ const store={
  }
 };
 if(process.env.PET_TEST_ROOMS)await prepareRooms(store,process.env.PET_TEST_ROOMS);
+if(process.env.PET_SYNC_ROOMS)await prepareRooms(store,process.env.PET_SYNC_ROOMS);
 http.createServer(async(req,res)=>{
  if(req.url!=='/api/pet'){
   const upstream=http.request({hostname:'127.0.0.1',port:8774,path:req.url,headers:req.headers},r=>{

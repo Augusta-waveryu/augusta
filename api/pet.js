@@ -2,13 +2,14 @@ import {store} from '../lib/pet-blob.js';
 import {run} from '../lib/pet-room.js';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store');
+ const limit=req.body?.op==='profileSave'?524288:2048;
  if(req.method!=='POST'||!/^application\/json\b/i.test(req.headers['content-type']||'')||
-    req.headers['sec-fetch-site']==='cross-site'||Number(req.headers['content-length'])>2048)
-  return res.status(400).json({error:'请从晨读页打开比赛'});
+    req.headers['sec-fetch-site']==='cross-site'||Number(req.headers['content-length'])>limit||Buffer.byteLength(JSON.stringify(req.body??{}))>limit)
+  return res.status(400).json({error:'请从晨读页重试。'});
  try{return res.status(200).json(await run(store,req.body));}
  catch(e){
   if([400,403,404,409,503].includes(e.status))return res.status(e.status).json({error:e.message});
   console.error('PET storage unavailable',e.name);
-  return res.status(503).json({error:'比赛暂时无法连接，请稍后刷新'});
+  return res.status(503).json({error:'连接暂时不稳定，请稍后再试。'});
  }
 }

@@ -20,7 +20,7 @@
 <header>
  <div class="brand"><img src="icon.png" width="48" height="48" alt="">PET 晨读</div>
  <div class="actions">
- <button class="plain" id="reader" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="readerName">注册昵称</span><span aria-hidden="true">⌄</span></button>
+ <button class="plain" id="reader" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="readerName">注册 / 恢复</span><span aria-hidden="true">⌄</span></button>
  <button class="plain" id="errors">错题本<span id="errorCount" hidden></span></button>
  <button class="plain" id="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button>
  </div>
@@ -28,7 +28,7 @@
 <p id="warning" role="alert"></p>
 <main id="app">正在打开今天的故事…</main>
 <div id="swim"></div>
-<footer><span id="sharedHint" hidden>共用设备时，先看右上角的昵称。</span>个人学习记录保存在这个浏览器。<span id="syncHint" hidden>小组只同步昵称、头像、完成情况和分数。</span><span id="installHint" hidden><br>在 Safari 中点分享，选择「添加到主屏幕」，以后从同一入口打开。</span></footer>
+<footer><span id="sharedHint" hidden>共用设备时，先看右上角的昵称。</span><b id="cloudState"></b> · 点右上角账号查看或恢复学习 ID。<br>学习记录、错题和造句按学习 ID 同步到本站。<span id="syncHint" hidden>同学只能看到昵称、头像、完成情况和分数。</span><span id="installHint" hidden><br>在 Safari 中点分享，选择「添加到主屏幕」，以后从同一入口打开。</span></footer>
 </div>
 <dialog id="contest" aria-label="同学比赛"></dialog>
 <dialog id="round" aria-label="每周挑战"></dialog>

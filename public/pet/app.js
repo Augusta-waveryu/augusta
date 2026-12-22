@@ -1,3 +1,5 @@
+import {cloudProfiles,formatID} from './cloud.js';
+import {avatar} from './avatars.js';
 import {course,weekOf,dailyResult} from './month.js';
 import {contests} from './contest.js';
 import {scene,sky} from './illustrations.js';
@@ -23,19 +25,32 @@ const readers=$('readers');
 let group,readerId,storageReady=true,bookOpen=false,drill=null;
 const readerName=p=>p.name||'原有进度';
 function warning(){ $('warning').textContent='设备没有保存学习记录。请检查浏览器的存储权限。'; }
+const cloud=cloudProfiles(()=>lessons,(id,g)=>{
+  group=g;
+  if(id===readerId)loadReader(id);
+},(id,text)=>{
+  if(readerId!==id)return;
+  $('cloudState').textContent=text;
+  if($('profileStatus'))$('profileStatus').textContent=text;
+});
+function flushActive(){if(storageReady&&readerId)cloud.flush(readerId);}
+function recordAttempt(id,mode,answer,ok){
+  (s.history??={})[crypto.randomUUID()]=[day(),id,mode,answer,ok];
+}
 function persist(){
   if(!storageReady)return false;
-  try{save(localStorage,s,progressKey(readerId));return true;}
+  try{save(localStorage,s,progressKey(readerId));cloud.schedule(readerId);return true;}
   catch{warning();return false;}
 }
 const activeName=()=>group.people.find(p=>p.id===readerId)?.name||'';
 const race=contests(()=>s,persist,{
   name:activeName,
+  credential:()=>cloud.ensure(readerId),
   resolve:text=>joinName(roster(localStorage),readerId,text),
   register:name=>{
     if(!activeName())group=changeReader(localStorage,'rename',readerId,name);
   },
-  changed(){updateHeader();updateTrail();},
+  changed(){updateHeader();updateTrail();flushActive();},
   edit:()=>showReaders(true)
 });
 $('installHint').hidden=!showInstallHint(navigator)||matchMedia('(display-mode: standalone)').matches;
@@ -52,10 +67,11 @@ function loadReader(id){
 }
 function updateHeader(){
   const who=group.people.find(p=>p.id===readerId);
+  $('cloudState').textContent=storageReady&&cloud.id(readerId)?cloud.message(readerId):'开始学习后自动生成学习 ID';
   $('sharedHint').hidden=group.people.length<2;
   $('syncHint').hidden=!s.race;
-  $('readerName').textContent=who?.name||'注册昵称';
-  $('reader').setAttribute('aria-label',(who?.name||'注册昵称')+'，切换学习账号');
+  $('readerName').textContent=who?.name||'注册 / 恢复';
+  $('reader').setAttribute('aria-label',(who?.name||'注册 / 恢复')+'，切换学习账号');
   const pending=listMistakes(s).filter(([,m])=>!m.passed).length;
   $('errorCount').hidden=!pending;
   $('errorCount').textContent=pending||'';
@@ -69,11 +85,20 @@ function showReaders(rename=false,alternate=false){
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
   readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
-    <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名只影响本机，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
+    <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名会同步到其他设备，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
+    ${cloud.id(readerId)?`<section class="cloudPanel">
+     <div class="row"><strong>我的学习 ID</strong><small id="profileStatus">${cloud.message(readerId)}</small></div>
+     <small>换设备时用它找回进度。拿到 ID 的人能查看和修改你的档案，只给家长保管。</small>
+     <code id="privateID" hidden></code><div class="row">
+     <button type="button" class="plain" data-reveal>查看 ID</button><button type="button" class="plain" data-copy>复制 ID</button>
+     <button type="button" class="link" data-sync>立即同步</button></div></section>`:''}
+    <details id="recover"><summary>用学习 ID 恢复进度</summary>
+    <form id="restore"><input id="learnCode" aria-label="学习 ID" placeholder="输入或粘贴学习 ID" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" required>
+     <button class="primary">恢复</button></form><small>原来的档案会保留，恢复后自动切换。</small><span role="alert" id="restoreError"></span></details>
     <div class="people">${group.people.map(p=>{
       const record=p.id===readerId?s:read(localStorage,progressKey(p.id));
       const n=record.badges?Object.keys(record.badges).length:record.next;
-      return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}"><span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · ${n} 枚徽章</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
+      return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}">${record.avatar!=null?avatar(record.avatar):''}<span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · ${n} 枚徽章</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
     }).join('')}</div>
     <form id="signup" data-operation="${naming?'rename':'create'}">
     <label for="nickname">${naming?self.name?'修改我的昵称':'给当前进度注册昵称':'注册新账号'}</label>
@@ -90,16 +115,44 @@ function selectReader(op,name='',id=readerId){
     if(!persist())throw Error('请先检查浏览器的存储权限。');
     const g=changeReader(localStorage,op,id,name);
     group=g;
-    loadReader(g.active);
+    loadReader(g.active);flushActive();
   }catch(err){$('accountError').textContent=err.name==='Error'?err.message:'没有保存成功，请检查浏览器的存储权限。';}
 }
-readers.addEventListener('submit',e=>{
+readers.addEventListener('close',()=>{
+  if($('privateID'))$('privateID').textContent='';
+  if($('learnCode'))$('learnCode').value='';
+});
+readers.addEventListener('submit',async e=>{
   e.preventDefault();
+  if(e.target.id==='restore'){
+    const button=e.target.querySelector('button');
+    if(button.disabled)return;
+    button.disabled=true;button.textContent='恢复中';
+    try{
+      const g=await cloud.restore($('learnCode').value);
+      group=g;loadReader(g.active);flushActive();
+    }catch(err){
+      if($('restoreError'))$('restoreError').textContent=err.message;
+    }finally{button.disabled=false;button.textContent='恢复';}
+    return;
+  }
   selectReader(e.target.dataset.operation,$('nickname').value);
 });
 readers.addEventListener('click',e=>{
   const btn=e.target.closest('button');
   if(!btn)return;
+  if(btn.hasAttribute('data-sync'))return flushActive();
+  if(btn.hasAttribute('data-reveal')||btn.hasAttribute('data-copy')){
+    const box=$('privateID'),id=formatID(cloud.id(readerId));
+    if(btn.hasAttribute('data-copy')&&navigator.clipboard){
+      navigator.clipboard.writeText(id).then(()=>btn.textContent='已复制').catch(()=>{box.textContent=id;box.hidden=false;});
+      return;
+    }
+    box.hidden=!box.hidden;
+    box.textContent=box.hidden?'':id;
+    readers.querySelector('[data-reveal]').textContent=box.hidden?'查看 ID':'隐藏 ID';
+    return;
+  }
   if(btn.hasAttribute('data-back'))readers.close();
   if(btn.hasAttribute('data-mode'))showReaders($('signup').dataset.operation==='create',true);
   if(btn.dataset.person)selectReader('switch','',btn.dataset.person);
@@ -138,14 +191,24 @@ async function init(){
   words=prepare(rows,lessons);
   ({themes,rounds}=course(lessons,words));
   setAudio(clips,lessons);
-  try{group=roster(localStorage);loadReader(group.active);}
+  try{
+    group=roster(localStorage);loadReader(group.active);
+    for(const person of group.people)cloud.schedule(person.id,true);
+  }
   catch{
     storageReady=false;readerId=first;group={people:[{id:first,name:''}]};
     s=fresh();warning();refreshDay();
   }
 }
 init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷新页面。</p>';});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)refreshDay();
+  else if(readers.open)readers.close();
+  flushActive();
+});
+window.addEventListener('online',()=>{if(storageReady&&group)for(const p of group.people)cloud.schedule(p.id,true);});
+window.addEventListener('pagehide',flushActive);
+setInterval(()=>{if(!document.hidden)flushActive();},30000);
 window.addEventListener('pageshow',refreshDay);
 function updateTrail(){
   if(!$('trail'))return;
@@ -361,6 +424,13 @@ document.addEventListener('change',e=>{
     limit=40;search();
   }
 });
+// Repeated taps on the same unchanged wrong answer count as one attempt.
+const submitted=new WeakMap();
+function repeated(form,value){
+ const last=submitted.get(form),now=performance.now();
+ if(last?.value===value&&now-last.time<550)return true;
+ submitted.set(form,{value,time:now});return false;
+}
 app.addEventListener('submit',e=>{
   e.preventDefault();
   if(a.date!==day())return refreshDay();
@@ -368,7 +438,10 @@ app.addEventListener('submit',e=>{
   if(q.solved){if(drill)return openBook();advance(a);commit(true);return;}
   const id=drill?.id||a.queue[a.pos],w=words.get(id);
   if(!normalize($('answer').value)){$('feedback').textContent='试着写下你想到的英文。';return;}
-  if(correct($('answer').value,w.en)){
+  if(repeated(e.target,$('answer').value))return;
+  const right=correct($('answer').value,w.en);
+  recordAttempt(id,drill?'retry':kind(s,id,words),$('answer').value,right);
+  if(right){
     q.solved=true;
     if(drill)s.mistakes[id].passed=true;
     commit();
@@ -457,13 +530,15 @@ document.addEventListener('click',e=>{
       if(tokens.length<=target.split(' ').length || !(' '+tokens.join(' ')+' ').includes(' '+target+' ')){
         $('feedback').textContent='试着用 '+target+' 的原形写一句完整的话。';return;
       }
+      recordAttempt(a.choice,'sentence',a.draft,true);
       a.composed=true;a.oral=false;panel=null;
       if(a.solved)advance(a);
       a.stage=a.pos===a.queue.length?'rate':'quiz';break;
     }
     case 'rate':a.again[id]=!a.again[id];commit();return;
     case 'finish':{
-      if(!finish(s,day(),lessons))return;
+      if(button.disabled||!finish(s,day(),lessons))return;
+      button.disabled=true;
       const won=collect(s,lessons,day());
       if(a.idx!==null&&a.composed)race.submit(dailyResult(a));
       if(a.idx===null&&s.next<lessons.length){
@@ -479,6 +554,7 @@ document.addEventListener('click',e=>{
     default:return;
   }
   commit(true);
+  if(action==='finish')flushActive();
 });
 
 const roundDialog=$('round');
@@ -509,8 +585,10 @@ roundDialog.addEventListener('click',e=>{
 roundDialog.addEventListener('submit',e=>{
  e.preventDefault();
  const w=Number(roundDialog.dataset.week),r=s.rounds[w],input=e.target.querySelector('input');
- if(!normalize(input.value))return;
- if(!correct(input.value,words.get(rounds[w][r.pos][0]).en)){
+ if(!normalize(input.value)||repeated(e.target,input.value))return;
+ const right=correct(input.value,words.get(rounds[w][r.pos][0]).en);
+ recordAttempt(w,'week',input.value,right);
+ if(!right){
   r.miss=true;persist();input.select();
   roundDialog.querySelector('[role=status]').textContent='再想一想，也可以看答案后重试。';return;
  }

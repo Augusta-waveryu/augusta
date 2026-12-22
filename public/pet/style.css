@@ -303,3 +303,14 @@ article .page{padding-top:11px}
 }
 .private{max-width:700px;padding-block:24px}
 .private #contest{width:100%;margin-top:18px;max-height:none}
+
+.cloudPanel{margin:14px 0;padding:14px;background:var(--mint);border-radius:18px}
+.cloudPanel .row{gap:6px;flex-wrap:wrap}
+.cloudPanel button{padding-inline:11px}
+.cloudPanel>small{margin:6px 0 10px}
+#privateID{user-select:all;-webkit-user-select:all;font-size:clamp(15px,4vw,21px);overflow-wrap:anywhere;letter-spacing:.04em}
+#recover summary{color:var(--green);cursor:pointer;padding-block:12px;font-weight:650}
+#restore input{min-width:0;flex:1}
+#restoreError{color:#9b4219}
+.person .petFace{margin-right:10px}
+#cloudState{color:var(--green)}

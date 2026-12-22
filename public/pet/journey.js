@@ -41,13 +41,22 @@ export function resumeQuestion(a){
   a.solved=false;
 }
 const count=(ids,predicate)=>ids.filter(predicate).length;
+// Before optional lessons, completion order was exactly the catalogue order.
+export function completedOrder(s){
+  return Array.from({length:s.next},(_,i)=>s.writes[i]?.idx??i);
+}
+export function firstUnread(s,lessons){
+  const done=new Set(completedOrder(s));
+  return lessons.findIndex((_,i)=>!done.has(i));
+}
 export function journey(s,lessons){
+  const finished=new Set(completedOrder(s));
   const a=s.session,complete=a.stage==='done'||a.stage==='rest';
   const solved=answers(a);
   const due=a.queue.filter(k=>!a.ids.includes(k));
   const pending=due.filter(k=>!solved.has(k));
   const route=lessons.map((lesson,i)=>{
-    const done=i<s.next,active=a.idx===i,log=s.listening[i];
+    const done=finished.has(i),active=a.idx===i,log=s.listening[i];
     const ids=lesson.ids;
     const listened=done||!!log?.story;
     const spoken=done?ids.length:count(ids,k=>log?.words[k]);
@@ -96,9 +105,9 @@ export function badges(s,lessons,progress=journey(s,lessons)){
       left:missing.length?'还差'+missing.join('、'):'还差提交自评'};
   });
   for(const [id,name,rule,target,value,unit] of [
-    ['three','晨读新芽','完成 3 天故事',3,s.next,'天'],
+    ['three','晨读新芽','完成 3 篇故事',3,s.next,'篇'],
     ['five','复习能手','提交 5 个到期词',5,progress.reviews,'个词'],
-    ['week','七日探险家','完成首周 7 篇故事',7,s.next,'篇'],
+    ['week','七日探险家','完成首周 7 篇故事',7,count(progress.route.slice(0,7),n=>n.done),'篇'],
     ['month','晨读领航员','完成 30 篇故事',30,s.next,'篇']
   ])list.push({id,name,rule,eligible:value>=target,left:'还差 '+Math.max(0,target-value)+' '+unit});
   return list.map(b=>({...b,earned:Object.hasOwn(s.badges,b.id)}));

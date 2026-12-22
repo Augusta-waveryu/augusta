@@ -2,10 +2,10 @@ import {course,weekOf,dailyResult} from './month.js';
 import {contests} from './contest.js';
 import {scene,sky} from './illustrations.js';
 let routeWeek,themes,rounds,expanded=false;
-import {journey,collect,heard,focusGroup,groupOf} from './journey.js';
+import {journey,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
 import {dashboard,wall} from './trail.js';
 let panel=null,playlist=[],celebration;
-import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,normalize} from './core.js';
+import {prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,normalize} from './core.js';
 import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
 
 import {roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
@@ -251,10 +251,19 @@ function completed(){
   const next=Math.min(...Object.values(s.items).map(i=>i.due??Infinity));
   const count=Object.values(s.items).filter(i=>i.due===day()+1).length;
   const recap=count?'明天复习 '+count+' 个词。':isFinite(next)?(next-day())+' 天后还有复习。':'这轮复习已经结束。';
-  return `<div class="paper page exercise"><span class="tag">${s.next} / ${lessons.length} 篇故事</span>
+  const order=completedOrder(s);
+  const today=order.filter((_,i)=>s.writes[i]?.date===a.date);
+  const newWords=today.reduce((n,i)=>n+lessons[i].ids.length,0);
+  const upcoming=lessons[a.paused?a.idx:firstUnread(s,lessons)];
+  return `<div class="paper page exercise"><span class="tag">累计已读 ${s.next} / ${lessons.length} 篇故事</span>
   <h1>${a.stage==='rest'?'今天没有到期的词':'晨读完成！'}</h1>
-  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'新故事会继续更新，你也可以重读喜欢的篇目。'}</p>
-  <ul>${lessons.slice(0,s.next).map((l,i)=>`<li><div><strong lang="en">${l.title}</strong><small>${esc(s.writes[i]?.text||l.question)}</small></div>${b('archive','重读','plain',i)}</li>`).join('')}</ul></div>`;
+  ${today.length?`<p>今天读了 ${today.length} 篇 · 学了 ${newWords} 个新词</p>`:''}
+  ${upcoming&&a.idx!==null?`<section class="row extraLesson"><div>
+    <strong>${a.paused?'进度已保存，下次接着读吧。':'今天的内容学完啦，还想再学一课吗？'}</strong>
+    <small>《${esc(upcoming.titleZh)}》 · ${upcoming.ids.length} 个新词 · ${a.paused?'随时可以继续':'也可以明天读'}</small></div>
+    ${a.paused?big('resumeExtra','继续加学'):big('extra','再学一课')}</section>`:''}
+  <p>${recap}${upcoming?'':'新故事会继续更新，你也可以重读喜欢的篇目。'}</p>
+  <ul>${order.map((idx,i)=>`<li><div><strong lang="en">${esc(lessons[idx].title)}</strong><small>${esc(s.writes[i]?.text||lessons[idx].question)}</small></div>${b('archive','重读','plain',idx)}</li>`).reverse().join('')}</ul></div>`;
 }
 function notebook(){
   const list=listMistakes(s),pending=list.filter(([,m])=>!m.passed);
@@ -280,13 +289,18 @@ function render(){
   if(inLibrary)return library();
   if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
   if(archive!==null){
-    app.innerHTML=`<div class="row"><strong>${archive<s.next?'重读':'提前看故事 · 不改变学习记录'}</strong>${b('home','回到晨读')}</div>`+story(archive);
+    const done=completedOrder(s).includes(archive);
+    const choose=!done&&a.stage==='done'&&a.idx!==null;
+    app.innerHTML=`<div class="row"><strong>${done?'重读':'提前看故事 · 不改变学习记录'}</strong>
+      ${choose?b('extra','加学这一课','primary',archive):''}${b('home','回到晨读')}</div>`+story(archive);
     return;
   }
   const view=panel||a.stage;
   const renderWork={story:()=>story(a.idx),words:vocab,read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed};
-  const html=panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
-  app.innerHTML='<div id="trail"></div><div id="work">'+html+'</div>';
+  const html=a.paused?completed():panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
+  const breakBar=a.extra&&!a.paused&&a.stage!=='done'?
+    `<div class="row extraLesson"><strong>今天已完成 · 这课可以随时停</strong>${b('pauseExtra','今天先到这里')}</div>`:'';
+  app.innerHTML='<div id="trail"></div><div id="work">'+breakBar+html+'</div>';
   updateTrail();
 }
 function commit(top=false){
@@ -366,8 +380,16 @@ document.addEventListener('click',e=>{
     }
     case 'badges':$('wall').innerHTML=wall(s,lessons);$('wall').showModal();return;
     case 'closeWall':$('wall').close();return;
+    case 'extra':
+      if(!startExtra(s,lessons,day(),id?Number(id):undefined))return;
+      a=s.session;routeWeek=weekOf(a.idx);expanded=false;panel=null;archive=null;
+      break;
+    case 'pauseExtra':case 'resumeExtra':
+      if(!a.extra||a.stage==='done')return;
+      a.paused=action==='pauseExtra';panel=null;expanded=false;
+      break;
     case 'node':
-      if(Number(id)===a.idx&&a.stage!=='done')return goTask('story');
+      if(Number(id)===a.idx&&a.stage!=='done'){delete a.paused;return goTask('story');}
       panel=null;archive=Number(id);break;
     case 'task':return goTask(id);
     case 'allWords':

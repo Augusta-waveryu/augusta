@@ -30,7 +30,7 @@ export function dashboard(s,lessons,week,expanded,themes){
  <span class="row"><small>${lessons[n.i].ids.length} 个词</small>${n.due?`<small class="due">复习 ${n.due}</small>`:''}</span>
  <span class="steps">${['听读','词汇','练习','造句'].map((t,j)=>`<span class="${n.steps[j]?'checked':''}">${t}</span>`).join('')}</span>
  </button>`).join('')}</div>
- <div class="row taskLabel"><b>${s.session.ids.length?'《'+lessons[s.session.idx].titleZh+'》':'等新故事时，读读旧故事吧'} · ${p.pending?'待复习 '+p.pending:p.reviews&&s.session.queue.length>s.session.ids.length?'复习完成':'今天没有到期复习'}</b><small>已读 ${s.next} / ${lessons.length} 篇</small></div>
+ <div class="row taskLabel"><b>${s.session.ids.length?'《'+lessons[s.session.idx].titleZh+'》':'等新故事时，读读旧故事吧'} · ${p.pending?'待复习 '+p.pending:s.session.extra||s.session.priorReview?'今天的任务已完成':p.reviews&&s.session.queue.length>s.session.ids.length?'复习完成':'今天没有到期复习'}</b><small>已读 ${s.next} / ${lessons.length} 篇</small></div>
  </section>`;
 }
 export function wall(s,lessons){

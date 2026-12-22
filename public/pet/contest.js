@@ -4,7 +4,7 @@ const avatar=i=>`<img width="36" height="36" alt="${icons[i]}" src="avatars.svg#
 const day=()=>Math.floor((Date.now()+28800000)/86400000);
 const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
 const rules=`<details><summary>怎样得分？会分享什么？</summary>
-<p>房间长期开放，累计总榜一直保留得分。今日榜和本周榜按北京时间统计，周一换周。加入后，每天最多计一篇，完成得 10 分，六个新词每个首次独立答对得 10/6 分，合计四舍五入。看提示或错后重试不加首次分。有到期词并完成复习得 5 分，提交含所选词的造句得 5 分。每天最高 30 分。</p>
+<p>房间长期开放，累计总榜一直保留得分。今日榜和本周榜按北京时间统计，周一换周。加入后，每天只给第一篇晨读计分。再学一课也能拿徽章、增加篇数，不会改变当天的晨读分数。完成第一篇得 10 分，六个新词每个首次独立答对得 10/6 分，合计四舍五入。看提示或错后重试不加首次分。有到期词并完成复习得 5 分，提交含所选词的造句得 5 分。晨读每天最高 30 分。</p>
 <p>每周挑战共 5 题，每题首次答对得 2 分。每篇和每周只记一次，可再练。缺勤不扣分，平分并列。</p>
 <p>只同步比赛昵称、头像、课程完成情况、徽章总数和计分数据。个人错题、作答原文、造句留在本机。房间码只发给同学，持码者可加入查看。请固定在同一浏览器和昵称档案使用，清除数据会失去身份。</p></details>`;
 export async function api(body){
@@ -26,7 +26,7 @@ export function ranks(last,period){
     ${rows.length?swim(rows,'同学泳道',last.lessonCount)+'<ul>'+rows.map((m,i)=>{
      if(!i||rows[i-1][period]!==m[period])rank=i+1;
      return `<li><b>${rank}</b>${avatar(m.avatar)}<div><b>${m.name}</b>
-       <small>完成 ${m.days} 天 · 徽章 ${m.badges} 枚 · 周挑战 ${m.challenges[week]===null?'未完成':m.challenges[week]+' 分'}</small></div>
+       <small>完成 ${m.days} 天 · 已读 ${m.stories} 篇 · 徽章 ${m.badges} 枚 · 周挑战 ${m.challenges[week]===null?'未完成':m.challenges[week]+' 分'}</small></div>
        <strong>${m[period]} 分</strong></li>`;
     }).join('')+'</ul>':'<p>等同学用房间码加入吧。</p>'}`;
 }
@@ -174,6 +174,7 @@ export function contests(state,save){
  return {show,refresh,drawSwim,submit(event){
   const r=race();
   if(!r)return;
+  if(event.type==='day')event.stories=state().next;
   r.pending.push({...event,date:day(),badges:Object.keys(state().badges).length});
   save();refresh();
  }};

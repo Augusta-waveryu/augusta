@@ -91,12 +91,56 @@ with sync_playwright() as pw:
   p.fill('#draft','I saw a fish at the aquarium.')
   act(p,'typed');act(p,'finish')
   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
+  # Extra stories, including a jump ahead, use the same listening and quiz checks.
+  bank=p.evaluate("async()=>Object.fromEntries((await (await fetch('words.json')).json()).map(r=>r.slice(0,2)))")
+  def verify_done(n):
+   p.wait_for_selector('[data-do=extra]')
+   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
+   assert f'今天读了 {n} 篇 · 学了 {6*n} 个新词' in p.inner_text('#work')
+   assert '今天的内容学完啦，还想再学一课吗？' in p.inner_text('#work')
+   assert p.evaluate("document.body.scrollWidth<=innerWidth")
+  verify_done(1)
+  for idx in [1,3]:
+   if idx==3:
+    act(p,'expand')
+    p.tap('.node[data-id="3"]')
+   act(p,'extra')
+   assert not p.locator('[data-do=extra]').count()
+   if idx==1:
+    act(p,'pauseExtra');p.reload()
+    act(p,'resumeExtra')
+   session=p.evaluate("JSON.parse(localStorage.getItem('pet.morning.v1')).session")
+   assert session['idx']==idx and session['ids']==session['queue']
+   listen(p);act(p,'read')
+   for key in session['ids']:
+    p.fill('#answer',bank[key]);p.tap('#answerForm button');p.tap('#answerForm button')
+   p.fill('#draft','I can use '+bank[session['ids'][0]]+' in a sentence.')
+   act(p,'typed');act(p,'finish')
+   verify_done(2 if idx==1 else 3)
+   if idx==1:p.set_viewport_size({'width':1180,'height':820})
+  p.reload();verify_done(3)
+  assert not p.inner_text('#toast')
+  assert p.locator('.node[data-state="已完成"]').count()==3
+  p.screenshot(path=prefix+'extra.png')
+  p.clock.set_fixed_time((p.evaluate('Date.now()')+86400000)/1000)
+  p.reload();p.wait_for_selector('#say')
+  assert '待复习 18' in p.inner_text('.taskLabel')
+  assert p.evaluate("""()=>{
+    const s=JSON.parse(localStorage.getItem('pet.morning.v1')),a=s.session;
+    return a.idx===2 && a.queue.length===24 && new Set(a.queue).size===24 &&
+       Object.keys(s.badges).sort().join(',')==='day1,day2,day4,three';
+  }""")
+  act(p,'read')
+  assert '到期复习' in p.inner_text('#work .tag')
+  print('PASS WebKit portrait + landscape, pause/resume, 1/2/4 completed, 18 new words due tomorrow, next lesson 3')
   submit_round(players[1],0);submit_round(players[2],2)
   expected={'Pine':25,'Mint':10,'Oak':6}
   print('Completed daily tasks and two different weekly results')
   open_admin(host);open_admin(host2)
   assert host.locator('#ranks .swimmer').count()==3
-  assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='1'
+  assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='3'
+  assert '完成 1 天 · 已读 3 篇 · 徽章 4 枚' in host.locator('#ranks li').filter(has_text='Pine').inner_text()
+  print('PASS organiser sees 3 stories, 4 badges, 1 day')
   for period in ['today','week','total']:
    op(host,period)
    for name,n in expected.items():
@@ -112,7 +156,7 @@ with sync_playwright() as pw:
   assert replay.locator('#swim .swimmer').count()==3
   assert replay.evaluate("document.querySelector('#swim').getBoundingClientRect().top>document.querySelector('#work').getBoundingClientRect().bottom")
   assert replay.locator('#swim .mine').inner_text().startswith('Mint')
-  assert replay.locator('#swim .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='1'
+  assert replay.locator('#swim .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='3'
   replay.locator('#swim').scroll_into_view_if_needed()
   replay.screenshot(path=prefix+'swimmers.png')
   assert replay.evaluate("""async other=>{

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {normalize,prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,schedule} from '../../public/pet/core.js';
+import {normalize,prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,schedule} from '../../public/pet/core.js';
 const lessons=JSON.parse(fs.readFileSync(new URL('../../public/pet/lessons.json',import.meta.url)));
 const rows=JSON.parse(fs.readFileSync(new URL('../../public/pet/words.json',import.meta.url)));
 const words=prepare(rows,lessons);
@@ -286,4 +286,76 @@ test('A new story reopens a resting profile without changing existing review dat
  const waiting=fresh();waiting.next=30;
  assert.equal(openDay(waiting,old,91).stage,'rest');
  assert.equal(openDay(waiting,more,91).idx,30);
+});
+
+function completeLesson(s,at){
+ const a=s.session;
+ a.stage='quiz';
+ while(a.stage==='quiz')advance(a);
+ prepareSubmission(s);a.stage='rate';
+ assert.ok(finish(s,at,lessons));
+ assert.equal(finish(s,at,lessons),false);
+ collect(s,lessons,at);
+}
+test('Two voluntary extras: independent queues, awards, five review dates and no extra debt',()=>{
+ const s=fresh();
+ openDay(s,lessons,10);
+ assert.equal(startExtra(s,lessons,10),false);
+ for(let i=0;i<3;i++){
+  if(i)assert.ok(startExtra(s,lessons,10));
+  assert.equal(s.session.idx,i);
+  assert.deepEqual(s.session.queue,lessons[i].ids);
+  completeLesson(s,10);
+  assert.equal(openDay(s,lessons,10).stage,'done');
+  assert.equal(startExtra(s,lessons,10,i),false);
+  assert.equal(startExtra(s,lessons,10,lessons.length),false);
+ }
+ assert.deepEqual(Object.keys(s.badges),['day1','day2','day3','three']);
+ assert.equal(journey(s,lessons).route.filter(n=>n.done).length,3);
+ assert.deepEqual(collect(s,lessons,10),[]);
+ const ids=lessons.slice(0,3).flatMap(l=>l.ids);
+ for(const date of [11,12,14,17,24]){
+  const a=openDay(s,lessons,date);
+  assert.equal(new Set(a.queue).size,a.queue.length);
+  for(const k of ids){
+   assert.equal(s.items[k].due,date);
+   assert.equal(s.items[k].start,10);
+   assert.ok(a.queue.includes(k));
+  }
+  completeLesson(s,date);
+ }
+ assert.ok(ids.every(k=>s.items[k].seen===6&&s.items[k].due===null));
+});
+test('Old profile, jump ahead, paused extra overnight, fill skipped lessons and earn first-week badge',()=>{
+ const s=fresh();
+ openDay(s,lessons,20);completeLesson(s,20);
+ delete s.writes[0].idx;
+ const old=structuredClone(s.writes[0]);
+ assert.equal(startExtra(s,lessons,21),false);
+ assert.ok(startExtra(s,lessons,20,8));
+ s.session.paused=true;s.session.draft='Keep me';
+ const a=openDay(s,lessons,21);
+ assert.equal(a.idx,8);assert.ok(!a.paused&&!a.extra);
+ assert.equal(a.draft,'Keep me');assert.equal(a.queue.length,12);
+ completeLesson(s,21);
+ assert.equal(s.items[lessons[8].ids[0]].start,21);
+ assert.equal(s.items[lessons[0].ids[0]].start,20);
+ assert.equal(s.badges.day9,21);
+ for(let i=1;i<=6;i++){
+  assert.ok(startExtra(s,lessons,21));
+  assert.equal(s.session.idx,i);
+  assert.equal(s.session.queue.length,6);
+  completeLesson(s,21);
+  assert.equal('week' in s.badges,i===6);
+ }
+ assert.deepEqual(s.writes[0],old);
+ assert.equal(openDay(s,lessons,22).idx,7);
+ completeLesson(s,22);
+ assert.ok(startExtra(s,lessons,22));assert.equal(s.session.idx,9);
+});
+test('No extra after the last story until a new one is published',()=>{
+ const s=fresh();
+ openDay(s,lessons,10);completeLesson(s,10);
+ assert.equal(startExtra(s,lessons.slice(0,1),10),false);
+ assert.ok(startExtra(s,lessons,10));
 });

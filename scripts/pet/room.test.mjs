@@ -41,7 +41,8 @@ test('Room isolation, concurrent joins, token validation, duplicate attempts, pe
  await Promise.all([r(submit),r(submit)]);
  const board=await r({...submit,event:{...event,right:0}});
  assert.equal(board.members[0].total,30);
- await assert.rejects(r({...submit,event:{...event,n:3}}));
+ const extra=await r({...submit,event:{...event,n:3}});
+ assert.deepEqual([extra.members[0].total,extra.members[0].stories,extra.members[0].days],[30,3,1]);
  const weekEvent={...event,n:1,type:'week',right:4};
  await r({...submit,event:weekEvent});
  const later=await r({op:'manage',code,adminKey},110);
@@ -147,4 +148,26 @@ test('Persistent rooms admit new members after a year, retain old points and hon
  const later=await run(db,{op:'view',code,token},830,extended);
  assert.deepEqual([later.members[0].today,later.members[0].week,later.members[0].total],[0,0,70]);
  await assert.rejects(run(db,{...next,event:{...next.event,n:32}},830,extended));
+});
+
+test('Extra lessons grow distance and badges once, never improve a daily result or count as extra days',async()=>{
+ const store=memory(),r=(args,t=100)=>run(store,args,t);
+ const {code,adminKey}=await r({op:'create',version:2});
+ await r({op:'join',code,token,name:'Pine',avatar:0});
+ const send=(changes,t=100)=>r({op:'submit',code,token,event:{...event,...changes}},t);
+ await send({n:1,stories:1,badges:1,review:false,right:3});
+ await assert.rejects(send({n:12,stories:12}));
+ await assert.rejects(send({n:12,stories:0}));
+ await Promise.all([send({n:12,stories:2}),send({n:12,stories:2})]);
+ await send({n:2,stories:3,badges:4});
+ const view=async date=>{
+  const [m]=(await r({op:'manage',adminKey,code},date)).members;
+  return [m.stories,m.days,m.badges,m.today,m.total];
+ };
+ assert.deepEqual(await view(100),[3,1,4,20,20]);
+ await send({n:2,date:101,stories:3,badges:4},101);
+ assert.deepEqual(await view(101),[3,1,4,0,20]);
+ await send({n:3,date:101,stories:4,badges:6},101);
+ await send({n:4,date:101,stories:5,badges:7,review:false},101);
+ assert.deepEqual(await view(101),[5,2,7,30,50]);
 });

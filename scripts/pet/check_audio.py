@@ -40,6 +40,8 @@ with sync_playwright() as pw:
         wait("document.querySelector('.sentence.active')?.textContent.startsWith('Last week')")
         act('restart')
         wait('!player.paused && player.currentTime<1 && player.currentTime>.05')
+        page.evaluate('player.currentTime=player.duration-3')
+        wait("document.querySelector('.sentence:last-child.active')?.getBoundingClientRect().bottom < innerHeight && document.querySelector('#say').getBoundingClientRect().top>=0")
         page.evaluate('player.currentTime=player.duration-.3')
         wait("document.getElementById('audioStatus').textContent.includes('读完了')")
         act('play')

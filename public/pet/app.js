@@ -1,6 +1,7 @@
 import {prepare,day,read,save,openDay,fresh,kind,correct,advance,finish,normalize} from './core.js';
 import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
 
+import {roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
 const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const names=['Reading Part 1','Reading Part 2','Reading Part 3','Reading Part 4','核心短语'];
@@ -10,8 +11,80 @@ const b=(action,text,cls='plain',id='')=>`<button class="${cls}" data-do="${acti
 const big=(action,text)=>b(action,text+' <span aria-hidden="true">→</span>','primary');
 const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>';
 let lessons,s,a,words,archive=null,inLibrary=false,limit=40,rate=1;
+const readers=$('readers');
+let group,readerId,storageReady=true,bookOpen=false,drill=null;
+const readerName=p=>p.name||'原有进度';
 function warning(){ $('warning').textContent='设备没有保存学习记录。请检查浏览器的存储权限。'; }
-function persist(){try{save(localStorage,s);}catch{warning();}}
+function persist(){
+  if(!storageReady)return false;
+  try{save(localStorage,s,progressKey(readerId));return true;}
+  catch{warning();return false;}
+}
+function loadReader(id){
+  const state=read(localStorage,progressKey(id));
+  stop();sheet.close();readers.close();
+  readerId=id;s=state;a=null;rate=s.rate||1;
+  drill=null;bookOpen=false;
+  refreshDay();window.scrollTo(0,0);
+}
+function updateHeader(){
+  const who=group.people.find(p=>p.id===readerId);
+  $('readerName').textContent=who?.name||'注册昵称';
+  $('reader').setAttribute('aria-label',(who?.name||'注册昵称')+'，切换学习账号');
+  const pending=listMistakes(s).filter(([,m])=>!m.passed).length;
+  $('errorCount').hidden=!pending;
+  $('errorCount').textContent=pending||'';
+  $('errors').setAttribute('aria-pressed',String(bookOpen));
+}
+function showReaders(rename=false,alternate=false){
+  if(!s||!persist())return;
+  group=roster(localStorage);
+  const self=group.people.find(p=>p.id===readerId);
+  const naming=rename||(!self.name&&!alternate);
+  readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
+    <small>昵称只在本机使用，点名字就能切换。请用小名，不用填真名或手机号。</small>
+    <div class="people">${group.people.map(p=>{
+      const record=p.id===readerId?s:read(localStorage,progressKey(p.id));
+      const n=listMistakes(record).filter(([,m])=>!m.passed).length;
+      return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}"><span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · 待订正 ${n} 个</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
+    }).join('')}</div>
+    <form id="signup" data-operation="${naming?'rename':'create'}">
+    <label for="nickname">${naming?self.name?'修改我的昵称':'给当前进度注册昵称':'注册新账号'}</label>
+    <input id="nickname" maxlength="24" placeholder="输入昵称" autocomplete="off" value="${rename?esc(self.name):''}">
+    <button class="primary">${naming?'保存昵称':'注册并进入'}</button></form>
+    <small>${naming?'已有进度和错题都会保留。':'新账号从第一篇开始，每个人有自己的错题本。'}</small>
+    <div id="accountError" role="alert"></div>
+    <button type="button" class="link" data-mode>${naming?'另建账号，从头学':'修改当前昵称'}</button>`;
+  if(!readers.open)readers.showModal();
+}
+$('reader').onclick=()=>showReaders();
+function selectReader(op,name='',id=readerId){
+  try{
+    if(!persist())throw Error('请先检查浏览器的存储权限。');
+    const g=changeReader(localStorage,op,id,name);
+    group=g;
+    loadReader(g.active);
+  }catch(err){$('accountError').textContent=err.name==='Error'?err.message:'没有保存成功，请检查浏览器的存储权限。';}
+}
+readers.addEventListener('submit',e=>{
+  e.preventDefault();
+  selectReader(e.target.dataset.operation,$('nickname').value);
+});
+readers.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.hasAttribute('data-back'))readers.close();
+  if(btn.hasAttribute('data-mode'))showReaders($('signup').dataset.operation==='create',true);
+  if(btn.dataset.person)selectReader('switch','',btn.dataset.person);
+});
+window.addEventListener('storage',e=>{
+  if(!s||!storageReady)return;
+  if(e.key===rosterKey){
+    group=roster(localStorage);readers.close();updateHeader();
+  }else if(e.key===progressKey(readerId)&&e.newValue){
+    loadReader(readerId);
+  }
+});
 function refreshDay(){
   if(!s||!words||a?.date===day())return;
   stop();sheet.close();archive=null;inLibrary=false;
@@ -35,8 +108,11 @@ async function init(){
   lessons=stories;
   words=prepare(rows,lessons);
   setAudio(clips,lessons);
-  try{s=read(localStorage);}catch{s=fresh();warning();}
-  refreshDay();
+  try{group=roster(localStorage);loadReader(group.active);}
+  catch{
+    storageReady=false;readerId=first;group={people:[{id:first,name:''}]};
+    s=fresh();warning();refreshDay();
+  }
 }
 init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷新页面。</p>';});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
@@ -50,13 +126,14 @@ function story(index){
   const l=lessons[index];
   return `<article class="paper">
   <div class="cover ${l.art}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
-  <h1 lang="en">${l.title}</h1><p>${l.question}</p></div><img src="${l.art==='sea'?'sea.svg':'art.svg#'+l.art}" alt=""></div>
+  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div><img src="${l.art==='sea'?'sea.svg':'art.svg#'+l.art}" alt=""></div>
   <div class="page">
     <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
     <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'原速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
     ${b('restart','↻ 重播','link')}
+    <button type="button" class="plain" id="zhSwitch" data-do="bilingual" aria-pressed="${!s.hideZh}">${s.hideZh?'显示中文':'隐藏中文'}</button>
     <small id="audioStatus">点亮色词看释义</small></div>
-    <div class="story" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}</span> `).join('')}</p></div>
+    <div class="story${s.hideZh?'':' paired'}" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}<span class="meaning" lang="zh-CN">${esc(l.zh[i])}</span></span> `).join('')}</p></div>
     <div class="end">${archive!==null?b('home','返回今日任务'):`<small>自己读一遍，再合上故事练回忆。</small>${big('read','我读完了，去练习')}`}</div>
   </div></article>`;
 }
@@ -65,26 +142,27 @@ function detail(id){
   const w=words.get(id);
   sheet.innerHTML=`<div class="row"><small>${origin(w)} ${mark(w)}</small>${b('close','关闭')}</div>
     <h2 id="wordTitle" lang="en">${esc(w.en)}</h2><p>${esc(w.zh)}</p>
-    ${w.example?`<blockquote lang="en">${esc(w.example)}</blockquote>`:''}
+    ${w.example?`<blockquote lang="en">${esc(w.example)}<span class="translation" lang="zh-CN">${esc(w.exampleZh)}</span></blockquote>`:''}
     <div class="row">${b('listen',speaker+' 听发音','primary',id)}${w.example?b('example','听例句','plain',id):''}</div><small id="wordAudio"></small>`;
   sheet.showModal();
 }
 function quiz(){
-  const id=a.queue[a.pos],w=words.get(id),gap=kind(s,id,words)==='gap',review=!a.ids.includes(id);
-  return `<div class="paper page exercise"><div class="row"><span class="tag">${review?'到期复习':'新词回忆'} · ${a.pos+1} / ${a.queue.length}</span>${b('help','看提示','link')}</div>
+  const q=drill||a;
+  const id=drill?.id||a.queue[a.pos],w=words.get(id),gap=(drill?.mode||kind(s,id,words))==='gap',review=!a.ids.includes(id);
+  return `<div class="paper page exercise"><div class="row"><span class="tag">${drill?'错题再练':(review?'到期复习':'新词回忆')+' · '+(a.pos+1)+' / '+a.queue.length}</span>${drill?b('book','返回错题本','link'):b('help','看提示','link')}</div>
     <h1>${gap?'把故事里的空补上':'看中文，想英文'}</h1>
     <div class="cue">${gap?`<p lang="en">${esc(w.blank)}</p>`:''}<p class="${gap?'note':''}">${esc(w.zh)}</p></div>
-    <form id="answerForm"><input id="answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="${w.en.includes(' ')?'输入英文短语':'输入英文单词'}" maxlength="100" aria-label="英文答案" value="${esc(a.typed)}" ${a.solved?'disabled':''}>
-    <button class="primary">${a.solved?'下一步 →':'检查答案'}</button></form>
-    <p id="feedback" role="status" class="${a.solved?'positive':''}">${a.solved?'答对了！ '+esc(w.example):a.hint?'提示 · '+w.en.split(' ').map(t=>t[0]+' _'.repeat(t.length-1)).join('　'):''}</p>
-    <div class="row">${a.solved?b('example',speaker+' 听例句','plain',id):b('reveal','查看答案再试','link')}</div>
+    <form id="answerForm"><input id="answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="${w.en.includes(' ')?'输入英文短语':'输入英文单词'}" maxlength="100" aria-label="英文答案" value="${esc(q.typed)}" ${q.solved?'disabled':''}>
+    <button class="primary">${q.solved?(drill?'回错题本':'下一步 →'):'检查答案'}</button></form>
+    <p id="feedback" role="status" class="${q.solved?'positive':''}">${q.solved?'答对了！ '+esc(w.example)+'<span class="translation">'+esc(w.exampleZh)+'</span>':q.hint?'提示 · '+w.en.split(' ').map(t=>t[0]+' _'.repeat(t.length-1)).join('　'):''}</p>
+    <div class="row">${q.solved?b('example',speaker+' 听例句','plain',id):b('reveal','查看答案再试','link')}</div>
   </div>`;
 }
 function write(){
   const l=lessons[a.idx];
   return `<div class="paper page exercise"><span class="tag">今天我来说</span><h1>挑一个词，自己造句</h1>
   <p>${l.prompt}</p><div class="chips">${a.ids.map(id=>b('choose',words.get(id).en,a.choice===id?'primary':'plain',id)).join('')}</div>
-  <p class="note">可以这样开头　<span lang="en">${l.starter}</span></p>
+  <p class="note">可以这样开头　<span lang="en">${l.starter}</span>　${esc(l.starterZh)}</p>
   <textarea id="draft" lang="en" rows="3" aria-label="我的英文例句" placeholder="写一句话，或者直接说给自己听。" maxlength="500">${esc(a.draft)}</textarea>
   <p id="feedback" role="status"></p>
   <div class="row">${b('oral','我已经说了一句')}${big('typed','保存句子')}</div>
@@ -107,10 +185,29 @@ function completed(){
   <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'首周故事全部读完了，可以重读喜欢的篇目。'}</p>
   <ul>${lessons.slice(0,s.next).map((l,i)=>`<li><div><strong lang="en">${l.title}</strong><small>${esc(s.writes[i]?.text||l.question)}</small></div>${b('archive','重读','plain',i)}</li>`).join('')}</ul></div>`;
 }
+function notebook(){
+  const list=listMistakes(s),pending=list.filter(([,m])=>!m.passed);
+  return `<section class="paper page exercise notebook"><div class="row"><h1>我的错题本</h1>${b('home','回到晨读')}</div>
+    <p>${!list.length?'还没有错题。答错的词会自动记在这里。':`待订正 ${pending.length} 个，已订正 ${list.length-pending.length} 个。再练答对后会保留记录，不影响每日复习。`}</p>
+    <ul>${list.map(([id,m])=>{
+      const w=words.get(id),d=new Date(m.date*86400000);
+      return `<li><div><small>${m.passed?'已订正':'待订正'} · 答错 ${m.count} 次 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日</small>
+       <strong>${esc(w.zh)}</strong>
+       <small>上次写成 <span lang="en">${esc(m.last)}</span></small>
+       ${b('word','查看正确答案','link',id)}</div>${b('retry','再练一次',m.passed?'plain':'primary',id)}</li>`;
+    }).join('')}</ul></section>`;
+}
+function openBook(){
+  inLibrary=false;archive=null;bookOpen=true;drill=null;
+  render();window.scrollTo(0,0);
+}
+$('errors').onclick=()=>{if(!a)return;if(bookOpen&&!drill){bookOpen=false;render();}else openBook();};
 function render(){
   stop();
+  updateHeader();
   $('library').innerHTML=inLibrary?'返回今日任务':libraryLabel;
   if(inLibrary)return library();
+  if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
   app.innerHTML=archive!==null?story(archive):stats()+({read:()=>story(a.idx),quiz,write,rate:rateWords,rest:completed,done:completed}[a.stage])();
 }
 function commit(top=false){
@@ -135,16 +232,16 @@ function search(){
   $('results').innerHTML=list.slice(0,limit).map(w=>`<li><div><strong lang="en">${esc(w.en)}</strong> ${mark(w)}<p>${esc(w.zh)}</p><small>${origin(w)}</small></div>${b('word','查看','plain',w.id)}</li>`).join('');
   $('more').innerHTML=limit<list.length?b('more','再看 40 条'):'';
 }
-$('library').onclick=()=>{if(!a)return;archive=null;inLibrary=!inLibrary;commit(true);};
+$('library').onclick=()=>{if(!a)return;archive=null;drill=null;bookOpen=false;inLibrary=!inLibrary;commit(true);};
 document.addEventListener('input',e=>{
   const {id,value}=e.target;
-  if(id==='answer'){a.typed=value;persist();}
+  if(id==='answer'){(drill||a).typed=value;if(!drill)persist();}
   if(id==='draft'){a.draft=value;persist();}
   if(id==='search'){limit=40;search();}
 });
 document.addEventListener('change',e=>{
   const {id,value}=e.target;
-  if(id==='speed'){rate=Number(value);rateChanged();}
+  if(id==='speed'){rate=s.rate=Number(value);rateChanged();persist();}
   if(['part','hot','topic'].includes(id)){
     if(id==='topic' && value)$('part').value='p';
     if(id==='part' && value!=='p')$('topic').value='';
@@ -154,12 +251,19 @@ document.addEventListener('change',e=>{
 app.addEventListener('submit',e=>{
   e.preventDefault();
   if(a.date!==day())return refreshDay();
-  if(a.solved){advance(a);commit(true);return;}
-  const id=a.queue[a.pos],w=words.get(id);
+  const q=drill||a;
+  if(q.solved){if(drill)return openBook();advance(a);commit(true);return;}
+  const id=drill?.id||a.queue[a.pos],w=words.get(id);
   if(!normalize($('answer').value)){$('feedback').textContent='试着写下你想到的英文。';return;}
-  if(correct($('answer').value,w.en)){a.solved=true;commit();}
+  if(correct($('answer').value,w.en)){
+    q.solved=true;
+    if(drill)s.mistakes[id].passed=true;
+    commit();
+  }
   else{
-    a.again[id]=true;persist();
+    if(!drill)a.again[id]=true;
+    mistake(s,id,$('answer').value,day(),drill?.mode||kind(s,id,words));
+    persist();updateHeader();
     $('feedback').textContent='再试一次。首字母是 '+w.en[0].toUpperCase()+'，共 '+w.en.split(' ').length+' 个单词。';
     $('answer').select();
   }
@@ -171,7 +275,17 @@ document.addEventListener('click',e=>{
   if(a.date!==day())return refreshDay();
   const {do:action,id}=button.dataset;
   switch(action){
-    case 'home':inLibrary=false;archive=null;break;
+    case 'home':inLibrary=false;archive=null;bookOpen=false;drill=null;break;
+    case 'book':return openBook();
+    case 'retry':drill={id,mode:s.mistakes[id].mode};render();window.scrollTo(0,0);return;
+    case 'bilingual':{
+      s.hideZh=!s.hideZh;
+      document.querySelector('.story').classList.toggle('paired',!s.hideZh);
+      document.querySelector('.zhTitle').hidden=s.hideZh;
+      button.textContent=s.hideZh?'显示中文':'隐藏中文';
+      button.setAttribute('aria-pressed',String(!s.hideZh));
+      persist();return;
+    }
     case 'more':limit+=40;search();return;
     case 'archive':archive=Number(id);break;
     case 'close':sheet.close();return;
@@ -181,6 +295,7 @@ document.addEventListener('click',e=>{
     case 'word':detail(id);return;
     case 'read':a.stage='quiz';break;
     case 'help':case 'reveal':{
+      if(drill){detail(drill.id);return;}
       const k=a.queue[a.pos]; if(a.solved)return;
       a.hint=true;a.again[k]=true;commit();
       if(action==='reveal')detail(k);

@@ -16,7 +16,15 @@ function status(text=''){
   if($('say'))$('say').innerHTML='<span aria-hidden="true">'+(reading?'Ⅱ':'▶')+'</span> '+
     ({reading:'暂停',paused:'继续跟读',idle:'播放跟读'}[mode]);
   if($('audioStatus'))$('audioStatus').textContent=text;
-  document.querySelectorAll('.sentence').forEach((el,i)=>el.classList.toggle('active',i===pointer&&reading));
+  const sentences=document.querySelectorAll('.sentence');
+  sentences.forEach((el,i)=>el.classList.toggle('active',i===pointer&&reading));
+  if(reading&&sentences[pointer]){
+    const line=sentences[pointer],rect=line.getBoundingClientRect();
+    const toolbar=document.querySelector('.tools');
+    if(rect.top<toolbar.offsetHeight+12||rect.bottom>window.innerHeight-20){
+      line.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    }
+  }
 }
 function progress(){
   const story=task?.story;

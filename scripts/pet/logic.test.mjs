@@ -96,3 +96,40 @@ test('All story sentences, target words and examples have local audio',()=>{
   }
  });
 });
+import {roster,first,progressKey,changeReader,mistake,listMistakes} from '../../public/pet/profiles.js';
+test('Every sentence has a Chinese gloss, including examples in the dictionary',()=>{
+ for(const l of lessons){
+  assert.ok(l.titleZh&&l.starterZh);
+  assert.equal(l.lines.length,l.zh.length);
+  assert.ok(l.zh.every(line=>/[一-龥]/.test(line)));
+  for(const id of l.ids)assert.equal(words.get(id).exampleZh,l.zh[l.sentences.indexOf(words.get(id).example)]);
+ }
+});
+test('Naming a legacy reader retains progress. Switching isolates histories and drafts.',()=>{
+ const db=new Map();db.getItem=db.get;db.setItem=db.set;
+ const old=fresh();old.next=2;old.writes.push({text:'First sentence'});
+ save(db,old);
+ assert.equal(roster(db).active,first);
+ changeReader(db,'rename',first,'Red');
+ const second=changeReader(db,'create',first,'Blue').active;
+ assert.deepEqual(read(db,progressKey(second)),fresh());
+ const other=read(db,progressKey(second));
+ mistake(other,'r4-8','aq',100,'recall');
+ save(db,other,progressKey(second));
+ assert.throws(()=>changeReader(db,'create',second,'  ＲＥＤ  '));
+ assert.throws(()=>changeReader(db,'rename',second,' '));
+ assert.equal(roster(db).active,second);
+ changeReader(db,'switch',first);
+ assert.deepEqual(read(db,progressKey(first)),old);
+ assert.equal(listMistakes(read(db,progressKey(second))).length,1);
+});
+test('A new error reopens a corrected word and preserves the total mistake count',()=>{
+ const state=fresh();
+ mistake(state,'p-166','look after',10,'gap');
+ state.mistakes['p-166'].passed=true;
+ mistake(state,'r4-8','aq',11,'recall');
+ assert.equal(listMistakes(state)[0][0],'r4-8');
+ mistake(state,'p-166','look',12,'recall');
+ assert.deepEqual(listMistakes(state)[0],['p-166',{count:2,date:12,mode:'recall',last:'look',passed:false}]);
+ assert.deepEqual(state.items,{});
+});

@@ -22,6 +22,7 @@ export function prepare(rows,lessons){
         if(!line.includes('['+id+']'))continue;
         const word=words.get(id);
         word.example=lesson.sentences[i];
+        word.exampleZh=lesson.zh?.[i];
         word.blank=line.replace('['+id+']','_____').replace(/\[([\w-]+)\]/g,(_,k)=>words.get(k).en);
       }
     });
@@ -29,11 +30,11 @@ export function prepare(rows,lessons){
   return words;
 }
 export function fresh(){return {next:0,items:{},session:null,writes:[]};}
-export function read(storage){
-  const s=JSON.parse(storage.getItem(key)||'null');
+export function read(storage,slot=key){
+  const s=JSON.parse(storage.getItem(slot)||'null');
   return s||fresh();
 }
-export function save(storage,s){storage.setItem(key,JSON.stringify(s));}
+export function save(storage,s,slot=key){storage.setItem(slot,JSON.stringify(s));}
 // Absolute local calendar days, not repeated intervals. A missed word restarts tomorrow.
 export function schedule(item,today,again){
   const start=(!item||again)?today:item.start;

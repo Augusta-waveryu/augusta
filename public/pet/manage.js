@@ -24,7 +24,7 @@ function show(){
   <div class="row roomCode"><div>房间码 <strong>${board.code}</strong><small>只把这 8 位房间码告诉同学</small></div>
   <button class="plain" data-race="refresh">刷新</button></div>
   <small>建房日期 ${new Date(board.start*86400000).toISOString().slice(0,10)} · 离开页面或 5 分钟无操作后，请重新打开私密链接。</small>
-  <div class="row filters"><button data-race="today">今日榜</button><button data-race="week">本周榜</button><button data-race="total">30 天总榜</button></div>
+  <div class="row filters"><button data-race="today">今日榜</button><button data-race="week">本周榜</button><button data-race="total">累计总榜</button></div>
   <div id="ranks"></div><div role="status"></div>
   <button class="link" data-race="leave">结束比赛并清空房间</button><div id="confirm"></div>`;
  interval=setInterval(()=>request('manage'),30000);

@@ -34,8 +34,9 @@ with sync_playwright() as pw:
   expect('h1','Missing Key')
   assert page.locator('.word').count()==6
   shot('day1')
-  tap('#library');expect('#found','1199')
-  page.check('#hot');expect('#found','230')
+  bank=page.evaluate("async()=>await (await fetch('words.json')).json()")
+  tap('#library');expect('#found',str(len(bank)))
+  page.check('#hot');expect('#found',str(sum(bool(x[4]) for x in bank)))
   page.fill('#search','earn money');expect('#found','1 条')
   page.uncheck('#hot');page.fill('#search','')
   for i,n in enumerate([200,200,200,170,429]):

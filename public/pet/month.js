@@ -1,6 +1,8 @@
-export const themes=['生活探险','校园兴趣','旅行与购物','自然与成长'];
-export const weekOf=i=>Math.min(3,Math.floor(i/7));
-export const rounds=[
+const originalThemes=['生活探险','校园兴趣','旅行与购物','自然与成长'];
+// Keep the published 7 + 7 + 7 + 9 grouping and all historical challenge IDs.
+export const weekOf=i=>i<30?Math.min(3,Math.floor(i/7)):4+Math.floor((i-30)/7);
+export const limitsFor=count=>({count,weeks:weekOf(count-1)+1,badges:count+4});
+const originalRounds=[
  [
  ['r4-8','We watched the sharks swim at the _____.'],
  ['p-119','The first design failed, but we did not _____.'],
@@ -27,7 +29,20 @@ export const rounds=[
  ['r3-51','A friendly smile gave me the _____ to sing on stage.']
  ]
 ];
+export function course(lessons,words){
+ const themes=[],rounds=[];
+ for(const [i,l] of lessons.entries()){
+  const w=weekOf(i);
+  if(w<themes.length)continue;
+  themes.push(originalThemes[w]||l.theme||l.titleZh);
+  // Never change a published quiz when another day is added mid-week.
+  const fallback=()=>[...l.ids.slice(0,3),...lessons[i-1].ids.slice(-2)]
+    .map(k=>[k,words.get(k).blank]);
+  rounds.push(originalRounds[w]||l.challenge||fallback());
+ }
+ return {themes,rounds};
+}
 export function dailyResult(a){
  return {type:'day',n:a.idx+1,right:a.ids.filter(id=>!a.missed?.[id]).length,
-   wrote:!!a.composed,review:a.queue.length>a.ids.length};
+   wrote:!!a.composed,review:!!a.priorReview||a.queue.length>a.ids.length};
 }

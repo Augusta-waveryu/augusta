@@ -27,6 +27,7 @@ with sync_playwright() as pw:
   sync(p)
   assert '#' not in p.url and '?' not in p.url
   assert '家长组织台' in p.inner_text('#contest')
+  assert '累计总榜' in p.inner_text('#contest') and '长期学习' in p.inner_text('#ranks')
   assert p.evaluate("!JSON.stringify(localStorage).includes('adminKey')&&!sessionStorage.length")
  def create(p):
   assert '组织台' not in p.inner_text('body')
@@ -106,6 +107,7 @@ with sync_playwright() as pw:
   replay=players[1]
   replay.reload();act(replay,'room');sync(replay)
   assert replay.locator('#ranks li').count()==3
+  assert '累计总榜' in replay.inner_text('#contest') and '长期学习' in replay.inner_text('#ranks')
   op(replay,'back')
   assert replay.locator('#swim .swimmer').count()==3
   assert replay.evaluate("document.querySelector('#swim').getBoundingClientRect().top>document.querySelector('#work').getBoundingClientRect().bottom")
@@ -139,7 +141,7 @@ with sync_playwright() as pw:
   op(host,'exit')
   host.wait_for_selector('text=已退出管理。')
   assert not host.locator('#ranks').count()
-  print('PASS: today/week/month, reload, idempotent replay, foreign room token rejected')
+  print('PASS: today/week/all-time, reload, idempotent replay, foreign room token rejected')
  finally:
   if 'other' in locals():close(host2)
   close(host)

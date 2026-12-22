@@ -16,9 +16,19 @@ with sync_playwright() as pw:
  p.tap('.taskToggle')
  def act(op):p.locator('[data-do='+op+']').first.tap()
  def week(i):p.tap(f'[data-do=week][data-id="{i}"]')
- for i in range(4):
+ total=p.evaluate("async()=> (await (await fetch('lessons.json')).json()).length")
+ extra=p.evaluate("""async()=>{
+  const {course}=await import('./month.js'),{prepare}=await import('./core.js');
+  const ls=await (await fetch('lessons.json')).json(),words=prepare(await (await fetch('words.json')).json(),ls);
+  return course(ls,words).rounds.slice(4).map(set=>set.map(([k])=>words.get(k).en).join('|'));
+ }""")
+ keys+=extra
+ assert p.locator('[data-do=week]').count()==len(keys)
+ for i in range(len(keys)):
   week(i)
-  assert p.locator('.node').count()==(7 if i<3 else 9)
+  first=i*7 if i<4 else 30+(i-4)*7
+  size=min(9 if i==3 else 7,total-first)
+  assert p.locator('.node').count()==size
   assert p.evaluate('document.body.scrollWidth<=innerWidth')
   act('challenge')
   for term in keys[i].split('|'):
@@ -26,11 +36,11 @@ with sync_playwright() as pw:
   p.wait_for_selector('[data-round=again]')
   assert '10 / 10' in p.inner_text('#round')
   p.tap('[data-round=close]')
-  for n in range(i*7, i*7+(7 if i<3 else 9)):
+  for n in range(first,first+size):
    p.tap(f'.node[data-id="{n}"]')
    assert p.locator('.word').count()==6
    assert p.locator('.meaning:visible').count()>=6
-   if n in [7,14,21,29]:
+   if n in [7,14,21,29,total-1]:
     act('play')
     p.wait_for_function(f'window.track && !track.paused && track.currentTime>.18 && track.currentSrc.endsWith("/{n+1:02}.mp3")')
     act('play')
@@ -39,9 +49,9 @@ with sync_playwright() as pw:
   print('PASS week',i+1,flush=True)
  p.reload();p.wait_for_selector('#say')
  assert p.evaluate("Object.values(JSON.parse(localStorage.getItem('pet.morning.v1')).rounds).every(x=>x.done&&x.right===5)")
- act('badges');assert p.locator('.award').count()==34
+ act('badges');assert p.locator('.award').count()==total+4
  assert p.evaluate("new Set([...document.querySelectorAll('.award .medal svg')].slice(0,30).map(el=>el.innerHTML)).size===30")
  p.screenshot(path=('live-' if url.startswith('https') else '')+'collection.png')
  assert not errors,errors
- print('PASS 30 stories, 4 challenges, 34 badges, new story playback and reload')
+ print('PASS all stories, challenges, badges, new story playback and reload',total,len(keys),total+4)
  b.close()

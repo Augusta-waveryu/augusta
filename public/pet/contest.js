@@ -4,7 +4,7 @@ const avatar=i=>`<img width="36" height="36" alt="${icons[i]}" src="avatars.svg#
 const day=()=>Math.floor((Date.now()+28800000)/86400000);
 const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
 const rules=`<details><summary>怎样得分？会分享什么？</summary>
-<p>房间从创建日算起共 30 天，按北京时间统计，周一换周。加入后，每天最多计一篇，完成得 10 分，六个新词每个首次独立答对得 10/6 分，合计四舍五入。看提示或错后重试不加首次分。有到期词并完成复习得 5 分，提交含所选词的造句得 5 分。每天最高 30 分。</p>
+<p>房间长期开放，累计总榜一直保留得分。今日榜和本周榜按北京时间统计，周一换周。加入后，每天最多计一篇，完成得 10 分，六个新词每个首次独立答对得 10/6 分，合计四舍五入。看提示或错后重试不加首次分。有到期词并完成复习得 5 分，提交含所选词的造句得 5 分。每天最高 30 分。</p>
 <p>每周挑战共 5 题，每题首次答对得 2 分。每篇和每周只记一次，可再练。缺勤不扣分，平分并列。</p>
 <p>只同步比赛昵称、头像、课程完成情况、徽章总数和计分数据。个人错题、作答原文、造句留在本机。房间码只发给同学，持码者可加入查看。请固定在同一浏览器和昵称档案使用，清除数据会失去身份。</p></details>`;
 export async function api(body){
@@ -13,18 +13,17 @@ export async function api(body){
  if(!response.ok)throw Object.assign(new Error(result.error||'连接失败，请重试'),{status:response.status});
  return result;
 }
-function swim(members,title){
- return `<section class="swimmers"><div class="row"><strong>${title}</strong><small>已读故事 · 共 30 篇</small></div>
+function swim(members,title,count){
+ return `<section class="swimmers"><div class="row"><strong>${title}</strong><small>已读故事 · 已更新 ${count} 篇</small></div>
  <div class="tracks">${members.map(m=>`<div class="swimmer${m.self?' mine':''}" data-stories="${m.stories}">
- <b>${m.name}${m.self?'（我）':''}</b><div class="track" style="--pos:${m.stories/30*100}%;--color:${['#3aa2cc','#d98932','#e4708d','#7774cb','#359a79','#c26441'][m.avatar]}"><span>${avatar(m.avatar)}</span></div><strong>${m.stories} 篇</strong></div>`).join('')}</div></section>`;
+ <b>${m.name}${m.self?'（我）':''}</b><div class="track" style="--count:${count};--pos:${m.stories/count*100}%;--color:${['#3aa2cc','#d98932','#e4708d','#7774cb','#359a79','#c26441'][m.avatar]}"><span>${avatar(m.avatar)}</span></div><strong>${m.stories} 篇</strong></div>`).join('')}</div></section>`;
 }
 export function ranks(last,period){
   const rows=[...last.members].sort((a,b)=>b[period]-a[period]);
-  const week=Math.min(3,Math.max(0,Math.floor((day()-(last.end-29))/7)));
-  const end=new Date(last.end*86400000).toISOString().slice(0,10);
+  const week=last.currentWeek;
   let rank=0;
-  return `<small>${rows.length} 位同学 · ${day()>last.end?'已结束':'截至 '+end} · 第 ${week+1} 周挑战</small>
-    ${rows.length?swim(rows,'同学泳道')+'<ul>'+rows.map((m,i)=>{
+  return `<small>${rows.length} 位同学 · 长期学习 · 第 ${week+1} 周挑战</small>
+    ${rows.length?swim(rows,'同学泳道',last.lessonCount)+'<ul>'+rows.map((m,i)=>{
      if(!i||rows[i-1][period]!==m[period])rank=i+1;
      return `<li><b>${rank}</b>${avatar(m.avatar)}<div><b>${m.name}</b>
        <small>完成 ${m.days} 天 · 徽章 ${m.badges} 枚 · 周挑战 ${m.challenges[week]===null?'未完成':m.challenges[week]+' 分'}</small></div>
@@ -43,14 +42,14 @@ export function contests(state,save){
    return;
   }
   if(last?.code!==r.code){el.textContent='正在同步同学们的进度…';return;}
-  el.innerHTML=last.members.length?swim(last.members.map(m=>({...m,self:m.name===r.name})),'同学泳道 · '+last.members.length+' 人'):'房间已建好，邀请同学加入后就能看到泳道。';
+  el.innerHTML=last.members.length?swim(last.members.map(m=>({...m,self:m.name===r.name})),'同学泳道 · '+last.members.length+' 人',last.lessonCount):'房间已建好，邀请同学加入后就能看到泳道。';
  }
  function show(){
 
   const r=race();
   dialog.innerHTML=`<div class="row"><h2>同学比赛</h2><button class="link" data-race="back">返回</button></div>
    <div role="status"></div>
-   ${!r?`<p>与认识的同学一起读 30 天。加入后，房间内会显示你的昵称、头像、已有的总篇数、徽章数和新成绩。错题和造句留在本机。</p>
+   ${!r?`<p>每天和同学一起读故事，看看彼此的进步。加入后，房间内会显示你的昵称、头像、已有的总篇数、徽章数和新成绩。错题和造句留在本机。</p>
    <form id="joinRoom">
    <label>房间码<input name="code" required maxlength="8" minlength="8" placeholder="8 位字母或数字" autocapitalize="characters" autocomplete="off"></label>
    <label>比赛昵称<input name="name" required maxlength="12" placeholder="请用小名" autocomplete="off"></label>
@@ -60,7 +59,7 @@ export function contests(state,save){
    <button class="plain" data-race="create">家长创建房间</button>`:
    `<div class="row roomCode"><div>房间码 <strong>${r.code}</strong><small>${r.name} · 只计加入后的新成绩</small></div>
    <button data-race="refresh" class="plain">刷新</button></div>
-   <div class="row filters">${['today','week','total'].map((key,i)=>`<button data-race="${key}" aria-pressed="${key===period}">${['今日榜','本周榜','30 天总榜'][i]}</button>`).join('')}</div>
+   <div class="row filters">${['today','week','total'].map((key,i)=>`<button data-race="${key}" aria-pressed="${key===period}">${['今日榜','本周榜','累计总榜'][i]}</button>`).join('')}</div>
    <div id="ranks">正在查看小组进度…</div>
    <button class="link" data-race="leave">断开本机连接</button>
    <div id="confirm"></div>`}
@@ -80,7 +79,7 @@ export function contests(state,save){
     const event=r.pending[0];
     const result=await api({op:event?'submit':'view',token:r.token,code:r.code,event});
     if(r!==race())return;
-    r.end=result.end;
+    if(Object.hasOwn(r,"end")){delete r.end;save();}
     last=result;
     if(event){r.pending.shift();save();}
    }while(r.pending.length);
@@ -100,7 +99,7 @@ export function contests(state,save){
   try{
    const result=await api({...fields,stories:s.next,badges:Object.keys(s.badges).length,op:'join',token});
    if(state()!==s)return;
-   s.race={token,code:result.code,name:fields.name,end:result.end,pending:[]};
+   s.race={token,code:result.code,name:fields.name,pending:[]};
    if(!save())throw Error('浏览器没有保存身份，请检查本机存储权限。');last=result;drawSwim();
    if(dialog.open){busy=false;show();draw();}
   }catch(e){status(e.message);}
@@ -174,7 +173,7 @@ export function contests(state,save){
  window.addEventListener('online',()=>{if(race()?.pending.length)refresh();});
  return {show,refresh,drawSwim,submit(event){
   const r=race();
-  if(!r||day()>r.end)return;
+  if(!r)return;
   r.pending.push({...event,date:day(),badges:Object.keys(state().badges).length});
   save();refresh();
  }};

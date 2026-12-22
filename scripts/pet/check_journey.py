@@ -80,7 +80,8 @@ with sync_playwright() as pw:
    assert 'day'+str(i+1) in earned
    print(name,i+1,'awards',len(earned),flush=True)
   assert len(state()['badges'])==10
-  assert '7 / 30' in page.locator('.taskLabel').text_content()
+  count=page.evaluate("async()=> (await (await fetch('lessons.json')).json()).length")
+  assert f'7 / {count}' in page.locator('.taskLabel').text_content()
   act('badges');assert page.locator('.won').count()==10
   snap('wall');act('closeWall')
   old=state()

@@ -92,7 +92,7 @@ export function badges(s,lessons,progress=journey(s,lessons)){
     const node=progress.route[i];
     const missing=['听读','词汇','练习','造句'].filter((_,j)=>!node.steps[j]);
     if(node.active&&progress.pending)missing.push('复习');
-    return {id:'day'+(i+1),name:names[i],eligible:node.done,rule:'完成第 '+(i+1)+' 天《'+l.titleZh+'》',
+    return {id:'day'+(i+1),name:names[i]||l.badge||l.titleZh,eligible:node.done,rule:'完成第 '+(i+1)+' 天《'+l.titleZh+'》',
       left:missing.length?'还差'+missing.join('、'):'还差提交自评'};
   });
   for(const [id,name,rule,target,value,unit] of [

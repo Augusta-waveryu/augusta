@@ -45,7 +45,11 @@ export function schedule(item,today,again){
 export function openDay(s,lessons,today){
   initJourney(s);
   let a=s.session;
-  if(a?.date===today)return a;
+  // A newly published story can replace a review-only rest screen, but never
+  // overwrite a draft or allow a second scored story on the same calendar day.
+  const appended=a?.idx===null&&s.next<lessons.length;
+  const reviewDone=appended&&a.stage==='done'&&a.date===today;
+  if(a?.date===today&&!(appended&&(a.stage==='rest'||reviewDone)))return a;
   const due=Object.keys(s.items).filter(k=>s.items[k].due!==null && s.items[k].due<=today)
     .sort((x,y)=>s.items[x].due-s.items[y].due);
   const idx=s.next<lessons.length?s.next:null;
@@ -58,7 +62,7 @@ export function openDay(s,lessons,today){
     if(added.length && ['write','rate'].includes(a.stage))a.stage='quiz';
     return a;
   }
-  return s.session={date:today,idx,ids,queue:[...due,...ids],pos:0,again:{},draft:'',choice:ids[0]||due[0],
+  return s.session={date:today,idx,ids,priorReview:reviewDone&&a.queue.length>0,queue:[...due,...ids],pos:0,again:{},draft:'',choice:ids[0]||due[0],
     composed:false,stage:ids.length?'read':due.length?'quiz':'rest'};
 }
 export function kind(s,id,words){

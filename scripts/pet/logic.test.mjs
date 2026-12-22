@@ -6,9 +6,13 @@ const lessons=JSON.parse(fs.readFileSync(new URL('../../public/pet/lessons.json'
 const rows=JSON.parse(fs.readFileSync(new URL('../../public/pet/words.json',import.meta.url)));
 const words=prepare(rows,lessons);
 test('PDF sequence, categories, high frequency and edges',()=>{
- assert.equal(words.size,1199);
- assert.equal(rows.filter(r=>r[4]).length,230);
- assert.equal(new Set(rows.slice(770).map(r=>r[3])).size,48);
+ assert.equal(words.size,rows.length);
+ for(const [id,en,zh,group] of rows.slice(1199)){
+  assert.match(id,/^extra-[a-z0-9-]+$/);
+  assert.ok(en&&zh&&group);
+ }
+ assert.equal(rows.slice(0,1199).filter(r=>r[4]).length,230);
+ assert.equal(new Set(rows.slice(770,1199).map(r=>r[3])).size,48);
  for (const [group,n,first,last] of [
  ['r1',200,'a special offer','wonder'],['r2',200,'a variety of','within walking distance'],
  ['r3',200,'ability','yearbook'],['r4',170,'absolutely','waterway'],['p',429,'be anxious about','earn money']]){
@@ -28,7 +32,7 @@ test('Unique words, both sources, enough context to form cloze questions',()=>{
   assert.ok(l.ids.length>=6&&l.ids.length<=8);
   const wc=l.sentences.join(' ').split(/\s+/).length;
   assert.ok(wc>=80&&wc<=120);
-  assert.ok(l.ids.some(x=>x.startsWith('r'))&&l.ids.some(x=>x.startsWith('p')));
+  if(!l.ids.some(x=>x.startsWith('extra-')))assert.ok(l.ids.some(x=>x.startsWith('r'))&&l.ids.some(x=>x.startsWith('p')));
   for(const id of l.ids){
    const w=words.get(id);assert.equal(w.example,w.blank.replace('_____',w.en));
   }
@@ -61,11 +65,11 @@ test('Resume after reload, missed midnight and idempotent completion',()=>{
  assert.equal(kind(s,a.queue[0],words),'gap');
  assert.deepEqual(a.queue.slice(0,6),lessons[0].ids);
 });
-test('Finish month and all reviews without losing items or repeated lessons',()=>{
+test('Finish all published stories and reviews without losing items or repeated lessons',()=>{
  const s=fresh();
- for(let i=0;i<45;i++){
+ for(let i=0;i<lessons.length+15;i++){
   const a=openDay(s,lessons,i);
-  if(i<30)assert.equal(a.idx,i);
+  if(i<lessons.length)assert.equal(a.idx,i);
   else assert.equal(a.idx,null);
   if(a.stage==='rest')continue;
   if(a.stage==='read')a.stage='quiz';
@@ -73,7 +77,7 @@ test('Finish month and all reviews without losing items or repeated lessons',()=
   if(a.stage==='write')a.stage='rate';
   prepareSubmission(s);finish(s,i,lessons);
  }
- assert.equal(s.next,30);collect(s,lessons,44);assert.equal(Object.keys(s.badges).length,34);
+ assert.equal(s.next,lessons.length);collect(s,lessons,lessons.length+14);assert.equal(Object.keys(s.badges).length,lessons.length+4);
  assert.ok(Object.values(s.items).every(w=>w.seen===6 && w.due===null));
 });
 test('All story sentences, target words and examples have local audio',()=>{
@@ -203,13 +207,20 @@ test('Legacy unfinished quiz retains exact drafts, flags, due dates and partial 
  assert.equal(journey(s,lessons).route[1].status,'进行中');
  assert.equal(journey(s,lessons).tasks[0].done,false);
 });
-import {rounds,weekOf,dailyResult} from '../../public/pet/month.js';
-test('30 bilingual stories, 180 distinct targets, correct cloze text and independent weekly keys',()=>{
- assert.equal(lessons.length,30);
- assert.equal(new Set(lessons.flatMap(l=>l.ids.map(k=>normalize(words.get(k).en)))).size,180);
+import {course,weekOf,dailyResult,limitsFor} from '../../public/pet/month.js';
+test('All bilingual stories, distinct targets, correct cloze text and independent weekly keys',()=>{
+ assert.ok(lessons.length>=30);
+ const {rounds,themes}=course(lessons,words);
+ assert.equal(new Set(lessons.flatMap(l=>l.ids.map(k=>normalize(words.get(k).en)))).size,lessons.length*6);
  const seen=new Map();
  lessons.forEach((l,i)=>{
   assert.equal(l.ids.length,6);
+  assert.ok(l.title&&l.question&&l.prompt&&l.starter&&l.starterZh);
+  if(l.image){
+   assert.match(l.image,/^[a-z0-9_-]+\.(svg|png|webp)$/i);
+   assert.ok(fs.statSync(new URL('../../public/pet/art/'+l.image,import.meta.url)).size>0);
+  }
+  if(i>0&&weekOf(i-1)===weekOf(i))assert.ok(!l.theme&&!l.challenge,'Only register a theme or challenge on the first day of a week');
   for(const k of l.ids){
    const w=words.get(k);
    assert.ok(w.en&&w.zh&&w.exampleZh&&w.blank.includes('_____'));
@@ -220,23 +231,59 @@ test('30 bilingual stories, 180 distinct targets, correct cloze text and indepen
  });
  const keys=['aquarium|give up|captain|by hand|treasure hunt','instrument|make up|documentary|forecast|set off',
  'destination|try on|dessert|sign up for|author','moth|instead of|reduce|keep in touch with|confidence'];
- assert.equal(rounds.length,4);
+ assert.equal(rounds.length,limitsFor(lessons.length).weeks);
+ assert.ok(themes.every(Boolean));
  rounds.forEach((set,i)=>{
   assert.equal(set.length,5);
+  assert.equal(new Set(set.map(q=>q[0])).size,5);
   assert.equal(set.filter(([k])=>seen.get(k)===i).length,i?3:5);
   set.forEach(([k,prompt],j)=>{
    assert.equal(prompt.split('_____').length,2);
    assert.ok(seen.get(k)<=i);
-   assert.ok(correct(keys[i].split('|')[j],words.get(k).en));
+   const expected=keys[i]?.split('|')[j]??set[j][2];
+   if(expected)assert.ok(correct(expected,words.get(k).en));
+   else assert.equal(prompt,words.get(k).blank);
   });
  });
  assert.deepEqual(dailyResult({idx:1,ids:lessons[1].ids,queue:Array(12),missed:{[lessons[1].ids[0]]:true},composed:true}),{type:'day',n:2,right:5,review:true,wrote:true});
 });
 test('Distinct story cover and stamp for every lesson',async()=>{
  const {sky,scene,stamp}=await import('../../public/pet/illustrations.js');
- for(const draw of [sky,scene,stamp]){
-  const drawings=Array.from({length:30},(_,i)=>draw(i));
-  assert.equal(new Set(drawings).size,30);
+ for(const draw of [scene,stamp]){
+  const drawings=lessons.map((l,i)=>draw(i,l));
+  assert.equal(new Set(drawings).size,lessons.length);
   assert.ok(drawings.every(v=>!v.includes('undefined')));
  }
+});
+test('A new story reopens a resting profile without changing existing review dates or badges',()=>{
+ const s=fresh(),old=lessons.slice(0,30);
+ s.next=30;
+ const prev=old.at(-1).ids;
+ s.items[prev[0]]=schedule(null,80,false);
+ const a=openDay(s,old,81);
+ assert.equal(a.stage,'quiz');
+ a.typed='draft';
+ const more=[...old,{...old[0],titleZh:'新故事',badge:'新徽章',theme:'新一周'}];
+ assert.equal(openDay(s,more,81).typed,'draft');
+ advance(a);assert.ok(finish(s,81,old));
+ collect(s,old,81);
+ const due=s.items[prev[0]].due;
+ const day31=openDay(s,more,81);
+ assert.equal(day31.idx,30);assert.equal(day31.priorReview,true);
+ assert.equal(day31.queue.length,6);
+ const {themes,rounds}=course(more,words);
+ assert.equal(themes[4],'新一周');
+ assert.equal(rounds[4].length,5);
+ assert.deepEqual([29,30,36,37,44].map(weekOf),[3,4,4,5,6]);
+ assert.equal(weekOf(730),104);
+ day31.stage='quiz';
+ while(day31.stage==='quiz')advance(day31);
+ prepareSubmission(s);day31.stage='rate';assert.ok(finish(s,81,more));
+ assert.deepEqual(collect(s,more,81).map(b=>b.name),['新徽章']);
+ assert.equal(s.badges.month,81);
+ assert.equal(s.items[prev[0]].due,due);
+ assert.equal(openDay(s,more,82).queue.length,7);
+ const waiting=fresh();waiting.next=30;
+ assert.equal(openDay(waiting,old,91).stage,'rest');
+ assert.equal(openDay(waiting,more,91).idx,30);
 });

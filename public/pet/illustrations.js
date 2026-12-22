@@ -46,12 +46,20 @@ const art=[
  path('M12 43 50 14 88 43V82H12Z',gold)+rect(24,20,52,51,white)+path('M12 43 50 66 88 43V82H12Z',red)+path('M12 82 42 61M58 61 88 82')+star(50,39,1.3)
 ];
 const skies=['b7ebe5','ffddcf','d3ecf8','c9d5fa','decff6','d5edba','ffe9bf','f8dcea','bbe1ff','ffebab','e8dafa','d9f6dd','c2ebcb','f5dfca','fbdabe','bdebec','efe1fe','ffe5bb','c5e7fa','ddedbf','ffdcde','d7d9fe','c5f1d8','fff0c6','b5ebf1','ddecff','ffdccd','d5e7fe','b5e4fa','eee0fd'];
-export const sky=i=>'#'+skies[i];
-const trim=(i)=>`<g stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${art[i]}</g>`;
-export function stamp(i){
- return `<svg viewBox="0 0 100 100" aria-hidden="true" style="background:${sky(i)}">${trim(i)}</svg>`;
+export const sky=i=>'#'+skies[i%skies.length];
+function emblem(i,lesson){
+ if(art[i])return art[i];
+ if(/^[a-z0-9_-]+\.(svg|png|webp)$/i.test(lesson?.image||'')){
+  return `<image x="5" y="5" width="90" height="90" href="art/${lesson.image}"/>`;
+ }
+ return circle(50,52,36,white)+star(50,18,1.35)+
+   `<text x="50" y="66" text-anchor="middle" font-weight="800" font-size="${i<99?36:25}" stroke="none" fill="${ink}">${i+1}</text>`;
 }
-export function scene(i){
+const trim=(i,lesson)=>`<g stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">${emblem(i,lesson)}</g>`;
+export function stamp(i,lesson){
+ return `<svg viewBox="0 0 100 100" aria-hidden="true" style="background:${sky(i)}">${trim(i,lesson)}</svg>`;
+}
+export function scene(i,lesson){
  const x=55+(i*37)%54,y=23+i*7%34;
  const water=[0,2,6,15,18,19,24,28].includes(i);
  const space=[3,4,21,29].includes(i);
@@ -63,5 +71,5 @@ export function scene(i){
  return `<svg class="scene" aria-hidden="true" viewBox="0 0 230 120" preserveAspectRatio="xMaxYMid slice">
  <g stroke="none" opacity=".7">${bg}</g>
  <g stroke="none">${star(x,70,.64,white)}${star(200,34,.85,white)}${star(87,93,.5,gold)}<ellipse cx="148" cy="104" rx="45" ry="5" fill="#143a50" opacity=".14"/></g>
- <g transform="translate(97 9) rotate(${i%2?7:-6} 50 50)">${trim(i)}</g></svg>`;
+ <g transform="translate(97 9) rotate(${i%2?7:-6} 50 50)">${trim(i,lesson)}</g></svg>`;
 }

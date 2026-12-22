@@ -271,7 +271,7 @@ article .page{padding-top:11px}
 .swimmer strong{text-align:right;font-variant-numeric:tabular-nums}
 .swimmer.mine{color:var(--green)}
 .track{position:relative;height:13px;border-radius:8px;background:linear-gradient(to right,var(--color) var(--pos),#e0ecee var(--pos));margin-right:6px}
-.track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / 30 - 2px),#fff9 calc(100% / 30 - 2px),#fff9 calc(100% / 30))}
+.track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / var(--count) - 2px),#fff9 calc(100% / var(--count) - 2px),#fff9 calc(100% / var(--count)))}
 .track span{position:absolute;left:var(--pos);top:50%;transform:translate(-50%,-50%);height:34px;width:34px;border-radius:50%;display:grid;place-content:center;background:white;box-shadow:0 0 0 2px var(--color)}
 .track img{width:32px;height:32px}
 #ranks .swimmers{margin:12px 0}

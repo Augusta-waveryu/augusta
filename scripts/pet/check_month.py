@@ -20,11 +20,12 @@ with sync_playwright() as pw:
  p.goto(url)
  p.wait_for_selector('#say')
  bank=p.evaluate("async()=>Object.fromEntries((await (await fetch('words.json')).json()).map(r=>r.slice(0,2)))")
- for i in range(45):
+ total=p.evaluate("async()=> (await (await fetch('lessons.json')).json()).length")
+ for i in range(total+15):
   if i:
    p.clock.set_fixed_time(start+timedelta(days=i))
    p.evaluate("window.dispatchEvent(new Event('pageshow'))")
-  if i<30:
+  if i<total:
    assert p.locator('.node[aria-current=step]').get_attribute('data-id')==str(i)
    p.tap('#say')
    p.wait_for_selector('.node[aria-current=step] .steps span:first-child.checked',state='attached')
@@ -53,11 +54,11 @@ with sync_playwright() as pw:
    return [s.next,Object.keys(s.badges).length,Object.values(s.items).filter(v=>v.seen===6&&v.due===null).length];
   }""",bank)
   print(i+1,record)
-  assert record[0]==min(30,i+1)
-  if i==29:
-   assert record[1]==34
+  assert record[0]==min(total,i+1)
+  if i==total-1:
+   assert record[1]==total+4
    p.screenshot(path='completed-month.png')
- assert record==[30,34,180],record
+ assert record==[total,total+4,total*6],record
  assert not errors,errors
- print('PASS: 30 complete stories, 180 new words, 900 due reviews, 34 badges')
+ print('PASS all stories, all five review dates, all badges',record)
  b.close()

@@ -1,5 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import catalog from '../../public/pet/lessons.json' with {type:'json'};
+import {limitsFor} from '../../public/pet/month.js';
+const limits=limitsFor(catalog.length);
 import {run,points} from '../../lib/pet-room.js';
 export function memory(){
  const data=new Map();
@@ -17,7 +20,7 @@ test('Score range and first-attempt rules',()=>{
  assert.equal(points(event).points,30);
  assert.equal(points({...event,review:false,right:3}).points,20);
  assert.equal(points({...event,type:'week',right:5}).points,10);
- for(const change of [{wrote:false},{n:31},{n:0},{right:7},{badges:35},{type:'other'},{type:'week',n:5},{review:1}])
+ for(const change of [{wrote:false},{n:limits.count+1},{n:0},{right:7},{badges:limits.badges+1},{type:'other'},{type:'week',n:limits.weeks+1},{review:1}])
   assert.throws(()=>points({...event,...change}));
 });
 test('Room isolation, concurrent joins, token validation, duplicate attempts, periods and closure',async()=>{
@@ -43,7 +46,8 @@ test('Room isolation, concurrent joins, token validation, duplicate attempts, pe
  await r({...submit,event:weekEvent});
  const later=await r({op:'manage',code,adminKey},110);
  assert.deepEqual([later.members[0].today,later.members[0].week,later.members[0].total],[0,0,38]);
- await assert.rejects(r({...submit,event:{...event,n:4,date:132}},132));
+ const ongoing=await r({...submit,event:{...event,n:4,date:132}},132);
+ assert.deepEqual([ongoing.members[0].today,ongoing.members[0].week,ongoing.members[0].total],[30,30,68]);
  await assert.rejects(r({op:'close',code,token}));
  await r({op:'close',code,adminKey});
  await assert.rejects(r({op:'view',code,token}));
@@ -52,8 +56,8 @@ test('Existing reading distance appears on join, with no backdated points',async
  const store=memory(),r=args=>run(store,args,100);
  const {code,adminKey}=await r({op:'create',version:2});
  const join={code,token,op:'join',name:'Star',avatar:1,stories:7,badges:10};
- await assert.rejects(r({...join,stories:31}));
- await assert.rejects(r({...join,badges:35}));
+ await assert.rejects(r({...join,stories:limits.count+1}));
+ await assert.rejects(r({...join,badges:limits.badges+1}));
  const [m]=(await r(join)).members;
  assert.deepEqual([m.stories,m.badges,m.total,m.days],[7,10,0,0]);
  const [next]=(await r({op:'submit',token,code,event:{...event,n:8,badges:11}})).members;
@@ -117,4 +121,30 @@ test('Concurrent learner update stops migration without replacing scores',async(
  }};
  await assert.rejects(migrate(racing,code,'d'.repeat(64)),{conflict:true});
  assert.equal((await db.read(code)).room.members[0].name,'Late');
+});
+
+test('Persistent rooms admit new members after a year, retain old points and honour published limits',async()=>{
+ const db=memory(),initial=limitsFor(30),extended=limitsFor(31);
+ const {code,adminKey}=await run(db,{op:'create',version:2},100,initial);
+ const join={op:'join',code,name:'One',token,avatar:1};
+ await run(db,join,100,initial);
+ const submit={op:'submit',token,code,event:{...event,n:30,badges:34}};
+ await run(db,submit,100,initial);
+ const late=await run(db,{...join,name:'Two',token:host},465,initial);
+ assert.equal(late.members.length,2);
+ assert.equal(late.members[0].total,30);
+ const next={...submit,event:{...event,n:31,badges:35,date:465}};
+ await assert.rejects(run(db,next,465,initial));
+ await run(db,next,465,extended);
+ await run(db,next,465,extended);
+ await run(db,{...next,event:{type:'week',n:5,date:465,badges:35,right:5}},465,extended);
+ const result=await run(db,{op:'manage',code,adminKey},465,extended);
+ assert.equal(result.start,100);
+ assert.equal(result.currentWeek,4);
+ assert.ok(!('end' in result));
+ const m=result.members[0];
+ assert.deepEqual([m.stories,m.badges,m.days,m.today,m.week,m.total,m.challenges[4]],[31,35,2,40,40,70,10]);
+ const later=await run(db,{op:'view',code,token},830,extended);
+ assert.deepEqual([later.members[0].today,later.members[0].week,later.members[0].total],[0,0,70]);
+ await assert.rejects(run(db,{...next,event:{...next.event,n:32}},830,extended));
 });

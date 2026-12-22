@@ -1,7 +1,7 @@
-import {rounds,weekOf,dailyResult} from './month.js';
+import {course,weekOf,dailyResult} from './month.js';
 import {contests} from './contest.js';
 import {scene,sky} from './illustrations.js';
-let routeWeek,expanded=false;
+let routeWeek,themes,rounds,expanded=false;
 import {journey,collect,heard,focusGroup,groupOf} from './journey.js';
 import {dashboard,wall} from './trail.js';
 let panel=null,playlist=[],celebration;
@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const names=['Reading Part 1','Reading Part 2','Reading Part 3','Reading Part 4','核心短语'];
 const mark=w=>w.hot?'<span class="star">★ 高频</span>':'';
-const origin=w=>`${w.id.startsWith('p')?w.group:names[Number(w.group)-1]} · 第 ${w.page} 页 · #${w.id.split('-')[1]}`;
+const origin=w=>w.id.startsWith("extra-")?"补充词汇 · "+esc(w.group):`${w.id.startsWith('p')?w.group:names[Number(w.group)-1]} · 第 ${w.page} 页 · #${w.id.split('-')[1]}`;
 const b=(action,text,cls='plain',id='')=>`<button class="${cls}" data-do="${action}" data-id="${id}">${text}</button>`;
 const big=(action,text)=>b(action,text+' <span aria-hidden="true">→</span>','primary');
 const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>';
@@ -104,7 +104,7 @@ function refreshDay(){
   $('round').close();
   $('wall').close();
   stop();sheet.close();archive=null;inLibrary=false;bookOpen=false;drill=null;
-  panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());routeWeek=weekOf(a.idx??s.next);persist();render();
+  panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());routeWeek=weekOf(a.idx??Math.min(s.next,lessons.length-1));persist();render();
 }
 async function audioIndex(){
   const controller=new AbortController();
@@ -123,6 +123,7 @@ async function init(){
   ]);
   lessons=stories;
   words=prepare(rows,lessons);
+  ({themes,rounds}=course(lessons,words));
   setAudio(clips,lessons);
   try{group=roster(localStorage);loadReader(group.active);}
   catch{
@@ -136,12 +137,14 @@ window.addEventListener('pageshow',refreshDay);
 function updateTrail(){
   if(!$('trail'))return;
   const left=document.querySelector('#taskList:not([hidden]) .lane')?.scrollLeft;
-  $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded);
+  $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded,themes);
+  const weeks=document.querySelector('.weeks'),active=weeks.querySelector('[aria-pressed=true]');
+  if(expanded&&active)weeks.scrollLeft=active.offsetLeft-weeks.firstElementChild.offsetLeft-(weeks.clientWidth-active.offsetWidth)/2;
   race.drawSwim();
   const lane=document.querySelector('.lane'),current=lane.querySelector('[aria-current=step]');
   if(left!==undefined)lane.scrollLeft=left;
   else if(current)lane.scrollLeft=current.offsetLeft-lane.firstElementChild.offsetLeft-20;
-  else if(s.next>=30)lane.scrollLeft=lane.scrollWidth;
+  else if(s.next>=lessons.length)lane.scrollLeft=lane.scrollWidth;
 }
 function vocab(){
   const log=s.listening[a.idx];
@@ -193,7 +196,7 @@ function story(index){
   const l=lessons[index];
   return `<article class="paper">
   <div class="cover" style="background:${sky(index)}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
-  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div>${scene(index)}</div>
+  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div>${scene(index,l)}</div>
   <div class="page">
     <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
     <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'原速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
@@ -250,7 +253,7 @@ function completed(){
   const recap=count?'明天复习 '+count+' 个词。':isFinite(next)?(next-day())+' 天后还有复习。':'这轮复习已经结束。';
   return `<div class="paper page exercise"><span class="tag">${s.next} / ${lessons.length} 篇故事</span>
   <h1>${a.stage==='rest'?'今天没有到期的词':'晨读完成！'}</h1>
-  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'本月故事全部读完了，可以重读喜欢的篇目。'}</p>
+  <p>${recap}${s.next<lessons.length?'明天的新故事是《'+lessons[s.next].title+'》。':'新故事会继续更新，你也可以重读喜欢的篇目。'}</p>
   <ul>${lessons.slice(0,s.next).map((l,i)=>`<li><div><strong lang="en">${l.title}</strong><small>${esc(s.writes[i]?.text||l.question)}</small></div>${b('archive','重读','plain',i)}</li>`).join('')}</ul></div>`;
 }
 function notebook(){
@@ -293,10 +296,10 @@ function commit(top=false){
 const libraryLabel=$('library').innerHTML;
 function library(){
   app.innerHTML=`<section class="paper page bank"><div class="row"><h1>全部词库</h1>${b('home','回到晨读')}</div>
-  <p>Reading 四个部分共 770 条，核心短语 429 条。星号沿用原资料。</p>
+  <p>Reading 四个部分共 770 条，核心短语 429 条。星号沿用原资料。${words.size>1199?"另有补充词汇 "+(words.size-1199)+" 条。":""}</p>
   <div class="filters"><input type="search" id="search" placeholder="查英文或中文" aria-label="查英文或中文">
-  <select id="part" aria-label="资料分类"><option value="">全部分类</option>${names.map((name,i)=>`<option value="${i===4?'p':'r'+(i+1)}">${name}</option>`).join('')}</select>
-  <select id="topic" aria-label="短语分组"><option value="">短语分组</option>${[...new Set([...words.values()].filter(w=>w.id.startsWith('p')).map(w=>w.group))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
+  <select id="part" aria-label="资料分类"><option value="">全部分类</option>${names.map((name,i)=>`<option value="${i===4?'p':'r'+(i+1)}">${name}</option>`).join('')}${words.size>1199?'<option value="extra-">补充词汇</option>':''}</select>
+  <select id="topic"  aria-label="短语分组"><option value="">短语分组</option>${[...new Set([...words.values()].filter(w=>w.id.startsWith('p')).map(w=>w.group))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
   <label><input type="checkbox" id="hot"> 只看高频</label></div>
   <p id="found" role="status"></p><ul id="results"></ul><div id="more"></div></section>`;
   limit=40;search();
@@ -416,6 +419,9 @@ document.addEventListener('click',e=>{
       if(!finish(s,day(),lessons))return;
       const won=collect(s,lessons,day());
       if(a.idx!==null&&a.composed)race.submit(dailyResult(a));
+      if(a.idx===null&&s.next<lessons.length){
+        a=openDay(s,lessons,day());routeWeek=weekOf(a.idx);panel=null;
+      }
       if(won.length){
         clearTimeout(celebration);
         $('toast').textContent='获得新徽章！ '+won.map(v=>v.name).join(' · ');

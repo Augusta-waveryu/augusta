@@ -89,7 +89,9 @@ with sync_playwright() as pw:
         page.reload();page.wait_for_selector('[data-do=archive]')
         text('#readerName','Maple');text('.exercise','a key')
         assert page.locator('#swim .swimmer').count()==0
-        assert '加入小组' in page.inner_text('#swim')
+        assert page.locator('#swim').is_hidden()
+        assert page.locator('[data-do=room]').count()==1
+        assert page.inner_text('[data-do=room]')=='加入小组'
         act('archive')
         assert page.input_value('#speed')=='0.85'
         assert page.locator('.meaning:visible').count()==0

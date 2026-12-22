@@ -1,5 +1,6 @@
 // Browser tests only. Use the production request processor with isolated, temporary rooms.
 import http from 'node:http';
+import {prepareRooms} from './test_rooms.mjs';
 import {run} from '../../lib/pet-room.js';
 const data=new Map();
 const store={
@@ -9,6 +10,7 @@ const store={
   data.set(id,{room:structuredClone(room),version:(version??0)+1});
  }
 };
+if(process.env.PET_TEST_ROOMS)await prepareRooms(store,process.env.PET_TEST_ROOMS);
 http.createServer(async(req,res)=>{
  if(req.url!=='/api/pet'){
   const upstream=http.request({hostname:'127.0.0.1',port:8774,path:req.url,headers:req.headers},r=>{

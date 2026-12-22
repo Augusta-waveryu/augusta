@@ -366,3 +366,23 @@ test('No extra after the last story until a new one is published',()=>{
  assert.equal(startExtra(s,lessons.slice(0,1),10),false);
  assert.ok(startExtra(s,lessons,10));
 });
+
+import {joinName} from '../../public/pet/profiles.js';
+import {showInstallHint} from '../../public/pet/identity.js';
+test('The selected reader supplies the nickname, only unnamed readers need to choose one',()=>{
+ const g={people:[{id:'a',name:'小熊 Mia'},{id:'b',name:''}]};
+ assert.equal(joinName(g,'a','Different'), '小熊 Mia');
+ assert.equal(joinName(g,'b','  Ｍint  '),'Mint');
+ assert.equal(g.people[1].name,'');
+ for(const bad of ['','小熊 mia','1234567','x@x.com','<script>'])assert.throws(()=>joinName(g,'b',bad));
+});
+test('Only iPad Safari in browser mode needs the Home Screen hint',()=>{
+ const ipad={userAgent:'Mozilla (iPad) Version/17.0 Mobile Safari/604',maxTouchPoints:5,platform:'iPad'};
+ assert.ok(showInstallHint(ipad));
+ assert.ok(!showInstallHint({...ipad,standalone:true}));
+ for(const agent of ['iPhone','iPad CriOS','iPad FxiOS','iPad MicroMessenger'])
+  assert.ok(!showInstallHint({...ipad,userAgent:ipad.userAgent.replace('iPad',agent)}));
+ const mac={userAgent:'Macintosh Version/17.3 Safari/605',platform:'MacIntel',maxTouchPoints:0};
+ assert.ok(!showInstallHint(mac));
+ assert.ok(showInstallHint({...mac,maxTouchPoints:5}));
+});

@@ -17,7 +17,7 @@ export function dashboard(s,lessons,week,expanded,themes){
  return `<div class="routeHead">
  <button class="taskToggle" data-do="expand" aria-expanded="${expanded}" aria-controls="taskList">任务列表 ${expanded?'⌃':'⌄'}</button>
  <button id="collection" data-do="badges"><span class="samples">${[0,2,4].map(i=>medal(i,lessons[i])).join('')}</span>徽章墙 <small>${count} / ${all.length}</small></button>
- <button class="raceOpen" data-do="room">同学比赛</button>
+ <button class="raceOpen" data-do="room">${s.race?'我的房间':'加入小组'}</button>
  <button class="again" data-do="challenge" data-id="${week}">第 ${week+1} 周挑战 ${s.rounds?.[week]?.done?s.rounds[week].right*2+' 分':'→'}</button></div>
  <section id="taskList" ${expanded?'':'hidden'}>
  <div class="weeks">${themes.map((title,i)=>{
@@ -37,9 +37,9 @@ export function dashboard(s,lessons,week,expanded,themes){
 export function wall(s,lessons){
  const all=badges(s,lessons);
  return `<div class="row"><h2>徽章墙　${all.filter(b=>b.earned).length} / ${all.length}</h2><button class="plain" data-do="closeWall">返回</button></div>
- <p>听故事、跟读词汇、完成练习和造句，再提交自评，就能收下故事里的纪念章。</p>
- <small>每个到期词答对并提交，算一次复习。错题本再练不重复计数。</small>
- <div class="row postcard"><span id="cardText">我在 PET 晨读完成了 ${s.next} 篇故事，收集了 ${all.filter(b=>b.earned).length} 枚徽章。一起读下一篇吧！</span>
+ <p ${s.next?'hidden':''}>听故事、跟读词汇、完成练习和造句，再提交自评，就能收下故事里的纪念章。</p>
+ <small ${Object.hasOwn(s.badges,'five')?'hidden':''}>每个到期词答对并提交，算一次复习。错题本再练不重复计数。</small>
+ <div class="row postcard" ${s.next?'':'hidden'}><span id="cardText">我在 PET 晨读完成了 ${s.next} 篇故事，收集了 ${all.filter(b=>b.earned).length} 枚徽章。一起读下一篇吧！</span>
  <button class="plain" data-do="copyCard">复制加油卡</button></div>
  <div class="badges">${all.map((b,i)=>`<div class="award ${b.earned?'won':''}">${medal(i,lessons[i],i<lessons.length?undefined:i-lessons.length)}<b>${b.name}</b><small>${b.rule}</small><small>${b.earned?'✓ 已获得':b.left}</small></div>`).join('')}</div>`;
 }

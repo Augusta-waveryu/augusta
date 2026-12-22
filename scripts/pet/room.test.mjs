@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import catalog from '../../public/pet/lessons.json' with {type:'json'};
 import {limitsFor} from '../../public/pet/month.js';
 const limits=limitsFor(catalog.length);
-import {run,points} from '../../lib/pet-room.js';
+import {run,points,provisionRoom} from '../../lib/pet-room.js';
 export function memory(){
  const data=new Map();
  return {
@@ -25,8 +25,8 @@ test('Score range and first-attempt rules',()=>{
 });
 test('Room isolation, concurrent joins, token validation, duplicate attempts, periods and closure',async()=>{
  const store=memory(),r=(args,t=100)=>run(store,args,t);
- const {code,adminKey}=await r({op:'create',version:2});
- const other=await r({op:'create',version:2});
+ const {code,adminKey}=await provisionRoom(store,100);
+ const other=await provisionRoom(store,100);
  const member={code,token,op:'join',name:'Test',avatar:1};
  await Promise.all([r(member),r({...member,name:'Blue',token:'c'.repeat(64)})]);
  const first=await r(member);
@@ -55,7 +55,7 @@ test('Room isolation, concurrent joins, token validation, duplicate attempts, pe
 });
 test('Existing reading distance appears on join, with no backdated points',async()=>{
  const store=memory(),r=args=>run(store,args,100);
- const {code,adminKey}=await r({op:'create',version:2});
+ const {code,adminKey}=await provisionRoom(store,100);
  const join={code,token,op:'join',name:'Star',avatar:1,stories:7,badges:10};
  await assert.rejects(r({...join,stories:limits.count+1}));
  await assert.rejects(r({...join,badges:limits.badges+1}));
@@ -70,8 +70,8 @@ import {createHash} from 'node:crypto';
 const digest=t=>createHash('sha256').update(t).digest('hex');
 test('Only the server-generated key grants management and closure for one room',async()=>{
  const store=memory(),r=args=>run(store,args,100);
- const {code,adminKey}=await r({op:'create',version:2,token:host,adminKey:host});
- const other=await r({op:'create',version:2});
+ const {code,adminKey}=await provisionRoom(store,100);
+ const other=await provisionRoom(store,100);
  assert.match(adminKey,/^[0-9a-f]{64}$/);
  assert.notEqual(adminKey,host);
  const {room}=await store.read(code);
@@ -126,7 +126,7 @@ test('Concurrent learner update stops migration without replacing scores',async(
 
 test('Persistent rooms admit new members after a year, retain old points and honour published limits',async()=>{
  const db=memory(),initial=limitsFor(30),extended=limitsFor(31);
- const {code,adminKey}=await run(db,{op:'create',version:2},100,initial);
+ const {code,adminKey}=await provisionRoom(db,100);
  const join={op:'join',code,name:'One',token,avatar:1};
  await run(db,join,100,initial);
  const submit={op:'submit',token,code,event:{...event,n:30,badges:34}};
@@ -152,7 +152,7 @@ test('Persistent rooms admit new members after a year, retain old points and hon
 
 test('Extra lessons grow distance and badges once, never improve a daily result or count as extra days',async()=>{
  const store=memory(),r=(args,t=100)=>run(store,args,t);
- const {code,adminKey}=await r({op:'create',version:2});
+ const {code,adminKey}=await provisionRoom(store,100);
  await r({op:'join',code,token,name:'Pine',avatar:0});
  const send=(changes,t=100)=>r({op:'submit',code,token,event:{...event,...changes}},t);
  await send({n:1,stories:1,badges:1,review:false,right:3});
@@ -170,4 +170,25 @@ test('Extra lessons grow distance and badges once, never improve a daily result 
  await send({n:2,date:101,stories:3,badges:5},101);
  await send({n:3,date:101,stories:4,badges:6,review:false},101);
  assert.deepEqual(await view(101),[4,2,6,30,50]);
+});
+
+import {avatar,avatarNames,trackColor} from '../../public/pet/avatars.js';
+test('Room creation is unavailable over HTTP. All 24 original portraits work and old IDs remain stable.',async()=>{
+ const store=memory();
+ for(const version of [undefined,2,3])
+  await assert.rejects(run(store,{op:'create',version,adminKey:host},100),{status:403});
+ const {code}=await provisionRoom(store,100);
+ assert.equal(avatarNames.length,24);
+ assert.equal(new Set(avatarNames).size,24);
+ assert.equal(new Set(avatarNames.map((_,i)=>avatar(i).split('<g stroke=')[1])).size,24);
+ const enter=(i,name='Kid '+i)=>run(store,{op:'join',name,code,avatar:i,token:String(i+1).padStart(64,'0')},100);
+ for(let i=0;i<avatarNames.length;i++){
+  const {members}=await enter(i);
+  assert.equal(members[i].avatar,i);
+  assert.match(trackColor(i),/^#[\da-f]{6}$/i);
+ }
+ const replay=await enter(2,'New name');
+ assert.equal(replay.members[2].name,'Kid 2');
+ for(const i of [24,-1,1.5])await assert.rejects(enter(i));
+ for(const name of ['<b>','x@x.com','1234567','   ','A\nB'])await assert.rejects(enter(1,name));
 });

@@ -8,7 +8,8 @@ let panel=null,playlist=[],celebration;
 import {prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,normalize} from './core.js';
 import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
 
-import {roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
+import {showInstallHint} from './identity.js';
+import {joinName,roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
 const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
 const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const names=['Reading Part 1','Reading Part 2','Reading Part 3','Reading Part 4','核心短语'];
@@ -27,7 +28,17 @@ function persist(){
   try{save(localStorage,s,progressKey(readerId));return true;}
   catch{warning();return false;}
 }
-const race=contests(()=>s,persist);
+const activeName=()=>group.people.find(p=>p.id===readerId)?.name||'';
+const race=contests(()=>s,persist,{
+  name:activeName,
+  resolve:text=>joinName(roster(localStorage),readerId,text),
+  register:name=>{
+    if(!activeName())group=changeReader(localStorage,'rename',readerId,name);
+  },
+  changed(){updateHeader();updateTrail();},
+  edit:()=>showReaders(true)
+});
+$('installHint').hidden=!showInstallHint(navigator)||matchMedia('(display-mode: standalone)').matches;
 function loadReader(id){
   $('contest').close();$('round').close();
   const state=read(localStorage,progressKey(id));
@@ -41,6 +52,8 @@ function loadReader(id){
 }
 function updateHeader(){
   const who=group.people.find(p=>p.id===readerId);
+  $('sharedHint').hidden=group.people.length<2;
+  $('syncHint').hidden=!s.race;
   $('readerName').textContent=who?.name||'注册昵称';
   $('reader').setAttribute('aria-label',(who?.name||'注册昵称')+'，切换学习账号');
   const pending=listMistakes(s).filter(([,m])=>!m.passed).length;
@@ -56,7 +69,7 @@ function showReaders(rename=false,alternate=false){
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
   readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
-    <small>昵称只在本机使用，点名字就能切换。请用小名，不用填真名或手机号。</small>
+    <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名只影响本机，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
     <div class="people">${group.people.map(p=>{
       const record=p.id===readerId?s:read(localStorage,progressKey(p.id));
       const n=record.badges?Object.keys(record.badges).length:record.next;
@@ -149,7 +162,7 @@ function updateTrail(){
 function vocab(){
   const log=s.listening[a.idx];
   return `<section class="paper page"><div class="row"><h1>听一听，跟着读</h1><button class="primary" id="allWords" data-do="allWords">依次播放</button></div>
-  <p>点一个词听发音。每个词播完会自动打勾。</p>
+  <p id="vocabHint" ${a.ids.every(id=>log?.words[id])?'hidden':''}>点一个词听发音。每个词播完会自动打勾。</p>
   <div class="vocab">${a.ids.map(id=>`<button data-do="speak" data-id="${id}" class="${log?.words[id]?'heard':''}"><b>${esc(words.get(id).en)}</b><small>${esc(words.get(id).zh)}</small><span>${log?.words[id]?'✓ 已听':'▶ 听发音'}</span></button>`).join('')}</div>
   <small id="wordAudio" role="status"></small>
   <div class="end">${b('task','听读故事','plain','story')}${big('read',a.stage==='read'?'去练习':'继续学习')}</div></section>`;
@@ -164,6 +177,7 @@ document.addEventListener('pet-heard',({detail:{index,word}})=>{
   else if(word&&a.ids.includes(word))heard(s,a.idx,word);
   else return;
   persist();updateTrail();
+  if($('vocabHint')&&a.ids.every(id=>s.listening[a.idx]?.words[id]))$('vocabHint').hidden=true;
   if(word&&playlist[0]===word){
     const btn=document.querySelector('.vocab .playing');
     if(btn){btn.classList.add('heard');btn.querySelector('span').textContent='✓ 已听';}
@@ -220,7 +234,7 @@ function detail(id){
 function quiz(){
   const q=drill||a;
   const id=drill?.id||a.queue[a.pos],w=words.get(id),gap=(drill?.mode||kind(s,id,words))==='gap',review=!a.ids.includes(id);
-  return `<div class="paper page exercise"><div class="row"><span class="tag">${drill?'错题再练':(review?'到期复习':'新词回忆')+' · '+(a.pos+1)+' / '+a.queue.length}</span>${drill?b('book','返回错题本','link'):b('help','看提示','link')}</div>
+  return `<div class="paper page exercise"><div class="row"><span class="tag">${drill?'错题再练':(review?'到期复习':'新词回忆')+' · '+(a.pos+1)+' / '+a.queue.length}</span>${drill?b('book','返回错题本','link'):(q.solved||q.hint?'':b('help','看提示','link'))}</div>
     <h1>${gap?'把故事里的空补上':'看中文，想英文'}</h1>
     <div class="cue">${gap?`<p lang="en">${esc(w.blank)}</p>`:''}<p class="${gap?'note':''}">${esc(w.zh)}</p></div>
     <form id="answerForm"><input id="answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="${w.en.includes(' ')?'输入英文短语':'输入英文单词'}" maxlength="100" aria-label="英文答案" value="${esc(q.typed)}" ${q.solved?'disabled':''}>

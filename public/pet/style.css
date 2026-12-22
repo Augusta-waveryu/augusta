@@ -225,14 +225,26 @@ article .page{padding-top:11px}
 #contest .filters button{width:auto;flex:1;padding-inline:8px}
 .roomCode{background:var(--mint);padding:14px;border-radius:14px;margin-block:10px}
 .roomCode strong{letter-spacing:.12em}
-#joinRoom{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#joinRoom fieldset,#joinRoom button{grid-column:1/-1}
-#joinRoom input{display:block;font-size:18px}
-#joinRoom fieldset{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
-#joinRoom fieldset label{position:relative;display:inline-flex;border-radius:14px;cursor:pointer}
-#joinRoom input[type=radio]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-#joinRoom img{box-sizing:content-box;padding:5px;border:2px solid transparent;border-radius:12px}
-#joinRoom input:checked+img,#joinRoom input:focus-visible+img{border-color:var(--green);background:var(--mint)}
+#joinRoom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:12px}
+#joinRoom fieldset,#joinRoom>button,#joinRoom>small,#joinRoom [role=status]{grid-column:1/-1}
+#joinRoom [role=status]:empty,#wall .postcard[hidden]{display:none}
+#joinRoom input:not([type=radio]){display:block;width:100%;margin-top:5px;font-size:18px}
+.joinIdentity{font-size:17px;font-weight:650}
+.joinIdentity .row{background:var(--mint);border-radius:14px;padding:1px 12px;margin-top:5px}
+#joinName{overflow-wrap:anywhere}
+#joinRoom fieldset{min-width:0;border:0;padding:0;margin:0}
+#joinRoom legend{font-weight:700;padding:0}
+#chosenAvatar{font-size:16px;color:var(--green)}
+.portraitGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:min(41vh,356px);overflow:auto;overscroll-behavior:contain;padding:5px 2px;scroll-padding:5px}
+.portraitGrid label{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.portraitGrid input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.portraitGrid span{pointer-events:none;display:grid;place-items:center;padding:4px;border-radius:18px;border:3px solid transparent;background:var(--sand)}
+.portraitGrid input:checked+span{border-color:var(--green);background:var(--mint)}
+.portraitGrid input:checked+span:after{position:absolute;content:'✓';right:0;top:0;color:var(--paper);background:var(--green);border-radius:50%;width:22px;text-align:center;font:bold 16px/22px sans-serif}
+.portraitGrid input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
+.petFace{width:40px;height:40px;stroke:none;flex-shrink:0}
+.portraitGrid .petFace{width:min(100%,clamp(48px,7vh,66px));height:auto;aspect-ratio:1}
+@media(max-width:550px){.portraitGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #contest details{margin-top:18px;font-size:16px}
 #contest summary{color:var(--green);cursor:pointer}
 #ranks li{gap:10px;justify-content:start}#ranks li div{flex:1;min-width:0}
@@ -275,7 +287,7 @@ article .page{padding-top:11px}
 .track{position:relative;height:13px;border-radius:8px;background:linear-gradient(to right,var(--color) var(--pos),#e0ecee var(--pos));margin-right:6px}
 .track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / var(--count) - 2px),#fff9 calc(100% / var(--count) - 2px),#fff9 calc(100% / var(--count)))}
 .track span{position:absolute;left:var(--pos);top:50%;transform:translate(-50%,-50%);height:34px;width:34px;border-radius:50%;display:grid;place-content:center;background:white;box-shadow:0 0 0 2px var(--color)}
-.track img{width:32px;height:32px}
+.track .petFace{width:32px;height:32px}
 #ranks .swimmers{margin:12px 0}
 @media(max-width:880px){
  .routeHead button{padding:6px 9px;gap:5px;font-size:16px}
@@ -289,6 +301,5 @@ article .page{padding-top:11px}
  .swimmer{grid-template-columns:22% 1fr 45px;gap:18px}
  .swimmers{padding:7px 12px}
 }
-#privateLink{display:block;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-size:15px;margin:16px 0;padding:14px;border-radius:14px;background:var(--sand)}
 .private{max-width:700px;padding-block:24px}
 .private #contest{width:100%;margin-top:18px;max-height:none}

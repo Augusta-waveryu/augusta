@@ -1,7 +1,10 @@
 """Run three isolated learners plus two organisers against the same deployed API."""
 from playwright.sync_api import sync_playwright
 from learn_audio import instrument,listen
-import sys
+import sys,json,os
+# Consume only disposable fixture credentials from a private file outside the site.
+with open(os.environ['PET_TEST_ROOMS']) as f:fixtures=json.load(f)
+assert len(fixtures)==2 and fixtures[0]['code']!=fixtures[1]['code']
 url=(sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8775').rstrip('/')+'/pet/'
 prefix='live-' if url.startswith('https') else ''
 errors=[]
@@ -29,24 +32,22 @@ with sync_playwright() as pw:
   assert '家长组织台' in p.inner_text('#contest')
   assert '累计总榜' in p.inner_text('#contest') and '长期学习' in p.inner_text('#ranks')
   assert p.evaluate("!JSON.stringify(localStorage).includes('adminKey')&&!sessionStorage.length")
- def create(p):
+ def load_fixture(p,index):
   assert '组织台' not in p.inner_text('body')
-  act(p,'room');op(p,'create')
-  p.wait_for_selector('#privateLink')
-  code=p.inner_text('.roomCode strong')
-  links[p]=p.inner_text('#privateLink')
-  assert '#room='+code+'&key=' in links[p]
-  assert '私下保存、不要转发' in p.inner_text('#contest')
-  op(p,'back')
-  p.wait_for_selector('#privateLink',state='detached')
-  assert not p.evaluate("JSON.parse(localStorage.getItem('pet.morning.v1')).race")
   act(p,'room')
-  assert not p.locator('#privateLink').count()
+  assert not p.locator('#privateLink,[data-race=create]').count()
+  assert '管理链接' not in p.inner_text('#contest') and '建房' not in p.inner_text('#contest')
+  assert p.evaluate("""async()=> (await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({op:'create',version:2})})).status===403""")
   op(p,'back')
+  fixture=fixtures[index]
+  code=fixture['code']
+  links[p]=url+'manage.html#room='+code+'&key='+fixture['adminKey']
   p.goto(url+'manage.html#room='+code)
   p.wait_for_selector('text=请使用家长保存的完整管理链接。')
   assert not p.locator('.roomCode').count()
   open_admin(p)
+  assert not p.locator('#ranks li').count()
   p.reload()
   p.wait_for_selector('text=请使用家长保存的完整管理链接。')
   open_admin(p)
@@ -67,22 +68,56 @@ with sync_playwright() as pw:
   p.tap('[data-round=close]')
   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
  host=device(webkit);host2=device(chrome)
- code=create(host)
+ code=load_fixture(host,0)
  try:
-  other=create(host2)
+  other=load_fixture(host2,1)
   assert code!=other
-  print('Organisers created two independent rooms')
+  print('PASS no public room creation in UI or API, loaded two private fixtures')
   players=[]
   for i,name in enumerate(['Pine','Mint','Oak']):
    p=device([webkit,chrome,webkit][i])
    players.append(p)
+   if i!=2:
+    p.tap('#reader');p.fill('#nickname',name);p.tap('#signup button')
+   assert p.locator('[data-do=room]').count()==1 and p.inner_text('[data-do=room]')=='加入小组'
+   assert p.locator('#swim').is_hidden() and p.locator('#syncHint').is_hidden()
    act(p,'room')
+   if i==2:
+    assert p.locator('#joinRoom [name=name]').count()==1
+    p.fill('[name=name]',name)
+   else:
+    assert not p.locator('#joinRoom [name=name]').count()
+    assert p.inner_text('#joinName')==name
+   assert p.locator('.portraitGrid .petFace').count()==24
+   assert p.evaluate("document.body.scrollWidth<=innerWidth && document.querySelector('.portraitGrid').scrollWidth<=document.querySelector('.portraitGrid').clientWidth")
+   icon=[6,23,2][i]
+   choice=p.locator('[name=icon]').nth(icon)
+   choice.tap()
+   assert choice.is_checked() and p.inner_text('#chosenAvatar')==choice.get_attribute('aria-label')
+   if i!=2:p.screenshot(path=prefix+'join-'+name+'.png')
    p.fill('[name=code]',code)
-   p.fill('[name=name]',name)
-   p.locator('[name=icon]').nth(i).tap()
-   p.tap('#joinRoom button')
+   p.tap('#joinRoom [type=submit]')
    sync(p)
+   assert p.inner_text('#readerName')==name
+   assert not p.locator('#joinRoom').count()
    op(p,'back')
+   assert p.locator('[data-do=room]').count()==1 and p.inner_text('[data-do=room]')=='我的房间'
+   assert '加入小组' not in p.inner_text('body') and p.locator('#syncHint').is_visible()
+   assert p.locator('#swim .mine .petFace').get_attribute('data-avatar')==str(icon)
+   p.reload();p.wait_for_selector('#swim .mine')
+   assert p.inner_text('#readerName')==name and p.inner_text('[data-do=room]')=='我的房间'
+   if i==2:
+    p.tap('#reader');p.tap('[data-mode]');p.fill('#nickname','Local Oak');p.tap('#signup button')
+    assert p.inner_text('#readerName')=='Local Oak'
+    p.wait_for_selector('#swim .mine')
+    assert p.inner_text('#swim .mine').startswith('Oak')
+    p.tap('#reader');p.fill('#nickname','Maple');p.tap('#signup button')
+    assert p.inner_text('[data-do=room]')=='加入小组' and p.locator('#swim').is_hidden()
+    assert p.locator('#sharedHint').is_visible()
+    p.tap('#reader');p.locator('.person').filter(has_text='Local Oak').tap()
+    p.wait_for_selector('#swim .mine')
+    assert p.inner_text('[data-do=room]')=='我的房间'
+  print('PASS WebKit + Chrome nickname reuse, first nickname persisted, avatars 6/23/2, switch and rename keep membership')
   print('Joined 3 separate contexts')
   p=players[0]
   listen(p);act(p,'read')
@@ -189,8 +224,8 @@ with sync_playwright() as pw:
   replay.goto(url+'manage.html#room='+code+'&key='+'0'*64)
   replay.wait_for_selector('text=请使用家长保存的完整管理链接。')
   assert '家长组织台' not in replay.inner_text('body') and not replay.locator('#ranks').count()
-  assert sorted(err[1] for err in errors)==[403,403,403,403,409],errors
-  print('PASS: one-time private link, locked on reload, missing/invalid key, no management using learner identity')
+  assert sorted(err[1] for err in errors)==[403,403,403,403,403,403,409],errors
+  print('PASS: private management, locked on reload, missing/invalid key, no management using learner identity')
   op(host,'exit')
   host.wait_for_selector('text=已退出管理。')
   assert not host.locator('#ranks').count()

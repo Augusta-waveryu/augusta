@@ -74,7 +74,7 @@ function loadReader(id){
 }
 function updateHeader(){
   const who=group.people.find(p=>p.id===readerId);
-  $('cloudState').textContent=storageReady&&cloud.id(readerId)?cloud.message(readerId):'开始学习后自动生成学习 ID';
+  $('cloudState').textContent=storageReady&&cloud.id(readerId)?cloud.message(readerId):'开始学习后自动同步';
   $('sharedHint').hidden=group.people.length<2;
   $('syncHint').hidden=!s.race;
   $('readerName').textContent=who?.name||'注册 / 恢复';

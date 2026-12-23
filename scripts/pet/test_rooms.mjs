@@ -2,7 +2,8 @@
 import {open,realpath,stat} from 'node:fs/promises';
 import {dirname,isAbsolute,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {provisionRoom} from '../../lib/pet-room.js';
+import {randomBytes} from 'node:crypto';
+import {provisionRoom,run,today} from '../../lib/pet-room.js';
 
 export async function prepareRooms(store,file){
  const dir=await realpath(dirname(file));
@@ -11,7 +12,13 @@ export async function prepareRooms(store,file){
   throw Error('Use a new path in a private directory outside the site.');
  const handle=await open(file,'wx',0o600);
  try{
-  const rooms=[await provisionRoom(store),await provisionRoom(store)];
+  const rooms=[];
+  if(process.env.PET_TRANSFER_TEST&&file===process.env.PET_TEST_ROOMS){
+   const day=today()-1,room=await provisionRoom(store,day);
+   const name='QA'+randomBytes(4).toString('hex'),token=randomBytes(32).toString('hex');
+   await run(store,{op:'join',name,token,code:room.code,avatar:8},day);
+   rooms.push({...room,name,token});
+  }else rooms.push(await provisionRoom(store),await provisionRoom(store));
   await handle.writeFile(JSON.stringify(rooms));
  }finally{await handle.close();}
 }

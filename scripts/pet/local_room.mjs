@@ -1,5 +1,7 @@
 // Browser tests only. Use the production request processor with isolated, temporary rooms.
 import http from 'node:http';
+import {randomBytes} from 'node:crypto';
+process.env.PET_HANDOFF_KEY=randomBytes(32).toString('hex');
 import {prepareRooms} from './test_rooms.mjs';
 import {run} from '../../lib/pet-room.js';
 const data=new Map();

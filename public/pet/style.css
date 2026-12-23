@@ -314,3 +314,15 @@ article .page{padding-top:11px}
 #restoreError{color:#9b4219}
 .person .petFace{margin-right:10px}
 #cloudState{color:var(--green)}
+#transfer{margin:12px 0;padding:0 14px;border:1px solid #a4cfc3;border-radius:16px;background:var(--mint)}
+#transfer summary{cursor:pointer;padding-block:13px;font-weight:700;color:var(--green)}
+#transfer[open]{padding-bottom:14px}
+#pair:not([hidden]){display:grid;gap:10px;margin-top:12px}
+#pair input:not([type=radio]){display:block;width:100%;margin-top:3px;min-width:0}
+#pair fieldset{min-width:0;margin:0;padding:0;border:0}
+#pair .portraitGrid{max-height:210px}
+#pairPreview .row,#issueResult .row{flex-wrap:wrap;margin-block:10px}
+#pairError{color:#87341f}
+#issueResult strong{font-size:30px;letter-spacing:3px}
+#issuePin{margin-top:10px}
+#pairPreview b,#issueResult b{overflow-wrap:anywhere}

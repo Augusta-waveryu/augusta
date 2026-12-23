@@ -104,6 +104,20 @@ export function cloudProfiles(catalog,onChange,onStatus){
   try{reply=await request({op:'profileRead',token});}
   catch(e){throw Error(e.status===403?'没找到这个学习 ID，请检查后再试。':'暂时无法连接，请稍后再试。');}
   const g=roster(localStorage);
+  // Forget a stale local selector only when its previously synced, empty
+  // namesake was deleted on the server. Never discard work or another live ID.
+  let vacant;
+  for(const candidate of [...g.people]){
+   const meta=metadata(candidate.id);
+   if(!meta?.revision||meta.token===token||candidate.name!==reply.profile.name)continue;
+   const blank=()=>{const snap=snapshot(candidate.id);return same(snap,meta.base)&&!meaningful({...snap,name:''})&&!snap.state.session?.draft&&!snap.state.session?.typed;};
+   if(!blank())continue;
+   try{await request({op:'profileRead',token:meta.token});}
+   catch(e){if(e.status===403&&blank()&&g.people.length===1){
+    const j=job(candidate.id);clearTimeout(j.timer);
+    vacant=candidate;
+   }}
+  }
   let person=g.people.find(p=>metadata(p.id)?.token===token);
   if(person){
    await flush(person.id);
@@ -111,7 +125,7 @@ export function cloudProfiles(catalog,onChange,onStatus){
    localStorage.setItem(rosterKey,JSON.stringify(current));return current;
   }
   // Keep all other children's saved progress, even if a nickname matches.
-  person=g.people.find(p=>!metadata(p.id)&&!meaningful(snapshot(p.id)));
+  person=vacant||g.people.find(p=>!metadata(p.id)&&!meaningful(snapshot(p.id)));
   if(!person){person={id:crypto.randomUUID()};g.people.push(person);}
   person.name=reply.profile.name;g.active=person.id;
   save(localStorage,reply.profile.state,progressKey(person.id));
@@ -119,6 +133,21 @@ export function cloudProfiles(catalog,onChange,onStatus){
   localStorage.setItem(rosterKey,JSON.stringify(g));
   return g;
  }
- return {schedule,flush,restore,ensure:id=>bind(id).token,id:id=>metadata(id)?.token,
+ async function transfer(body){
+  try{return await request(body);}
+  catch(e){throw Error(e.status===403?'请核对昵称、头像和换机码。过期后请在原设备重新生成。':'暂时无法换机，请检查网络或使用备用学习 ID。');}
+ }
+ async function issue(id){
+  await flush(id);
+  const meta=metadata(id);
+  if(!meta?.revision||!same(snapshot(id),meta.base))throw Error('请先点「立即同步」，同步成功后再试。');
+  return transfer({op:'transferIssue',token:meta.token});
+ }
+ const preview=fields=>transfer({...fields,op:'transferPreview'});
+ async function claim(fields){
+  const result=await transfer({...fields,op:'transferClaim'});
+  return restore(result.token);
+ }
+ return {schedule,flush,restore,issue,preview,claim,ensure:id=>bind(id).token,id:id=>metadata(id)?.token,
   message:id=>job(id).message||'等待同步…'};
 }

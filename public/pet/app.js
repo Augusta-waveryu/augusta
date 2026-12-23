@@ -1,4 +1,5 @@
-import {cloudProfiles,formatID} from './cloud.js';
+import {transferForm,mountTransfer} from './transfer.js';
+import {cloudProfiles,formatID} from './cloud.js?v=transfer1';
 import {avatar} from './avatars.js';
 import {course,weekOf,dailyResult} from './month.js';
 import {contests} from './contest.js';
@@ -90,14 +91,16 @@ function showReaders(rename=false,alternate=false){
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
   readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
+    ${transferForm()}
     <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名会同步到其他设备，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
     ${cloud.id(readerId)?`<section class="cloudPanel">
      <div class="row"><strong>我的学习 ID</strong><small id="profileStatus">${cloud.message(readerId)}</small></div>
-     <small>换设备时用它找回进度。拿到 ID 的人能查看和修改你的档案，只给家长保管。</small>
+     ${self.name?'<button class="primary" id="issuePin" type="button">生成换机码</button><div id="issueResult" role="status"></div>':''}
+     <small>长 ID 可作备份，只给家长保管。拿到 ID 的人能查看和修改记录。</small>
      <code id="privateID" hidden></code><div class="row">
      <button type="button" class="plain" data-reveal>查看 ID</button><button type="button" class="plain" data-copy>复制 ID</button>
      <button type="button" class="link" data-sync>立即同步</button></div></section>`:''}
-    <details id="recover"><summary>用学习 ID 恢复进度</summary>
+    <details id="recover"><summary>备用方式 · 用学习 ID 恢复进度</summary>
     <form id="restore"><input id="learnCode" aria-label="学习 ID" placeholder="输入或粘贴学习 ID" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" required>
      <button class="primary">恢复</button></form><small>原来的档案会保留，恢复后自动切换。</small><span role="alert" id="restoreError"></span></details>
     <div class="people">${group.people.map(p=>{
@@ -106,13 +109,15 @@ function showReaders(rename=false,alternate=false){
       return `<button class="person" data-person="${esc(p.id)}" aria-pressed="${p.id===readerId}">${record.avatar!=null?avatar(record.avatar):''}<span><strong>${esc(readerName(p))}</strong><small>已读 ${record.next} 篇 · ${n} 枚徽章</small></span><span>${p.id===readerId?'正在用':'进入 →'}</span></button>`;
     }).join('')}</div>
     <form id="signup" data-operation="${naming?'rename':'create'}">
-    <label for="nickname">${naming?self.name?'修改我的昵称':'给当前进度注册昵称':'注册新账号'}</label>
+    <label for="nickname">${naming?self.name?'修改我的昵称':'第一次学习？注册新昵称':'注册新账号'}</label>
     <input id="nickname" maxlength="24" placeholder="输入昵称" autocomplete="off" value="${rename?esc(self.name):''}">
     <button class="primary">${naming?'保存昵称':'注册并进入'}</button></form>
-    <small>${naming?'已有进度和错题都会保留。':'新账号从第一篇开始，每个人有自己的错题本。'}</small>
+    <small>${naming?'换设备请用上方「找回原来的进度」。只填昵称不会同步旧账号。':'新账号从第一篇开始，每个人有自己的错题本。'}</small>
     <div id="accountError" role="alert"></div>
     <button type="button" class="link" data-mode>${naming?'另建账号，从头学':'修改当前昵称'}</button>`;
+  mountTransfer(readers,cloud,readerId,g=>{group=g;loadReader(g.active);flushActive();});
   if(!readers.open)readers.showModal();
+  readers.scrollTop=0;
 }
 $('reader').onclick=()=>showReaders();
 function selectReader(op,name='',id=readerId){

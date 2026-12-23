@@ -326,3 +326,11 @@ article .page{padding-top:11px}
 #issueResult strong{font-size:30px;letter-spacing:3px}
 #issuePin{margin-top:10px}
 #pairPreview b,#issueResult b{overflow-wrap:anywhere}
+#pairPreview .person{margin:10px 0}
+#pairPreview .person span:nth-child(2){flex:1}
+#pairPreview .person small{display:block}
+#pinMode summary,#backup summary{color:var(--green);padding-block:10px;cursor:pointer}
+#guard[aria-pressed=true]{background:var(--green);color:var(--paper)}
+#pair .portraitGrid{max-height:min(37vh,310px)}
+
+#readers:has(#transfer[open]) > :is(#signup,[data-mode],.people,.cloudPanel,#recover,small,#accountError){display:none}

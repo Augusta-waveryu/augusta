@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   return tab
  def current(tab):
   return tab.evaluate("""()=>{
-    const g=JSON.parse(localStorage['pet.readers.v1'])
+    const g=JSON.parse(localStorage['pet.readers.v1']||'null')||{active:'first'}
     return JSON.parse(localStorage['pet.morning.v1'+(g.active==='first'?'':'.'+g.active)])
   }""")
  def synced(tab):tab.wait_for_function("document.getElementById('cloudState').textContent==='已同步'")
@@ -65,9 +65,24 @@ with sync_playwright() as pw:
  locator=a.evaluate("JSON.parse(localStorage['pet.sync.v1.first']).token")
  if live:
   Path('fixture-locator.txt').write_text(hashlib.sha256(('pet-path-v1:'+locator).encode()).hexdigest())
- a.tap('#reader');a.tap('#issuePin');a.wait_for_selector('#issueResult strong')
- pin=a.inner_text('#issueResult strong');assert len(pin)==6
- print('PASS code issued on WebKit from original authenticated device')
+ def search(tab,icon=8):
+  tab.click('#reader');tab.click('#transfer summary')
+  tab.fill('#pair [name=name]',name)
+  tab.locator('#pair [name=icon]').nth(icon).check()
+  tab.click('#pair button')
+ def check_current(tab):
+  tab.wait_for_selector('#readers',state='hidden');synced(tab)
+  tab.wait_for_selector('#swim .mine')
+  actual=current(tab)
+  assert actual['race']['token']!=expected['race']['token']
+  actual['race']['token']=expected['race']['token']
+  assert actual==expected
+  tab.click('#reader')
+  assert tab.locator('[data-reveal]').count()==0 and tab.locator('#issuePin').count()==0
+  assert tab.locator('.person').count()==1 and '已读 2 篇 · 3 枚徽章' in tab.inner_text('.person')
+  tab.click('[data-back]');tab.click('[data-do=room]');tab.wait_for_selector('#ranks li')
+  assert '48 分' in tab.inner_text('#ranks li')
+  tab.click('[data-race=back]')
  b=device(desktop)
  if not live:
   b.click('#reader');b.fill('#nickname',name);b.click('#signup button');synced(b)
@@ -75,12 +90,40 @@ with sync_playwright() as pw:
   # A removed empty profile on the desktop cannot overwrite the real profile.
   def deny(route):
    req=route.request.post_data_json
-   if req['op']=='profileRead' and req['token']!=locator:route.fulfill(status=403,json={})
+   if req['op']=='profileRead' and req['token']!=locator and not req['token'].startswith('D1.'):route.fulfill(status=403,json={})
    else:route.continue_()
   b.route('**/api/pet',deny)
+ search(b,7)
+ b.wait_for_function("document.getElementById('pairError').textContent.includes('请检查小名和头像')")
+ assert current(b)['next']==0 and b.locator('#pairPreview .person').count()==0
+ print('PASS wrong avatar rejected')
+ b.locator('#pair [name=icon]').nth(8).check();b.click('#pair button')
+ check_current(b)
+ b.reload();check_current(b)
+ print('PASS nickname + avatar only; single match auto-recovery and refresh 2 stories / 3 badges / 48 points, all study fields identical')
+ aux=a.evaluate("async()=>(await import('./cloud.js')).newID()")
+ if live:Path('fixture-aux.txt').write_text(hashlib.sha256(('pet-path-v1:'+aux).encode()).hexdigest())
+ call(dict(op='profileSave',token=aux,revision=0,profile=dict(name=name,state=dict(next=0,session=None,writes=[],items={},avatar=8))))
+ c=device(desktop)
+ search(c)
+ c.wait_for_selector('#editPair')
+ assert c.locator('#pairPreview .person').count()==2
+ assert '2 篇 · 3 枚徽章' in c.locator('#pairPreview .person').first.inner_text()
+ assert '0 篇 · 0 枚徽章' in c.locator('#pairPreview .person').last.inner_text()
+ c.click('#editPair');assert current(c)['next']==0
+ c.click('#pair button');c.locator('#pairPreview .person').first.click();check_current(c)
+ print('PASS same nickname + avatar, progress disambiguated, go back then choose, no duplicates')
+ a.tap('#reader');a.tap('#backup summary');a.tap('#guard')
+ a.wait_for_selector('#guard[aria-pressed=true]')
+ res=call(dict(op='nicknameFind',name=name,avatar=8))
+ assert len(res['matches'])==1 and res['matches'][0]['stories']==0
+ a.tap('#issuePin');a.wait_for_selector('#issueResult strong')
+ pin=a.inner_text('#issueResult strong');assert len(pin)==6
+ b=device(desktop)
  b.click('#reader');b.click('#transfer summary')
  b.fill('#pair [name=name]',name)
  b.locator('#pair [name=icon]').nth(8).check()
+ b.click('#pinMode summary')
  b.fill('#pair [name=pin]',pin);b.click('#pair button')
  b.wait_for_selector('#confirmPair')
  assert '已读 2 篇 · 3 枚徽章' in b.inner_text('#pairPreview')

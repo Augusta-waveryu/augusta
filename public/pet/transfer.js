@@ -1,14 +1,14 @@
 import {avatarNames,avatar} from './avatars.js';
 export function transferForm(){
  return `<details id="transfer"><summary>换设备 · 找回原来的进度</summary>
- <small>在原设备点右上角昵称，选「生成换机码」。在这里填原昵称、选同一个头像，输入 6 位码。</small>
+ <small>输入小名、选头像，就能继续学习。</small>
  <form id="pair">
- <label>原来的昵称<input name="name" maxlength="24" autocomplete="off" required></label>
+ <label>我的小名<input name="name" maxlength="24" autocomplete="off" required></label>
  <fieldset><legend>我的头像　<span id="pairIcon"></span></legend>
  <div class="portraitGrid">${avatarNames.map((label,i)=>`<label><input type="radio" name="icon" aria-label="${label}" value="${i}" required><span>${avatar(i)}</span></label>`).join('')}</div>
  </fieldset>
- <label>换机码<input name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="原设备上的 6 位数字" required></label>
- <button class="primary">查看进度</button></form>
+ <details id="pinMode"><summary>已开启保护？用换机码</summary><label>换机码<input name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" placeholder="原设备上的 6 位数字"></label></details>
+ <button class="primary">继续学习</button></form>
  <div id="pairPreview" hidden></div><small id="pairError" role="alert"></small>
  </details>`;
 }
@@ -17,6 +17,7 @@ export function mountTransfer(dialog,cloud,id,onRestore){
  const find=sel=>dialog.querySelector(sel);
  const issue=find('#issuePin'),pair=find('#pair'),preview=find('#pairPreview'),error=find('#pairError');
  let selection=null;
+ find('#pinMode').ontoggle=e=>{if(!e.target.open)pair.elements.pin.value='';};
  function reset(){
   selection=null;preview.hidden=true;preview.replaceChildren();pair.hidden=false;
   pair.elements.pin.value='';error.textContent='';
@@ -28,6 +29,16 @@ export function mountTransfer(dialog,cloud,id,onRestore){
  if(dialog.open&&dialog._clearPair)dialog.removeEventListener('close',dialog._clearPair);
  dialog._clearPair=close;
  dialog.addEventListener('close',close,{once:true});
+ const guard=find('#guard');
+ if(guard)guard.onclick=async()=>{
+  guard.disabled=true;
+  try{
+   const enabled=await cloud.guard(id,guard.getAttribute('aria-pressed')!=='true');
+   guard.setAttribute('aria-pressed',String(enabled));guard.textContent=enabled?'关闭换机保护':'开启换机保护';
+   find('#issueResult').textContent=enabled?'已开启。换设备时请先生成换机码。':'已关闭。输入小名、选头像，就能继续学习。';
+  }catch(e){find('#issueResult').textContent=e.message;}
+  finally{guard.disabled=false;}
+ };
  if(issue)issue.onclick=async()=>{
   const box=issue.nextElementSibling;
   issue.disabled=true;box.textContent='正在核对档案…';
@@ -48,23 +59,35 @@ export function mountTransfer(dialog,cloud,id,onRestore){
   const button=pair.querySelector('button');
   if(button.disabled)return;
   button.disabled=true;error.textContent='正在查找…';
-  const fields={name:pair.elements.name.value,avatar:Number(pair.elements.icon.value),pin:pair.elements.pin.value};
+  const fields={name:pair.elements.name.value,avatar:Number(pair.elements.icon.value),pin:find('#pinMode').open?pair.elements.pin.value:''};
+  if(find('#pinMode').open&&!fields.pin){error.textContent='请输入换机码，或收起备用方式。';button.disabled=false;return;}
   try{
    const info=await cloud.preview(fields);
    if(!dialog.open||!pair.isConnected)return;
+   const entries=info.matches||[info];
+   if(!fields.pin&&entries.length===1){
+    error.textContent='正在恢复…';
+    onRestore(await cloud.claim({...fields,choice:entries[0].choice}));
+    return;
+   }
    error.textContent='';selection=fields;pair.hidden=true;preview.hidden=false;
-   preview.innerHTML=`<div class="row">${avatar(info.avatar)}<b></b></div>
-    <strong>已读 ${info.stories} 篇 · ${info.badges} 枚徽章</strong>
-    <div class="row"><button class="primary" id="confirmPair">恢复这份进度</button><button class="link" id="editPair">重新填写</button></div>`;
-   preview.querySelector('b').textContent=info.name;
-   find('#editPair').onclick=reset;
-   find('#confirmPair').onclick=async event=>{
-    const confirm=event.currentTarget;
-    if(!selection||confirm.disabled)return;
-    confirm.disabled=true;find('#editPair').disabled=true;
-    try{onRestore(await cloud.claim(selection));}
-    catch(e){reset();error.textContent=e.message;}
-   };
+   preview.innerHTML='<strong>选你的学习进度</strong>';
+   for(const item of entries){
+    const confirm=document.createElement('button');
+    confirm.type='button';confirm.className='person';
+    if(entries.length===1)confirm.id='confirmPair';
+    confirm.innerHTML=`${avatar(item.avatar)}<span><strong></strong><small>已读 ${item.stories} 篇 · ${item.badges} 枚徽章</small></span><span>恢复 →</span>`;
+    confirm.querySelector('strong').textContent=item.name;
+    confirm.onclick=async()=>{
+     if(!selection||confirm.disabled)return;
+     preview.querySelectorAll('button').forEach(b=>b.disabled=true);
+     try{onRestore(await cloud.claim({...selection,choice:item.choice}));}
+     catch(e){reset();error.textContent=e.message;}
+    };
+    preview.append(confirm);
+   }
+   const back=document.createElement('button');back.type='button';back.className='link';
+   back.id='editPair';back.textContent='返回重选';back.onclick=reset;preview.append(back);
    preview.scrollIntoView({block:'nearest'});
   }catch(e){error.textContent=e.message;}
   finally{button.disabled=false;}

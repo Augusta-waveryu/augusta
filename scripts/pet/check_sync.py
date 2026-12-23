@@ -67,7 +67,7 @@ with sync_playwright() as pw:
   a.reload();a.wait_for_selector('#answer');a.wait_for_selector('#swim .mine')
   pull(a);synced(a)
   assert state(a)[:7]==[1,19,1,['I went to the aquarium.'],6,1,'quiz'],state(a)
-  a.tap('#reader');a.wait_for_selector('[data-reveal]')
+  a.tap('#reader');a.tap('#backup summary');a.wait_for_selector('[data-reveal]')
   a.screenshot(path=prefix+'cloud-account.png')
   assert not a.inner_text('#privateID')
   a.tap('[data-reveal]');credential=a.inner_text('#privateID')

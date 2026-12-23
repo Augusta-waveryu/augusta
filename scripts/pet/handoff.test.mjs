@@ -31,7 +31,7 @@ const second=lessons[1].lines.join(' ').match(/\[([\w-]+)\]/)[1];
 const preview=(db,fields)=>run(db,{op:'transferPreview',...fields});
 const claim=(db,fields)=>run(db,{op:'transferClaim',...fields});
 const denied={status:403};
-test('Only the original authenticated device can issue. No public nickname lookup',async()=>{
+test('Only the original authenticated device can issue a PIN. PIN previews require proof',async()=>{
  const db=memory(),{token,fields}=await register(db);
  await assert.rejects(run(db,{op:'transferIssue',token:newID()}),denied);
  for(const wrong of [{avatar:0},{name:'someone'},{pin:''},{pin:fields.pin+'3'}])

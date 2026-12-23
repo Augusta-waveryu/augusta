@@ -66,8 +66,13 @@ export function cloudProfiles(catalog,onChange,onStatus){
    // returns the already-committed snapshot, never an extra append.
    const current=snapshot(id);
    const merged=same(reply.profile,before)?current:mergeProfiles(base,current,reply.profile,catalog(),day());
-   if(!same(current,merged))apply(id,merged);
-   setMeta(id,{token,revision:reply.revision,base:reply.profile});
+   // A first join exchanges the temporary room token for a device-bound one.
+   if(token.startsWith('D1.')&&reply.profile.state.race&&merged.state.race?.code===reply.profile.state.race.code&&merged.state.race.token!==reply.profile.state.race.token){
+    const masked=structuredClone(merged);
+    masked.state.race.token=reply.profile.state.race.token;
+    apply(id,masked);
+   }else if(!same(current,merged))apply(id,merged);
+   setMeta(id,{token,revision:reply.revision,base:reply.profile,account:reply.account,guarded:reply.guarded});
    if(same(snapshot(id),reply.profile))return;
   }
   throw Error('稍后继续同步');
@@ -98,8 +103,11 @@ export function cloudProfiles(catalog,onChange,onStatus){
   j.timer=setTimeout(()=>flush(id),650);
  }
  async function restore(text){
-  const token=parseID(text);
-  if(!/^[A-HJ-NP-Z2-9]{20}$/.test(token))throw Error('学习 ID 一共 20 位，请再检查一下。');
+  return loadToken(parseID(text),false);
+ }
+ async function loadToken(token,device){
+
+  if(!device&&!/^[A-HJ-NP-Z2-9]{20}$/.test(token))throw Error('学习 ID 一共 20 位，请再检查一下。');
   let reply;
   try{reply=await request({op:'profileRead',token});}
   catch(e){throw Error(e.status===403?'没找到这个学习 ID，请检查后再试。':'暂时无法连接，请稍后再试。');}
@@ -119,23 +127,41 @@ export function cloudProfiles(catalog,onChange,onStatus){
    }}
   }
   let person=g.people.find(p=>metadata(p.id)?.token===token);
+  const previous=g.people.find(p=>reply.account&&metadata(p.id)?.account===reply.account);
+  if(!person&&previous&&device&&!metadata(previous.id).token.startsWith('D1.'))person=previous;
   if(person){
    await flush(person.id);
    const current=roster(localStorage);current.active=person.id;
    localStorage.setItem(rosterKey,JSON.stringify(current));return current;
   }
   // Keep all other children's saved progress, even if a nickname matches.
+  if(previous){
+   const meta=metadata(previous.id);
+   const current=snapshot(previous.id);
+   if(!same(current,meta.base)){
+    const merged=mergeProfiles(meta.base,current,reply.profile,catalog(),day());
+    if(reply.profile.state.race&&merged.state.race)merged.state.race.token=reply.profile.state.race.token;
+    save(localStorage,merged.state,progressKey(previous.id));
+   }else save(localStorage,reply.profile.state,progressKey(previous.id));
+   previous.name=reply.profile.name;g.active=previous.id;
+   setMeta(previous.id,{token,revision:reply.revision,base:reply.profile,account:reply.account,guarded:reply.guarded});
+   localStorage.setItem(rosterKey,JSON.stringify(g));return g;
+  }
   person=vacant||g.people.find(p=>!metadata(p.id)&&!meaningful(snapshot(p.id)));
   if(!person){person={id:crypto.randomUUID()};g.people.push(person);}
   person.name=reply.profile.name;g.active=person.id;
   save(localStorage,reply.profile.state,progressKey(person.id));
-  setMeta(person.id,{token,revision:reply.revision,base:reply.profile});
+  setMeta(person.id,{token,revision:reply.revision,base:reply.profile,account:reply.account,guarded:reply.guarded});
   localStorage.setItem(rosterKey,JSON.stringify(g));
   return g;
  }
  async function transfer(body){
   try{return await request(body);}
-  catch(e){throw Error(e.status===403?'请核对昵称、头像和换机码。过期后请在原设备重新生成。':'暂时无法换机，请检查网络或使用备用学习 ID。');}
+  catch(e){
+   if(e.status===429)throw Error('试得有点多，请等几分钟再试。');
+   if(e.status===403)throw Error(body.op.startsWith('nickname')?'请检查小名和头像。开启了换机保护的同学请用备用方式。':'请核对小名、头像和换机码。过期后请在原设备重新生成。');
+   throw Error('暂时无法换机，请检查网络或使用备用学习 ID。');
+  }
  }
  async function issue(id){
   await flush(id);
@@ -143,11 +169,18 @@ export function cloudProfiles(catalog,onChange,onStatus){
   if(!meta?.revision||!same(snapshot(id),meta.base))throw Error('请先点「立即同步」，同步成功后再试。');
   return transfer({op:'transferIssue',token:meta.token});
  }
- const preview=fields=>transfer({...fields,op:'transferPreview'});
- async function claim(fields){
-  const result=await transfer({...fields,op:'transferClaim'});
-  return restore(result.token);
+ async function guard(id,enabled){
+  const meta=metadata(id);
+  const result=await transfer({op:'profileGuard',token:meta.token,enabled});
+  setMeta(id,{...metadata(id),guarded:result.guarded});
+  return result.guarded;
  }
- return {schedule,flush,restore,issue,preview,claim,ensure:id=>bind(id).token,id:id=>metadata(id)?.token,
+ const preview=fields=>transfer({...fields,op:fields.pin?'transferPreview':'nicknameFind'});
+ async function claim(fields){
+  const result=await transfer({...fields,op:fields.pin?'transferClaim':'nicknameClaim'});
+  return loadToken(result.token,!fields.pin);
+ }
+ return {schedule,flush,restore,issue,preview,claim,guard,
+  limited:id=>!!metadata(id)?.token.startsWith('D1.'),guarded:id=>!!metadata(id)?.guarded,ensure:id=>bind(id).token,id:id=>metadata(id)?.token,
   message:id=>job(id).message||'等待同步…'};
 }

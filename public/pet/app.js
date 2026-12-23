@@ -1,8 +1,8 @@
-import {transferForm,mountTransfer} from './transfer.js';
-import {cloudProfiles,formatID} from './cloud.js?v=transfer1';
+import {transferForm,mountTransfer} from './transfer.js?v=nick2';
+import {cloudProfiles,formatID} from './cloud.js?v=nick2';
 import {avatar} from './avatars.js';
 import {course,weekOf,dailyResult} from './month.js';
-import {contests} from './contest.js';
+import {contests} from './contest.js?v=nick2';
 import {scene,sky} from './illustrations.js';
 let routeWeek,themes,rounds,expanded=false;
 import {journey,readToday,atLimit,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
@@ -52,6 +52,7 @@ const activeName=()=>group.people.find(p=>p.id===readerId)?.name||'';
 const race=contests(()=>s,persist,{
   name:activeName,
   credential:()=>cloud.ensure(readerId),
+  limited:()=>cloud.limited(readerId),
   resolve:text=>joinName(roster(localStorage),readerId,text),
   register:name=>{
     if(!activeName())group=changeReader(localStorage,'rename',readerId,name);
@@ -90,16 +91,24 @@ function showReaders(rename=false,alternate=false){
   group=roster(localStorage);
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
+  const limited=cloud.limited(readerId);
   readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
     ${transferForm()}
     <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名会同步到其他设备，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
     ${cloud.id(readerId)?`<section class="cloudPanel">
-     <div class="row"><strong>我的学习 ID</strong><small id="profileStatus">${cloud.message(readerId)}</small></div>
-     ${self.name?'<button class="primary" id="issuePin" type="button">生成换机码</button><div id="issueResult" role="status"></div>':''}
-     <small>长 ID 可作备份，只给家长保管。拿到 ID 的人能查看和修改记录。</small>
-     <code id="privateID" hidden></code><div class="row">
-     <button type="button" class="plain" data-reveal>查看 ID</button><button type="button" class="plain" data-copy>复制 ID</button>
-     <button type="button" class="link" data-sync>立即同步</button></div></section>`:''}
+     <div class="row"><strong>学习进度</strong><small id="profileStatus">${cloud.message(readerId)}</small>
+     <button type="button" class="link" data-sync>立即同步</button></div>
+     ${limited?'<small>此设备可继续学习。请在原设备管理换机保护。</small>':`
+      ${self.name&&s.avatar==null?'<button type="button" class="plain" id="setAvatar">选择换机头像</button>':''}
+      <details id="backup"><summary>换机保护与备用 ID</summary>
+       ${self.name?`<small>同学能看到你的小名和头像。打开保护后，换设备需要换机码或备用 ID，之前用头像进入的设备需重新验证。</small>
+        <button class="plain" id="guard" type="button" aria-pressed="${cloud.guarded(readerId)}">${cloud.guarded(readerId)?'关闭换机保护':'开启换机保护'}</button>
+        <button class="plain" id="issuePin" type="button">生成换机码</button><div id="issueResult" role="status"></div>`:''}
+       <small>备用学习 ID 只交给家长保管。</small>
+       <code id="privateID" hidden></code><div class="row">
+       <button type="button" class="plain" data-reveal>查看 ID</button><button type="button" class="plain" data-copy>复制 ID</button></div>
+      </details>`}
+     </section>`:''}
     <details id="recover"><summary>备用方式 · 用学习 ID 恢复进度</summary>
     <form id="restore"><input id="learnCode" aria-label="学习 ID" placeholder="输入或粘贴学习 ID" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" required>
      <button class="primary">恢复</button></form><small>原来的档案会保留，恢复后自动切换。</small><span role="alert" id="restoreError"></span></details>
@@ -114,8 +123,14 @@ function showReaders(rename=false,alternate=false){
     <button class="primary">${naming?'保存昵称':'注册并进入'}</button></form>
     <small>${naming?'换设备请用上方「找回原来的进度」。只填昵称不会同步旧账号。':'新账号从第一篇开始，每个人有自己的错题本。'}</small>
     <div id="accountError" role="alert"></div>
-    <button type="button" class="link" data-mode>${naming?'另建账号，从头学':'修改当前昵称'}</button>`;
+    <button type="button" class="link" ${limited?'hidden':''} data-mode>${naming?'另建账号，从头学':'修改当前昵称'}</button>`;
   mountTransfer(readers,cloud,readerId,g=>{group=g;loadReader(g.active);flushActive();});
+  if($('setAvatar'))$('setAvatar').onclick=()=>{
+    const grid=$('pair').querySelector('.portraitGrid').cloneNode(true);
+    grid.querySelectorAll('input').forEach(el=>{el.name='pickAvatar';el.required=false;});
+    grid.onchange=e=>{s.avatar=Number(e.target.value);persist();flushActive();showReaders();};
+    $('setAvatar').replaceWith(grid);
+  };
   if(!readers.open)readers.showModal();
   readers.scrollTop=0;
 }

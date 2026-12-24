@@ -94,3 +94,9 @@ git status --short
 私有索引只记录档案指针，匹配时重新校验当前昵称、头像和保护状态。已有班级由有权限的维护者执行一次 `vercel env run -e production -- node scripts/pet/index_names.mjs --index-class 房间码 私密报告路径`，可重复执行。服务端按来源地址每 5 分钟最多处理 20 次查找和领取请求。临时记录 1 天过期。生产环境 PET_HANDOFF_KEY 为服务端专用 32 字节随机密钥（64 位十六进制），轮换将使已发出的快捷设备凭证和未使用的码失效。原始长 ID 不变。
 
 运行 node --test scripts/pet/*.test.mjs。浏览器回归请开全新的本地内存服务，指定 PET_TRANSFER_TEST=1 及站外私密目录中新文件 PET_TEST_ROOMS，静态目录 public 在 8774 端口，node scripts/pet/local_room.mjs 在 8775 端口。使用相同的 PET_TEST_ROOMS 运行 uv run --with playwright python -B scripts/pet/check_transfer.py http://127.0.0.1:8775 。测试只使用合成数据，不要传入孩子的房间。
+
+## 磨耳朵
+
+播放池读取当前档案已经完课的故事。昨天完成的故事按完课顺序排在第一轮开头，昨天没学时先播最近完成的一篇。每轮洗牌，只有一篇时循环这篇。单词卡从这些故事的目标词中按词条编号去重，英文读两遍，中间隔 2 秒，之后显示 5 秒中文释义。暂停会保留剩余等待时间。切后台会暂停，回到前台点播放继续。
+
+沿用课程表与 audio/index.json，无需另配列表。每次打开重新读取档案。磨耳朵和晨读用不同播放实例，磨耳朵不发出完课或计分事件。录音失败时使用设备英文语音，两者都失败时等待 5 至 30 秒自动续播。浏览器测试用临时档案并拦截学习接口，静音播放真实录音。在本地启动 `python3 -m http.server 8796 --bind 127.0.0.1 -d public` 后，运行 `QA=$(mktemp -d) uv run --with playwright python -Bu scripts/pet/check_listening.py http://127.0.0.1:8796`。

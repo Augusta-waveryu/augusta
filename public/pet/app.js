@@ -9,7 +9,8 @@ import {journey,readToday,atLimit,completedOrder,firstUnread,collect,heard,focus
 import {dashboard,wall} from './trail.js';
 let panel=null,playlist=[],celebration;
 import {prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,normalize} from './core.js';
-import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js';
+import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js?v=listen1';
+import {openListening,checkListener} from './listen-ui.js';
 
 import {showInstallHint} from './identity.js';
 import {joinName,roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
@@ -62,6 +63,7 @@ const race=contests(()=>s,persist,{
 });
 $('installHint').hidden=!showInstallHint(navigator)||matchMedia('(display-mode: standalone)').matches;
 function loadReader(id){
+  checkListener(id);
   $('contest').close();$('round').close();
   const state=read(localStorage,progressKey(id));
   // A shared learner profile is never a management credential.
@@ -216,6 +218,7 @@ async function init(){
   words=prepare(rows,lessons);
   ({themes,rounds}=course(lessons,words));
   setAudio(clips,lessons);
+  $('listenOpen').disabled=false;
   try{
     group=roster(localStorage);loadReader(group.active);
     for(const person of group.people)cloud.schedule(person.id,true);
@@ -255,6 +258,12 @@ function vocab(){
   <small id="wordAudio" role="status"></small>
   <div class="end">${b('task','听读故事','plain','story')}${big('read',a.stage==='read'?'去练习':'继续学习')}</div></section>`;
 }
+$('listenOpen').onclick=()=>{
+  if(!s)return;
+  stop();playlist=[];
+  if($('allWords'))playNext();
+  openListening(s,lessons,words,day(),readerId);
+};
 function playNext(){
   document.querySelectorAll('.vocab button').forEach(btn=>btn.classList.toggle('playing',btn.dataset.id===playlist[0]));
   if(playlist.length)pronounce(words.get(playlist[0]));

@@ -334,3 +334,49 @@ article .page{padding-top:11px}
 #pair .portraitGrid{max-height:min(37vh,310px)}
 
 #readers:has(#transfer[open]) > :is(#signup,[data-mode],.people,.cloudPanel,#recover,small,#accountError){display:none}
+
+/* Breakfast listening */
+#listenOpen{background:#ffdc82;color:#59390c;border-color:#efc662;box-shadow:0 3px 0 #e6b852}
+#listenOpen svg{stroke-width:2.3}
+#listenPanel{width:min(94vw,700px);max-height:94vh;max-height:94dvh;padding:14px clamp(14px,3vw,32px) 24px}
+#listenHeading{font-weight:800;line-height:1.3;font-size:26px;font-family:inherit}
+#listenEmpty{margin-top:18px}
+.listenTabs,.listenNav,.listenFoot{display:flex;align-items:center;gap:12px}
+.listenTabs{border-radius:18px;padding:5px;gap:4px;background:var(--sand);margin-top:6px}
+.listenTabs button{background:none;border-color:transparent;flex:1;color:var(--muted)}
+.listenTabs button[aria-pressed=true]{background:var(--paper);border-color:var(--line);color:var(--green);box-shadow:0 2px 4px #173c3910}
+.listenPaper{margin:18px 0 22px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:clamp(290px,41vh,410px);background:radial-gradient(ellipse at bottom left,#fff7d8,transparent 56%),var(--mint);padding:20px;overflow-wrap:anywhere}
+#listenArt svg{width:clamp(92px,14vh,144px);height:auto;display:block;border-radius:50%;border:5px solid var(--paper);box-shadow:0 5px 0 #173c3912}
+#listenTitle{font:700 clamp(34px,6.2vw,55px)/1.08 var(--serif);letter-spacing:-.03em;margin:14px 0 6px;max-width:100%}
+#listenSub{font-size:clamp(22px,3.6vw,29px);line-height:1.4;font-weight:600;min-height:1.4em}
+#listenStep{font-size:17px;color:var(--green);margin-top:13px;font-weight:650}
+#listenPanel[data-cards=true] .listenPaper{background:radial-gradient(ellipse at bottom right,#ffe09a,transparent 60%),#fff5d9}
+#listenPanel[data-cards=true] #listenTitle{font-size:clamp(42px,7.5vw,70px)}
+.listenNav button{flex:1;min-height:64px;font-size:20px;border-radius:19px}
+.listenNav button:disabled{opacity:.46;cursor:default}
+#listenPlay{flex:1.4}
+#listenPlay span{font-size:22px}
+#listenPlay svg{stroke-width:3}
+.listenFoot{justify-content:space-between;margin-top:21px}
+.listenFoot select{padding-inline:10px;margin-left:5px}
+.listenFoot small{text-align:right}
+@media(max-width:930px){
+ header{flex-wrap:wrap;gap:8px}
+ #listenOpen{padding-inline:12px}
+}
+@media(max-width:790px){
+ .actions{width:100%;justify-content:space-between}
+}
+@media(max-width:570px){
+ .listenFoot{flex-direction:column}
+ .listenFoot small{text-align:center;font-size:14px}
+ .listenNav{gap:6px}
+ .listenNav button,.listenTabs button{font-size:16px;padding-inline:4px;gap:4px}
+ #listenPlay span{font-size:18px}
+}
+@media(max-height:740px){
+ .listenPaper{margin:10px 0;min-height:230px;padding:10px}
+ #listenArt svg{width:78px}
+ #listenTitle{font-size:36px;margin:6px 0}
+ .listenFoot{margin-top:12px}
+}

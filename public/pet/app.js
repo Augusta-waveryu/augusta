@@ -1,8 +1,8 @@
 import {transferForm,mountTransfer} from './transfer.js?v=nick2';
-import {cloudProfiles,formatID} from './cloud.js?v=nick2';
+import {cloudProfiles,formatID} from './cloud.js?v=sync4';
 import {avatar} from './avatars.js';
 import {course,weekOf,dailyResult} from './month.js';
-import {contests} from './contest.js?v=nick2';
+import {contests} from './contest.js?v=sync4';
 import {scene,sky} from './illustrations.js';
 let routeWeek,themes,rounds,expanded=false;
 import {journey,readToday,atLimit,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
@@ -221,7 +221,7 @@ async function init(){
   $('listenOpen').disabled=false;
   try{
     group=roster(localStorage);loadReader(group.active);
-    for(const person of group.people)cloud.schedule(person.id,true);
+    for(const person of group.people)if(person.id===readerId)cloud.schedule(person.id,true);else cloud.schedule(person.id);
   }
   catch{
     storageReady=false;readerId=first;group={people:[{id:first,name:''}]};
@@ -232,11 +232,12 @@ init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷�
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)refreshDay();
   else if(readers.open)readers.close();
-  flushActive();
+  if(document.hidden)cloud.savePending(readerId);
+  else flushActive();
 });
 window.addEventListener('online',()=>{if(storageReady&&group)for(const p of group.people)cloud.schedule(p.id,true);});
-window.addEventListener('pagehide',flushActive);
-setInterval(()=>{if(!document.hidden)flushActive();},30000);
+window.addEventListener('pagehide',()=>cloud.savePending(readerId));
+setInterval(()=>{if(!document.hidden&&document.hasFocus())flushActive();},600000);
 window.addEventListener('pageshow',refreshDay);
 function updateTrail(){
   if(!$('trail'))return;

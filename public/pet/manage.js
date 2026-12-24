@@ -1,5 +1,5 @@
 import {detailRows,report} from './analytics.js';
-import {api,ranks} from './contest.js';
+import {api,ranks} from './contest.js?v=sync4';
 const panel=document.getElementById('contest');
 function load(){
  const params=new URLSearchParams(location.hash.slice(1));
@@ -51,7 +51,7 @@ function show(){
   <div class="row filters"><button data-race="today">今日榜</button><button data-race="week">本周榜</button><button data-race="total">累计总榜</button></div>
   <div id="ranks"></div><div role="status"></div>
   <button class="link" data-race="leave">结束比赛并清空房间</button><div id="confirm"></div>`;
- interval=setInterval(()=>request('manage'),30000);
+
  reset();
 }
 async function request(op){
@@ -65,9 +65,9 @@ async function request(op){
   board=result;
   if(first){show();refreshStats();}
   render();
-  panel.querySelector('[role=status]').textContent='已同步 · 每 30 秒更新';
+  panel.querySelector('[role=status]').textContent='已同步 · 点刷新查看最新进度';
  }catch(err){
-  if(credentials)lock(err.status===403?undefined:'暂时无法连接，请稍后重新打开私密链接。');
+  if(credentials)lock(err.status===403?undefined:'云端暂时无法同步，请保留私密链接，稍后再查看。');
  }finally{busy=false;}
 }
 panel.addEventListener('click',e=>{

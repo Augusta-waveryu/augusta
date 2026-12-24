@@ -1,3 +1,4 @@
+import {checkCloud} from './availability.js';
 import {avatarNames,avatar,trackColor} from './avatars.js';
 const dialog=document.getElementById('contest');
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -12,10 +13,12 @@ const rules=`<details><summary>怎样得分？会分享什么？</summary>
 <p>每周挑战共 5 题，每题首次答对得 2 分。每篇和每周只记一次，可再练。缺勤不扣分，平分并列。</p>
 <p>同学只看到昵称、头像、课程完成情况、徽章数和分数。房间家长还可以查看学习时间、正确率、待复习数和全组易错词统计。榜单不展示个人答案和造句。知道小名和头像的人也能进入档案，可在原设备开启换机保护。房间码可给同学，学习 ID 请自己保管。</p></details>`;
 export async function api(body){
+ checkCloud();
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
  let response;
  try{response=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});}
  finally{clearTimeout(timeout);}
+ checkCloud(response);
  const result=await response.json();
  if(!response.ok)throw Object.assign(new Error(result.error||'连接失败，请重试'),{status:response.status});
  return result;
@@ -117,8 +120,8 @@ export function contests(state,save,reader){
     const temporary=!err.status||err.status>=500||err.status===429;
     if(temporary){
      status('进度已保留，正在帮你同步。');
-     retryTimer=setTimeout(refresh,delay+Math.random()*300);
-     delay=Math.min(30000,delay*2);
+     if(r.pending.length||dialog.open)retryTimer=setTimeout(refresh,Math.max(err.retryAfter||0,delay)+500+Math.random()*300);
+     delay=Math.min(600000,delay*2);
     }else status(err.message);
     const el=document.getElementById('swim');
     if(el)el.innerHTML='<div class="row swimmers">同学泳道暂时未更新，请稍后再试。</div>';
@@ -139,7 +142,7 @@ export function contests(state,save,reader){
      result=await api({...fields,name,stories:s.next,badges:Object.keys(s.badges).length,op:'join',token});
      break;
     }catch(e){
-     if(e.status&&e.status<500||i===2)throw e;
+     if(e.retryAfter||e.status&&e.status<500||i===2)throw e;
      await new Promise(r=>setTimeout(r,400*(i+1)));
     }
    }
@@ -168,7 +171,7 @@ export function contests(state,save,reader){
   const f=new FormData(e.target);
   enter({name:f.get('name')||'',code:f.get('code').trim().toUpperCase(),avatar:Number(f.get('icon'))});
  });
- setInterval(()=>{if(race()&&!document.hidden&&(dialog.open||document.getElementById('swim')))refresh();},30000);
+ setInterval(()=>{if(race()&&!document.hidden&&dialog.open)refresh();},300000);
  dialog.addEventListener('click',async e=>{
   const op=e.target.closest('button')?.dataset.race;
   if(op==='back')dialog.close();

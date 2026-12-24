@@ -1,3 +1,4 @@
+import {checkCloud,cooldown} from './availability.js';
 import {read,save,day} from './core.js';
 import {progressKey,roster,rosterKey} from './profiles.js';
 import {mergeProfiles,same} from './merge.js';
@@ -17,11 +18,13 @@ function snapshot(id){
  return {name:roster(localStorage).people.find(p=>p.id===id)?.name||'',state};
 }
 async function request(body){
+ checkCloud();
  const raw=JSON.stringify(body);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
  try{
   const res=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
    signal:controller.signal,keepalive:raw.length<18000,body:raw});
+  checkCloud(res);
   if(!res.ok)throw Object.assign(Error('同步暂未完成'),{status:res.status});
   return await res.json();
  }finally{clearTimeout(timer);}
@@ -88,7 +91,10 @@ export function cloudProfiles(catalog,onChange,onStatus){
    status(id,'已同步');j.delay=1000;
   }).catch(e=>{
    status(id,[400,403,413].includes(e.status)?'同步未完成，请保留这台设备上的记录。':'进度已保存，联网后自动同步。');
-   j.timer=setTimeout(()=>flush(id),j.delay=Math.min(60000,j.delay*2));
+   if(![400,403,413].includes(e.status)){
+    j.delay=Math.min(600000,j.delay*2);
+    j.timer=setTimeout(()=>flush(id),Math.max(e.retryAfter||0,j.delay)+500);
+   }
   }).finally(()=>{j.running=null;});
   return j.running;
  }
@@ -98,9 +104,14 @@ export function cloudProfiles(catalog,onChange,onStatus){
   const meta=bind(id),j=job(id);
   if(immediate)return flush(id);
   if(same(data,meta.base))return;
+  if(cooldown()){
+   status(id,'已保存在本机，等待同步');
+   clearTimeout(j.timer);j.timer=setTimeout(()=>flush(id),cooldown()+500);
+   return;
+  }
   status(id,'等待同步…');
   clearTimeout(j.timer);
-  j.timer=setTimeout(()=>flush(id),650);
+  j.timer=setTimeout(()=>flush(id),5000);
  }
  async function restore(text){
   return loadToken(parseID(text),false);
@@ -158,6 +169,7 @@ export function cloudProfiles(catalog,onChange,onStatus){
  async function transfer(body){
   try{return await request(body);}
   catch(e){
+   if(e.retryAfter)throw Error('暂时不能换设备，请先在原设备继续学习。');
    if(e.status===429)throw Error('试得有点多，请等几分钟再试。');
    if(e.status===403)throw Error(body.op.startsWith('nickname')?'请检查小名和头像。开启了换机保护的同学请用备用方式。':'请核对小名、头像和换机码。过期后请在原设备重新生成。');
    throw Error('暂时无法换机，请检查网络或使用备用学习 ID。');
@@ -180,7 +192,11 @@ export function cloudProfiles(catalog,onChange,onStatus){
   const result=await transfer({...fields,op:fields.pin?'transferClaim':'nicknameClaim'});
   return loadToken(result.token,!fields.pin);
  }
- return {schedule,flush,restore,issue,preview,claim,guard,
+ function savePending(id){
+  const meta=metadata(id);
+  if(meta&&!same(snapshot(id),meta.base))return schedule(id,true);
+ }
+ return {schedule,savePending,flush,restore,issue,preview,claim,guard,
   limited:id=>!!metadata(id)?.token.startsWith('D1.'),guarded:id=>!!metadata(id)?.guarded,ensure:id=>bind(id).token,id:id=>metadata(id)?.token,
   message:id=>job(id).message||'等待同步…'};
 }

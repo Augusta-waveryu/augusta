@@ -14,6 +14,10 @@ export default async function handler(req,res){
   return res.status(200).json(await run(store,req.body));}
  catch(e){
   if([400,403,404,409,429,503].includes(e.status))return res.status(e.status).json({error:e.message});
+  if(/403 Forbidden|suspended|quota exceeded/i.test(e.message)){
+   res.setHeader('Retry-After','1800');
+   return res.status(503).json({error:'云端暂时无法同步，请保留本机记录。'});
+  }
   console.error('PET storage unavailable',e.name);
   return res.status(503).json({error:'连接暂时不稳定，请稍后再试。'});
  }

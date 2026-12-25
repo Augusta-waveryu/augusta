@@ -1,3 +1,5 @@
+import './compat.js';
+import {courseData} from './course-data.js';
 import {transferForm,mountTransfer} from './transfer.js?v=nick2';
 import {cloudProfiles,formatID} from './cloud.js?v=sync4';
 import {avatar} from './avatars.js';
@@ -15,7 +17,7 @@ import {openListening,checkListener} from './listen-ui.js';
 import {showInstallHint} from './identity.js';
 import {joinName,roster,rosterKey,first,progressKey,changeReader,mistake,listMistakes} from './profiles.js';
 const $=id=>document.getElementById(id),app=$('app'),sheet=$('sheet');
-const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const esc=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const names=['Reading Part 1','Reading Part 2','Reading Part 3','Reading Part 4','核心短语'];
 const mark=w=>w.hot?'<span class="star">★ 高频</span>':'';
 const origin=w=>w.id.startsWith("extra-")?"补充词汇 · "+esc(w.group):`${w.id.startsWith('p')?w.group:names[Number(w.group)-1]} · 第 ${w.page} 页 · #${w.id.split('-')[1]}`;
@@ -199,44 +201,38 @@ function refreshDay(){
   stop();sheet.close();archive=null;inLibrary=false;bookOpen=false;drill=null;
   panel=null;a=openDay(s,lessons,day());collect(s,lessons,day());routeWeek=weekOf(a.idx??Math.min(s.next,lessons.length-1));persist();render();
 }
-async function audioIndex(){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),5000);
-  try{
-    const result=await fetch('audio/index.json',{signal:controller.signal});
-    return result.ok?await result.json():{};
-  }catch{return {};}
-  finally{clearTimeout(timer);}
-}
 async function init(){
-  const [rows,stories,clips]=await Promise.all([
-    fetch('words.json').then(r=>r.json()),
-    fetch('lessons.json').then(r=>r.json()),
-    audioIndex()
-  ]);
+  const [rows,stories,clips]=await courseData();
   lessons=stories;
   words=prepare(rows,lessons);
   ({themes,rounds}=course(lessons,words));
   setAudio(clips,lessons);
-  $('listenOpen').disabled=false;
   try{
-    group=roster(localStorage);loadReader(group.active);
-    for(const person of group.people)if(person.id===readerId)cloud.schedule(person.id,true);else cloud.schedule(person.id);
-  }
-  catch{
+    group=roster(localStorage);
+    read(localStorage,progressKey(group.active));
+  }catch(error){
+    // Never replace a damaged profile with a fresh snapshot.
+    if(error.name!=='SecurityError')throw error;
     storageReady=false;readerId=first;group={people:[{id:first,name:''}]};
     s=fresh();warning();refreshDay();
   }
+  if(storageReady)loadReader(group.active);
+  for(const button of document.querySelectorAll('header button'))button.disabled=false;
+  window.petOpening.ready();
+  if(storageReady)for(const person of group.people)cloud.schedule(person.id,person.id===readerId);
 }
-init().catch(()=>{app.innerHTML='<p>没能打开故事。请连接网络后刷新页面。</p>';});
+init().catch(()=>{
+  if($('startup'))window.petOpening.failed('故事暂时打不开。请检查网络后重试，保留浏览器里的学习记录。');
+  else $('warning').textContent='同步暂时中断，请保留这台设备上的学习记录。';
+});
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)refreshDay();
   else if(readers.open)readers.close();
-  if(document.hidden)cloud.savePending(readerId);
+  if(document.hidden&&storageReady&&readerId)cloud.savePending(readerId);
   else flushActive();
 });
 window.addEventListener('online',()=>{if(storageReady&&group)for(const p of group.people)cloud.schedule(p.id,true);});
-window.addEventListener('pagehide',()=>cloud.savePending(readerId));
+window.addEventListener('pagehide',()=>storageReady&&readerId&&cloud.savePending(readerId));
 setInterval(()=>{if(!document.hidden&&document.hasFocus())flushActive();},600000);
 window.addEventListener('pageshow',refreshDay);
 function updateTrail(){

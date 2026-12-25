@@ -100,3 +100,9 @@ git status --short
 播放池读取当前档案已经完课的故事。昨天完成的故事按完课顺序排在第一轮开头，昨天没学时先播最近完成的一篇。每轮洗牌，只有一篇时循环这篇。单词卡从这些故事的目标词中按词条编号去重，英文读两遍，中间隔 2 秒，之后显示 5 秒中文释义。暂停会保留剩余等待时间。切后台会暂停，回到前台点播放继续。
 
 沿用课程表与 audio/index.json，无需另配列表。每次打开重新读取档案。磨耳朵和晨读用不同播放实例，磨耳朵不发出完课或计分事件。录音失败时使用设备英文语音，两者都失败时等待 5 至 30 秒自动续播。浏览器测试用临时档案并拦截学习接口，静音播放真实录音。在本地启动 `python3 -m http.server 8796 --bind 127.0.0.1 -d public` 后，运行 `QA=$(mktemp -d) uv run --with playwright python -Bu scripts/pet/check_listening.py http://127.0.0.1:8796`。
+
+### Safari 打开晨读
+
+Vercel 会直接在 /pet 和 /pet/ 返回首页。保留 index.html 的 /pet/ 基址，两个入口都要验证图片、样式、脚本和 MP3 路径。构建时 scripts/pet/pack.mjs 把两个样式表、兼容旧 Safari 的脚本、词库、故事、录音索引打进 dist/pet/index.html。只改 public/pet 下的源文件，不手改构建结果。单独下载的 MP3、档案同步与班级接口不进入课程缓存。
+
+已打开过的版本从 IndexedDB 读取同版课程，按内容摘要校验。缓存不可用会从页面继续读取。没有收到页面或启动代码时不能离线冷启动。首屏收到后等 10 秒仍未打开会提供重试。用 npm run build 后启动 python3 -m http.server 8796 --bind 127.0.0.1 -d dist，另一个终端运行 QA=$(mktemp -d) uv run --with playwright python -Bu scripts/pet/check_open.py http://127.0.0.1:8796 检查慢网、重试、旧功能缺失、档案保留与缓存。

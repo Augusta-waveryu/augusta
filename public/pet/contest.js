@@ -1,7 +1,7 @@
 import {checkCloud} from './availability.js';
 import {avatarNames,avatar,trackColor} from './avatars.js';
 const dialog=document.getElementById('contest');
-const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const day=()=>Math.floor((Date.now()+28800000)/86400000);
 async function memberToken(id,code){
  const bytes=new TextEncoder().encode('pet-join-v1:'+code+':'+id);
@@ -15,13 +15,13 @@ const rules=`<details><summary>怎样得分？会分享什么？</summary>
 export async function api(body){
  checkCloud();
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
- let response;
- try{response=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});}
- finally{clearTimeout(timeout);}
- checkCloud(response);
- const result=await response.json();
- if(!response.ok)throw Object.assign(new Error(result.error||'连接失败，请重试'),{status:response.status});
- return result;
+ try{
+  const response=await fetch('/api/pet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:controller.signal});
+  checkCloud(response);
+  const result=await response.json();
+  if(!response.ok)throw Object.assign(new Error(result.error||'连接失败，请重试'),{status:response.status});
+  return result;
+ }finally{clearTimeout(timeout);}
 }
 function swim(members,title,count){
  return `<section class="swimmers"><div class="row"><strong>${title}</strong><small>已读故事 · 已更新 ${count} 篇</small></div>

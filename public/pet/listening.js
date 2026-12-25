@@ -36,7 +36,7 @@ export function rotation(items,first=[],random=Math.random){
    if(++pos===list.length){
     list=list.slice(-items.length);
     pos=list.length;
-    list.push(...shuffle([...items],list.at(-1)));
+    list.push(...shuffle([...items],list[list.length-1]));
    }
   }
  };

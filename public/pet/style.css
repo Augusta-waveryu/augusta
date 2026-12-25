@@ -3,7 +3,7 @@
 body,h1,h2,p,ul,blockquote{margin:0}
 body{padding-bottom:env(safe-area-inset-bottom)}
 .aug-bar{padding-top:max(8px,env(safe-area-inset-top))}
-.wrap{width:min(990px,94%);margin:auto}
+.wrap{width:94%;max-width:990px;margin:auto}
 header,.brand,.tools,.end,.row,.chips,li,.filters,form{display:flex;align-items:center;gap:14px}
 header,.row,li,.end{justify-content:space-between}
 header{padding:20px 0}.brand{font-weight:800;font-size:26px;letter-spacing:.012em}
@@ -380,3 +380,14 @@ article .page{padding-top:11px}
  #listenTitle{font-size:36px;margin:6px 0}
  .listenFoot{margin-top:12px}
 }
+
+/* Safari before native dialog support */
+dialog:not([open]){display:none}
+.legacyDialog[open]{display:block;position:fixed;z-index:50;top:50%;left:50%;transform:translate(-50%,-50%);width:90vw;max-width:530px;max-height:86vh;margin:0;box-shadow:0 0 0 100vmax #0e323273;-webkit-overflow-scrolling:touch}
+#startup{padding:24px;margin:16px auto}
+#startup button{margin-top:16px}
+@supports not (aspect-ratio:1){
+  header,.actions,.tools,.row,.end{flex-wrap:wrap}
+  header button,.actions button,.tools button,.row button,.end button{margin:4px}
+}
+#retryOpen[hidden]{display:none}

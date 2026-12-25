@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<base href="/pet/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PET 晨读">
@@ -12,23 +13,41 @@
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="pet.webmanifest">
 <link rel="stylesheet" href="/kids-bar.css">
-<link rel="stylesheet" href="style.css?v=listen1">
+<link rel="stylesheet" href="style.css?v=start1">
 </head>
 <body>
 <div class="aug-bar"><a class="aug-brand" href="/">Augusta</a><a href="/learning/">← 孩子的学习</a></div>
 <div class="wrap">
 <header>
  <div class="brand"><img src="icon.png" width="48" height="48" alt="">PET 晨读</div>
- <button id="listenOpen" disabled aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>磨耳朵</button>
+ <button id="listenOpen" disabled aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>磨耳朵</button>
  <div class="actions">
- <button class="plain" id="reader" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="readerName">注册 / 恢复</span><span aria-hidden="true">⌄</span></button>
- <button class="plain" id="errors">错题本<span id="errorCount" hidden></span></button>
- <button class="plain" id="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button>
+ <button disabled class="plain" id="reader" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="readerName">注册 / 恢复</span><span aria-hidden="true">⌄</span></button>
+ <button disabled class="plain" id="errors">错题本<span id="errorCount" hidden></span></button>
+ <button disabled class="plain" id="library"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button>
  </div>
 </header>
 <p role="status" id="syncNotice" class="paper page" hidden></p>
 <p id="warning" role="alert"></p>
-<main id="app">正在打开今天的故事…</main>
+<main id="app"><section class="paper" id="startup" role="status">
+ <p id="opening">正在打开今天的故事…</p>
+ <button class="primary" id="retryOpen" type="button" hidden onclick="location.reload()">重新打开</button>
+ <noscript>请在 Safari 设置里开启 JavaScript，重新打开晨读。</noscript>
+</section></main>
+<script>
+(function(){
+  var status=document.getElementById('opening'), retry=document.getElementById('retryOpen');
+  function failed(text){
+    clearTimeout(timer);
+    status.textContent=text;
+    retry.hidden=false;
+  }
+  var timer=setTimeout(function(){
+    failed('故事还没打开。请检查网络，再试一次。请保留浏览器里的学习记录。');
+  },10000);
+  window.petOpening={failed:failed,ready:function(){clearTimeout(timer);}};
+})();
+</script>
 <div id="swim"></div>
 <footer><span id="sharedHint" hidden>共用设备时，先看右上角的昵称。</span><b id="cloudState"></b> · 换设备时点右上角账号，输入小名、选头像，就能继续学习。<br>学习记录、错题和造句会同步到本站。<span id="syncHint" hidden>榜单会显示小名和头像。知道这两项的人也能进入档案，可在原设备开启换机保护。</span><span id="installHint" hidden><br>在 Safari 中点分享，选择「添加到主屏幕」，以后从同一入口打开。</span></footer>
 </div>
@@ -45,7 +64,7 @@
   </div>
   <div class="listenNav">
    <button id="listenPrev">上一篇</button>
-   <button id="listenPlay" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span>播放</span></button>
+   <button id="listenPlay" class="primary"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path/></svg><span>播放</span></button>
    <button id="listenNext">下一篇</button>
   </div>
   <div class="listenFoot">
@@ -60,6 +79,6 @@
 <div role="status" id="toast"></div>
 <dialog id="readers" aria-labelledby="readerTitle"></dialog>
 <dialog id="sheet" aria-labelledby="wordTitle"></dialog>
-<script type="module" src="app.js?v=sync4"></script>
+<script type="module" src="app.js?v=start1"></script>
 </body>
 </html>

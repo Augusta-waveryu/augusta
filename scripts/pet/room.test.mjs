@@ -192,3 +192,25 @@ test('Room creation is unavailable over HTTP. All 24 original portraits work and
  for(const i of [24,-1,1.5])await assert.rejects(enter(i));
  for(const name of ['<b>','x@x.com','1234567','   ','A\nB'])await assert.rejects(enter(1,name));
 });
+test('Only an organiser can hide the board, which redacts all peer rows without changing scores',async()=>{
+ const store=memory(),{code,adminKey}=await provisionRoom(store,100);
+ const r=x=>run(store,{code,...x},100);
+ await r({op:'join',name:'Blue',token,avatar:3});
+ await r({op:'join',name:'Gray',token:host,avatar:7});
+ const submit={op:'submit',token,event};
+ const before=await r(submit);
+ for(const bad of [{token},{adminKey:token},{adminKey,hideScores:'false'}])
+  await assert.rejects(r({op:'visibility',hideScores:true,...bad}));
+ const action={op:'visibility',adminKey,hideScores:true};
+ assert.equal((await r(action)).members.length,2);
+ const v=(await store.read(code)).version;
+ await r(action);
+ assert.equal((await store.read(code)).version,v);
+ for(const input of [submit,{op:'view',token},{op:'join',token,name:'Blue',avatar:3}]){
+  const board=await r(input);
+  assert.equal(board.hideScores,true);
+  assert.deepEqual(board.members,before.members.slice(0,1));
+ }
+ await r({...action,hideScores:false});
+ assert.deepEqual(await r({op:'view',token}),before);
+});

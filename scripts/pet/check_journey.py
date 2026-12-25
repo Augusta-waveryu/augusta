@@ -25,18 +25,17 @@ with sync_playwright() as pw:
    page.reload()
    page.wait_for_selector('.node',state='attached')
   page.goto(base+'/pet/')
-  page.wait_for_selector('#collection')
+  page.wait_for_selector('#collection',state='attached')
   assert not page.locator('#taskList').is_visible()
-  assert not page.locator('.stats,progress').count()
+  assert page.locator('.readerDay progress').count()==1
   act('expand')
   print(name,'loaded',base,flush=True)
   assert page.locator('.node').count()==7
   assert '今天没有到期复习' in page.locator('.taskLabel').inner_text()
   assert page.locator('.steps .checked').count()==0
   snap('tasks')
-  tap('.node[data-id="6"]')
-  assert 'Last Clue' in page.locator('h1').inner_text()
-  act('home')
+  assert page.is_disabled('.node[data-id="6"]')
+  act('expand')
   bank=page.evaluate("async()=>Object.fromEntries((await (await fetch('words.json')).json()).map(r=>r.slice(0,2)))")
   for i in range(7):
    if i:goto(i+1)
@@ -81,8 +80,8 @@ with sync_playwright() as pw:
    print(name,i+1,'awards',len(earned),flush=True)
   assert len(state()['badges'])==10
   count=page.evaluate("async()=> (await (await fetch('lessons.json')).json()).length")
-  assert f'7 / {count}' in page.locator('.taskLabel').text_content()
-  act('badges');assert page.locator('.won').count()==10
+  assert f'7 / {count}' in page.locator('.readerDay').text_content()
+  tap('#motivation summary');act('badges');assert page.locator('.won').count()==10
   snap('wall');act('closeWall')
   old=state()
   for key in ['listening','badges']: del old[key]

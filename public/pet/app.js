@@ -1,3 +1,4 @@
+import {feedback,spelling,remaining,skip,solved} from './practice.js';
 import './compat.js';
 import {courseData} from './course-data.js';
 import {transferForm,mountTransfer} from './transfer.js?v=nick2';
@@ -8,7 +9,9 @@ import {contests} from './contest.js?v=sync4';
 import {scene,sky} from './illustrations.js';
 let routeWeek,themes,rounds,expanded=false;
 import {journey,readToday,atLimit,completedOrder,firstUnread,collect,heard,focusGroup,groupOf} from './journey.js';
-import {dashboard,wall} from './trail.js';
+import {ipa,examples} from './reference.js';
+import {when,streak,unlocked,dashboard,wall} from './trail.js';
+const synced=new Map();
 let panel=null,playlist=[],celebration;
 import {prepare,day,read,save,openDay,startExtra,fresh,kind,correct,advance,finish,normalize} from './core.js';
 import {pronounce,toggle,stop,rateChanged,setAudio} from './audio.js?v=listen1';
@@ -33,9 +36,11 @@ const cloud=cloudProfiles(()=>lessons,(id,g)=>{
   group=g;
   if(id===readerId)loadReader(id);
 },(id,text)=>{
+  if(text==='已同步')synced.set(id,new Date().toTimeString().slice(0,5));
   if(readerId!==id)return;
+  $('syncedTime').textContent=text==='已同步'?' '+synced.get(id):'';
   $('cloudState').textContent=text;
-  if($('profileStatus'))$('profileStatus').textContent=text;
+  if($('profileStatus'))$('profileStatus').textContent=text+$('syncedTime').textContent;
 });
 function flushActive(){if(storageReady&&readerId)cloud.flush(readerId);}
 function activity(){
@@ -84,6 +89,8 @@ function updateHeader(){
   $('readerName').textContent=who?.name||'注册 / 恢复';
   $('reader').setAttribute('aria-label',(who?.name||'注册 / 恢复')+'，切换学习账号');
   const pending=listMistakes(s).filter(([,m])=>!m.passed).length;
+  $('syncedTime').textContent=$('cloudState').textContent==='已同步'&&synced.has(readerId)?' '+synced.get(readerId):'';
+  $('pendingReview').textContent=pending?' · 错题 '+pending:'';
   $('errorCount').hidden=!pending;
   $('errorCount').textContent=pending||'';
   $('errors').setAttribute('aria-pressed',String(bookOpen));
@@ -96,17 +103,19 @@ function showReaders(rename=false,alternate=false){
   const self=group.people.find(p=>p.id===readerId);
   const naming=rename||(!self.name&&!alternate);
   const limited=cloud.limited(readerId);
-  readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>关闭</button></div>
+  readers.innerHTML=`<div class="row"><h2 id="readerTitle">今天谁来晨读？</h2><button class="link" type="button" data-back>返回</button></div>
+    ${self.name?`<aside class="safety">${cloud.guarded(readerId)?'换机保护已开启。':'知道小名和头像就能进入档案，请和家长一起决定是否开启保护。'}
+    ${limited||!cloud.id(readerId)?'':`<button class="plain" id="guard" type="button" aria-pressed="${cloud.guarded(readerId)}">${cloud.guarded(readerId)?'关闭换机保护':'开启换机保护'}</button>`}
+    <small id="guardNotice" role="status"></small></aside>`:''}
     ${transferForm()}
     <small>${group.people.length>1?'点名字切换账号。':''}${s.race&&naming?'改名会同步到其他设备，房间里仍显示加入时的小名。':'请用小名，不填真名或手机号。加入小组时会使用这个小名。'}</small>
     ${cloud.id(readerId)?`<section class="cloudPanel">
-     <div class="row"><strong>学习进度</strong><small id="profileStatus">${cloud.message(readerId)}</small>
+     <div class="row"><strong>学习进度</strong><small id="profileStatus">${cloud.message(readerId)}${$('syncedTime').textContent}</small>
      <button type="button" class="link" data-sync>立即同步</button></div>
      ${limited?'<small>此设备可继续学习。请在原设备管理换机保护。</small>':`
       ${self.name&&s.avatar==null?'<button type="button" class="plain" id="setAvatar">选择换机头像</button>':''}
       <details id="backup"><summary>换机保护与备用 ID</summary>
        ${self.name?`<small>同学能看到你的小名和头像。打开保护后，换设备需要换机码或备用 ID，之前用头像进入的设备需重新验证。</small>
-        <button class="plain" id="guard" type="button" aria-pressed="${cloud.guarded(readerId)}">${cloud.guarded(readerId)?'关闭换机保护':'开启换机保护'}</button>
         <button class="plain" id="issuePin" type="button">生成换机码</button><div id="issueResult" role="status"></div>`:''}
        <small>备用学习 ID 只交给家长保管。</small>
        <code id="privateID" hidden></code><div class="row">
@@ -219,6 +228,7 @@ async function init(){
   if(storageReady)loadReader(group.active);
   for(const button of document.querySelectorAll('header button'))button.disabled=false;
   window.petOpening.ready();
+  navigation();
   if(storageReady)for(const person of group.people)cloud.schedule(person.id,person.id===readerId);
 }
 init().catch(()=>{
@@ -238,13 +248,13 @@ window.addEventListener('pageshow',refreshDay);
 function updateTrail(){
   if(!$('trail'))return;
   const left=document.querySelector('#taskList:not([hidden]) .lane')?.scrollLeft;
-  $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded,themes);
+  $('trail').innerHTML=dashboard(s,lessons,routeWeek,expanded,themes,$('motivation')?.open);
   const weeks=document.querySelector('.weeks'),active=weeks.querySelector('[aria-pressed=true]');
   if(expanded&&active)weeks.scrollLeft=active.offsetLeft-weeks.firstElementChild.offsetLeft-(weeks.clientWidth-active.offsetWidth)/2;
   race.drawSwim();
   const lane=document.querySelector('.lane'),current=lane.querySelector('[aria-current=step]');
   if(left!==undefined)lane.scrollLeft=left;
-  else if(current)lane.scrollLeft=current.offsetLeft-lane.firstElementChild.offsetLeft-20;
+  else if(current)lane.scrollLeft=Math.max(0,current.offsetLeft-lane.firstElementChild.offsetLeft+current.offsetWidth-lane.clientWidth+36);
   else if(s.next>=lessons.length)lane.scrollLeft=lane.scrollWidth;
 }
 function vocab(){
@@ -298,41 +308,57 @@ function recapTask(key){
  const review=key==='todayWords';
  const ids=review?readToday(s,a.date).flatMap(i=>lessons[i].ids):a.queue.filter(k=>groupOf(a,k)===key);
  return `<section class="paper page"><h2>${review?'复习今天的词':'已完成'}</h2>
- ${key==='write'?`<p>${esc(a.draft||'已完成口头造句')}</p>`:`<ul>${ids.map(k=>`<li>${esc(words.get(k).en)}　${esc(words.get(k).zh)}${b('word','复习','plain',k)}</li>`).join('')}</ul>`}
- ${b('home','回到晨读')}</section>`;
+ ${key==='write'?`${sentence(a.draft)||'已完成口头造句'}`:`<ul>${ids.map(k=>`<li>${esc(words.get(k).en)}　${esc(words.get(k).zh)}${b('word','复习','plain',k)}</li>`).join('')}</ul>`}
+ ${b('home','返回')}</section>`;
+}
+function rereadControls(index){
+ const order=completedOrder(s),pos=order.indexOf(index);
+ return `<div class="row reread"><b>重读 · ${pos+1} / ${order.length} 篇</b>
+ ${pos>0?b('archive','上一篇','plain',order[pos-1]):''}
+ ${pos+1<order.length?b('archive','下一篇','plain',order[pos+1]):''}
+ ${b('terms','本篇词表')+b('home','返回')}</div>`;
 }
 function story(index){
   const l=lessons[index];
-  return `<article class="paper">
+  const hide=archive!==null||s.hideZh;
+  return `<article class="paper reading">
   <div class="cover" style="background:${sky(index)}"><div><span class="tag">DAY ${String(index+1).padStart(2,'0')}　/　${String(lessons.length).padStart(2,'0')}</span>
-  <h1 lang="en">${l.title}</h1><strong class="zhTitle" ${s.hideZh?'hidden':''}>${esc(l.titleZh)}</strong><p>${l.question}</p></div>${scene(index,l)}</div>
+  <h1 lang="en">${l.title}</h1><strong class="zhTitle">${esc(l.titleZh)}</strong><p>${l.question}</p></div>${scene(index,l)}</div>
   <div class="page">
     <div class="tools"><button class="primary" id="say" data-do="play"><span aria-hidden="true">▶</span> 播放跟读</button>
     <select aria-label="朗读语速" id="speed">${[.7,.85,1].map(r=>`<option value="${r}" ${r===rate?'selected':''}>${r}× ${r===1?'原速':r===.85?'跟读':'慢读'}</option>`).join('')}</select>
     ${b('restart','↻ 重播','link')}
-    <button type="button" class="plain" id="zhSwitch" data-do="bilingual" aria-pressed="${!s.hideZh}">${s.hideZh?'显示中文':'隐藏中文'}</button>
-    <small id="audioStatus">点亮色词看释义</small></div>
-    <div class="story${s.hideZh?'':' paired'}" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}<span class="meaning" lang="zh-CN">${esc(l.zh[i])}</span></span> `).join('')}</p></div>
-    <div class="end">${archive!==null?b('home','回到晨读'):`<small>自己读一遍，再合上故事练回忆。</small>${b('task','跟读目标词','plain','words')+big('read',a.stage==='read'?'去练习':'继续学习')}`}</div>
+    <button type="button" class="plain" id="zhSwitch" data-do="bilingual" aria-pressed="${!hide}">${hide?'显示中文':'隐藏中文'}</button>
+    <small id="audioStatus">点句子看中文，点亮色词看释义</small></div>
+    <div class="story${hide?'':' paired'}" lang="en">${l.lines.map((line,i)=>`${i===0?'<p>':i===Math.ceil(l.lines.length/2)?'</p><p>':''}<span class="sentence" tabindex="0">${esc(line).replace(/\[([\w-]+)\]/g,(_,id)=>b('word',esc(words.get(id).en),'word',id))}<span class="meaning" lang="zh-CN">${esc(l.zh[i])}</span></span> `).join('')}</p></div>
+    <div class="end">${archive!==null?`<section id="terms" hidden><h2>本篇词表</h2>${l.ids.map(id=>b('word',esc(words.get(id).en)+' · '+esc(words.get(id).zh),'plain',id)).join('')}</section>`:`<small>自己读一遍，再合上故事练回忆。</small>${b('task','跟读目标词','plain','words')+big('read',a.stage==='read'?'去练习':'继续学习')}`}</div>
   </div></article>`;
+}
+function favorites(){
+ try{return new Set(JSON.parse(localStorage.getItem(progressKey(readerId)+'.stars')||'[]'));}catch{return new Set();}
 }
 function detail(id){
   stop();
   const w=words.get(id);
-  sheet.innerHTML=`<div class="row"><small>${origin(w)} ${mark(w)}</small>${b('close','关闭')}</div>
-    <h2 id="wordTitle" lang="en">${esc(w.en)}</h2><p>${esc(w.zh)}</p>
-    ${w.example?`<blockquote lang="en">${esc(w.example)}<span class="translation" lang="zh-CN">${esc(w.exampleZh)}</span></blockquote>`:''}
+  const target=w.example?w:[...words.values()].find(t=>t.example&&t.en===w.en);
+  const sample=target?.example||examples[w.en];
+  sheet.innerHTML=`<div class="row"><small>${origin(w)} ${mark(w)}</small>${b('close','返回')}</div>
+    <h2 id="wordTitle" lang="en">${esc(w.en)}</h2><small>参考音标 /${esc(ipa[id]||'待补充')}/</small><p>${esc(w.zh)}</p>
+    <small>${s.items[id]?'已学':'未学'}${s.mistakes?.[id]?(s.mistakes[id].passed?' · 已订正':' · 错题待订正'):''} · ${target?titleOf(target.id):'补充词库 · 暂无对应故事'}</small>
+    ${b('favorite',favorites().has(id)?'取消收藏':'收藏到本机','plain',id)}
+    ${sample?`<small>${target?'故事例句':'用法例句'}</small><blockquote lang="en">${esc(sample)}${target?`<span class="translation" lang="zh-CN">${esc(target.exampleZh)}</span>`:''}</blockquote>`:''}
     <div class="row">${b('listen',speaker+' 听发音','primary',id)}${w.example?b('example','听例句','plain',id):''}</div><small id="wordAudio"></small>`;
-  sheet.showModal();
+  sheet.dataset.term=id;
+  if(!sheet.open)sheet.showModal();
 }
 function quiz(){
   const q=drill||a;
   const id=drill?.id||a.queue[a.pos],w=words.get(id),gap=(drill?.mode||kind(s,id,words))==='gap',review=!a.ids.includes(id);
-  return `<div class="paper page exercise"><div class="row"><span class="tag">${drill?'错题再练':(review?'到期复习':'新词回忆')+' · '+(a.pos+1)+' / '+a.queue.length}</span>${drill?b('book','返回错题本','link'):(q.solved||q.hint?'':b('help','看提示','link'))}</div>
+  return `<div class="paper page exercise"><div class="row"><span class="tag">${drill?'错题再练':(review?'到期复习':'新词回忆')+' · '+(a.pos+1)+' / '+a.queue.length}</span>${drill?b('book','返回','link'):(q.solved||q.hint?'':b('help','看提示','link'))}</div>
     <h1>${gap?'把故事里的空补上':'看中文，想英文'}</h1>
     <div class="cue">${gap?`<p lang="en">${esc(w.blank)}</p>`:''}<p class="${gap?'note':''}">${esc(w.zh)}</p></div>
     <form id="answerForm"><input id="answer" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="${w.en.includes(' ')?'输入英文短语':'输入英文单词'}" maxlength="100" aria-label="英文答案" value="${esc(q.typed)}" ${q.solved?'disabled':''}>
-    <button class="primary">${q.solved?(drill?'回错题本':'下一步 →'):'检查答案'}</button></form>
+    <button class="primary">${q.solved?(drill?(drill.rest.length?'下一题':'返回'):'下一步 →'):'检查答案'}</button></form>
     <p id="feedback" role="status" class="${q.solved?'positive':''}">${q.solved?'答对了！ '+esc(w.example)+'<span class="translation">'+esc(w.exampleZh)+'</span>':q.hint?'提示 · '+w.en.split(' ').map(t=>t[0]+' _'.repeat(t.length-1)).join('　'):''}</p>
     <div class="row">${q.solved?b('example',speaker+' 听例句','plain',id):b('reveal','查看答案再试','link')}</div>
   </div>`;
@@ -356,6 +382,15 @@ function rateWords(){
       return `<li><div><strong lang="en">${esc(w.en)}</strong><small>${esc(w.zh)}</small></div>${b('rate',a.again[id]?'明天再练':'记住了',a.again[id]?'again':'plain',id)}</li>`;
     }).join('')}</ul><div class="end"><small>记住的词按第 1、2、4、7、14 天复习。</small>${!missing?big('finish','提交自评'):b('task','还差 · '+missing.title,'primary','rate')}</div></div>`;
 }
+function sentence(text){
+ return text?`<small>我的造句 · 原文</small><div lang="en">${esc(text)}</div><small class="tip">修改建议 · ${esc(feedback(text))}</small>`:'';
+}
+function report(){
+ const attempts=Object.values(s.history||{}).filter(h=>['gap','recall'].includes(h[2]));
+ return `<details class="report"><summary>家长报告 · 当前档案</summary>
+ <p>累计完成 ${s.next} 篇，连续阅读 ${streak(s,day())} 天。已学 ${Object.keys(s.items).length} 个词，完成 ${journey(s,lessons).reviews} 次到期词复习。</p>
+ <p>${attempts.length?'回忆与填空答对 '+attempts.filter(h=>h[4]).length+' / '+attempts.length+' 次（含重试）。':'暂无逐题记录。'}错题本中还有 ${pendingErrors().length} 个词待订正。</p></details>`;
+}
 function completed(){
   const next=Math.min(...Object.values(s.items).map(i=>i.due??Infinity));
   const count=Object.values(s.items).filter(i=>i.due===day()+1).length;
@@ -364,31 +399,45 @@ function completed(){
   const today=readToday(s,a.date);
   const newWords=today.reduce((n,i)=>n+lessons[i].ids.length,0);
   const upcoming=lessons[a.paused?a.idx:firstUnread(s,lessons)];
-  return `<div class="paper page exercise"><span class="tag">累计已读 ${s.next} / ${lessons.length} 篇故事</span>
+  return `<div class="paper page exercise finished">
   <h1>${a.stage==='rest'?'今天没有到期的词':'晨读完成！'}</h1>
   ${today.length?`<p>今天读了 ${today.length} 篇 · 学了 ${newWords} 个新词</p>`:''}
   ${atLimit(s,a.date)?`<section class="extraLesson">
     <strong>今天学得真棒！明天再来吧。</strong>
-    <small>今天的两课都学完了，可以休息，也可以回顾一下学过的词。</small>
+    <small>今天的两篇都读完了，可以休息，也可以回顾一下学过的词。</small>
     <div class="tools">${b('todayWords','复习今天的词','primary')}${b('browse','浏览词库')}</div>
   </section>`:upcoming&&a.idx!==null?`<section class="row extraLesson"><div>
-    <strong>${a.paused?'进度已保存，下次接着读吧。':'今天的内容学完啦，还想再学一课吗？'}</strong>
-    <small>《${esc(upcoming.titleZh)}》 · ${upcoming.ids.length} 个新词 · ${a.paused?'随时可以继续':'每天最多两课，也可以明天读'}</small></div>
-    ${a.paused?big('resumeExtra','继续加学'):big('extra','再学一课')}</section>`:''}
+    <strong>${a.paused?'进度已保存，下次接着读吧。':'今天完成啦，接下来自己选。'}</strong>
+    <small>${esc(upcoming.title)} · ${esc(upcoming.titleZh)} · ${upcoming.ids.length} 个新词 · ${a.paused?'随时可以继续':'加读不占明天的名额，每天最多两篇'}</small></div>
+    <div class="chips">${a.paused?big('resumeExtra','继续加读'):big('extra','再读一篇')}${b('tomorrow','明天继续')}</div></section>`:''}
   <p>${recap}${upcoming?'':'新故事会继续更新，你也可以重读喜欢的篇目。'}</p>
-  <ul>${order.map((idx,i)=>`<li><div><strong lang="en">${esc(lessons[idx].title)}</strong><small>${esc(s.writes[i]?.text||lessons[idx].question)}</small></div>${b('archive','重读','plain',idx)}</li>`).reverse().join('')}</ul></div>`;
+  <small>到期词来自已读故事，按第 1、2、4、7、14 天安排，标为明天再练的词从头算。错题本可以另外练。</small>
+  ${order.length?'<h2>已读故事</h2>':''}
+  <ul>${order.map((idx,i)=>`<li><div><strong>${esc(lessons[idx].title)} · ${esc(lessons[idx].titleZh)}</strong><small>${when(s.writes[i]?.date)} 完成 · ${lessons[idx].ids.length} 个新词</small>${sentence(s.writes[i]?.text)}</div><button class="plain" aria-label="重读《${esc(lessons[idx].titleZh)}》" data-do="archive" data-id="${idx}">重读</button></li>`).reverse().join('')}</ul></div>`;
+}
+const errorsByCount=()=>listMistakes(s).sort((a,b)=>b[1].count-a[1].count);
+const pendingErrors=()=>errorsByCount().filter(([,m])=>!m.passed);
+const titleOf=id=>{const l=lessons.find(l=>l.ids.includes(id));return l?esc(l.title)+' · '+esc(l.titleZh):'';};
+function compare(last,word){
+ const diff=spelling(last.toLowerCase(),word.toLowerCase());
+ return [0,1].map(i=>`<small>${i?'正确拼写':'上次写成'} <code aria-label="${esc(i?word:last)}">${diff.map(row=>row[0]===row[1]?esc(row[i]):'<mark>'+esc(row[i])+'</mark>').join('')}</code></small>`).join('');
 }
 function notebook(){
-  const list=listMistakes(s),pending=list.filter(([,m])=>!m.passed);
-  return `<section class="paper page exercise notebook"><div class="row"><h1>我的错题本</h1>${b('home','回到晨读')}</div>
+  const list=errorsByCount(),pending=list.filter(([,m])=>!m.passed);
+  return `<section class="paper page exercise notebook"><div class="row"><h1>我的错题本</h1>${b('home','返回')}</div>
     <p>${!list.length?'还没有错题。答错的词会自动记在这里。':`待订正 ${pending.length} 个，已订正 ${list.length-pending.length} 个。再练答对后会保留记录，不影响每日复习。`}</p>
+    ${list.length?'<small>按答错次数从多到少排列。标色处是差异，· 表示空位。</small>'+b('retryAll','全部再练','plain'):''}
     <ul>${list.map(([id,m])=>{
       const w=words.get(id),d=new Date(m.date*86400000);
       return `<li><div><small>${m.passed?'已订正':'待订正'} · 答错 ${m.count} 次 · ${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日</small>
        <strong>${esc(w.zh)}</strong>
-       <small>上次写成 <span lang="en">${esc(m.last)}</span></small>
+       <small>${titleOf(id)} · /${ipa[id]}/</small>${compare(m.last,w.en)}
+       ${b('listen',speaker+' 发音','link',id)}
        ${b('word','查看正确答案','link',id)}</div>${b('retry','再练一次',m.passed?'plain':'primary',id)}</li>`;
     }).join('')}</ul></section>`;
+}
+function beginDrill([id,...rest]){
+ drill={id,mode:s.mistakes[id].mode,typed:'',rest};render();window.scrollTo(0,0);
 }
 function openBook(){
   inLibrary=false;archive=null;bookOpen=true;drill=null;
@@ -398,14 +447,13 @@ $('errors').onclick=()=>{if(!a)return;if(bookOpen&&!drill){bookOpen=false;render
 function render(){
   playlist=[];stop();
   updateHeader();
-  $('library').innerHTML=inLibrary?'回到晨读':libraryLabel;
+  $('swim').hidden=inLibrary||bookOpen||archive!==null;
+  $('swim').classList.toggle('away',$('swim').hidden);
+  $('library').innerHTML=inLibrary?'返回':libraryLabel;
   if(inLibrary)return library();
   if(bookOpen){app.innerHTML=drill?quiz():notebook();return;}
   if(archive!==null){
-    const done=completedOrder(s).includes(archive);
-    const choose=!done&&a.stage==='done'&&a.idx!==null&&!atLimit(s,a.date);
-    app.innerHTML=`<div class="row"><strong>${done?'重读':'提前看故事 · 不改变学习记录'}</strong>
-      ${choose?b('extra','加学这一课','primary',archive):''}${b('home','回到晨读')}</div>`+story(archive);
+    app.innerHTML=rereadControls(archive)+story(archive);
     return;
   }
   const view=panel||a.stage;
@@ -413,8 +461,9 @@ function render(){
   const capped=atLimit(s,a.date);
   const html=panel==='todayWords'?recapTask(panel):a.paused||capped?completed():panel==='write'&&(a.composed||journey(s,lessons).complete)?recapTask('write'):renderWork[view]?.()??recapTask(view);
   const breakBar=!capped&&a.extra&&!a.paused&&a.stage!=='done'?
-    `<div class="row extraLesson"><strong>今天已完成 · 这课可以随时停</strong>${b('pauseExtra','今天先到这里')}</div>`:'';
+    `<div class="row extraLesson"><strong>今天已完成 · 这一篇可以随时停</strong>${b('pauseExtra','今天先到这里')}</div>`:'';
   app.innerHTML='<div id="trail"></div><div id="work">'+breakBar+html+'</div>';
+  app.insertAdjacentHTML('beforeend',report());
   updateTrail();
 }
 function commit(top=false){
@@ -423,21 +472,24 @@ function commit(top=false){
 }
 const libraryLabel=$('library').innerHTML;
 function library(){
-  app.innerHTML=`<section class="paper page bank"><div class="row"><h1>全部词库</h1>${b('home','回到晨读')}</div>
-  <p>Reading 四个部分共 770 条，核心短语 429 条。星号沿用原资料。${words.size>1199?"另有补充词汇 "+(words.size-1199)+" 条。":""}</p>
-  <div class="filters"><input type="search" id="search" placeholder="查英文或中文" aria-label="查英文或中文">
+  app.innerHTML=`<section class="paper page bank"><div class="row"><h1>全部词库</h1>${b('home','返回')}</div>
+  <p>Reading 四个部分共 770 条，核心短语 429 条。★ 是原资料标出的高频词，不代表个人答错次数。${words.size>1199?"另有补充词汇 "+(words.size-1199)+" 条。":""}</p>
+  <details class="bankFilters" open><summary>查词与筛选</summary><div class="filters"><input type="search" id="search" placeholder="查英文或中文" aria-label="查英文或中文">
   <select id="part" aria-label="资料分类"><option value="">全部分类</option>${names.map((name,i)=>`<option value="${i===4?'p':'r'+(i+1)}">${name}</option>`).join('')}${words.size>1199?'<option value="extra-">补充词汇</option>':''}</select>
   <select id="topic"  aria-label="短语分组"><option value="">短语分组</option>${[...new Set([...words.values()].filter(w=>w.id.startsWith('p')).map(w=>w.group))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
-  <label><input type="checkbox" id="hot"> 只看高频</label></div>
+  <select id="alpha" aria-label="首字母"><option value="">A–Z</option>${Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ',v=>'<option>'+v+'</option>').join('')}</select>
+  <select id="learned" aria-label="学习状态"><option value="">全部状态</option><option value="done">已学</option><option value="new">未学</option><option value="star">本机收藏</option><option value="error">错题</option></select>
+  <label><input type="checkbox" id="hot"> 只看高频</label></div></details>
   <p id="found" role="status"></p><ul id="results"></ul><div id="more"></div></section>`;
   limit=40;search();
 }
 function search(){
   const query=normalize($('search').value),part=$('part').value,group=$('topic').value;
-  const list=[...words.values()].filter(w=>w.id.startsWith(part)&&(!group||w.group===group)&&(!$('hot').checked||w.hot)&&normalize(w.en+' '+w.zh).includes(query));
+  const key=$('learned').value,stars=favorites();
+  const list=[...words.values()].filter(w=>(!key||({done:!!s.items[w.id],new:!s.items[w.id],star:stars.has(w.id),error:!!s.mistakes?.[w.id]})[key])&&w.en.toUpperCase().startsWith($('alpha').value)&&w.id.startsWith(part)&&(!group||w.group===group)&&(!$('hot').checked||w.hot)&&normalize(w.en+' '+w.zh).includes(query));
   $('found').textContent='找到 '+list.length+' 条';
-  $('results').innerHTML=list.slice(0,limit).map(w=>`<li><div><strong lang="en">${esc(w.en)}</strong> ${mark(w)}<p>${esc(w.zh)}</p><small>${origin(w)}</small></div>${b('word','查看','plain',w.id)}</li>`).join('');
-  $('more').innerHTML=limit<list.length?b('more','再看 40 条'):'';
+  $('results').innerHTML=list.slice(0,limit).map(w=>`<li><div><strong lang="en">${esc(w.en)}</strong> ${mark(w)}<p>${esc(w.zh)}</p><small>${origin(w)} · ${s.items[w.id]?'已学':'未学'}${stars.has(w.id)?' · 已收藏':''}</small></div>${b('word','查看','plain',w.id)}</li>`).join('');
+  $('more').innerHTML=(limit<list.length?b('more','再看 40 条'):'')+b('top','回到顶部');
 }
 $('library').onclick=()=>{if(!a)return;archive=null;drill=null;bookOpen=false;inLibrary=!inLibrary;commit(true);};
 document.addEventListener('input',e=>{
@@ -449,7 +501,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const {id,value}=e.target;
   if(id==='speed'){rate=s.rate=Number(value);rateChanged();persist();}
-  if(['part','hot','topic'].includes(id)){
+  if(['part','hot','topic','alpha','learned'].includes(id)){
     if(id==='topic' && value)$('part').value='p';
     if(id==='part' && value!=='p')$('topic').value='';
     limit=40;search();
@@ -466,7 +518,9 @@ app.addEventListener('submit',e=>{
   e.preventDefault();
   if(a.date!==day())return refreshDay();
   const q=drill||a;
-  if(q.solved){if(drill)return openBook();advance(a);commit(true);return;}
+  if(q.solved){
+    if(drill?.rest?.length){beginDrill(drill.rest);return;}
+    if(drill)return openBook();advance(a);commit(true);return;}
   const id=drill?.id||a.queue[a.pos],w=words.get(id);
   if(!normalize($('answer').value)){$('feedback').textContent='试着写下你想到的英文。';return;}
   if(repeated(e.target,$('answer').value))return;
@@ -488,12 +542,24 @@ app.addEventListener('submit',e=>{
 sheet.addEventListener('close',stop);
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-do]');
+  if(!button){
+    const line=e.target.closest('.story:not(.paired) .sentence');
+    if(line){
+      line.classList.toggle('peek');
+      const any=document.querySelector('.sentence.peek');
+      $('zhSwitch').textContent=any?'显示全部中文':'显示中文';
+    }
+  }
   if(!button||!a)return;
   if(a.date!==day())return refreshDay();
   const {do:action,id}=button.dataset;
   switch(action){
-    case 'expand':expanded=!expanded;updateTrail();return;
-    case 'week':routeWeek=Number(id);updateTrail();document.querySelector('.lane').scrollLeft=0;return;
+    case 'slide':{const lane=document.querySelector('.lane');lane.scrollLeft+=Number(id)*lane.clientWidth*.8;return;}
+    case 'filterBadge':
+      document.querySelectorAll('.award').forEach(el=>el.hidden=![true,el.classList.contains('won'),!el.classList.contains('won'),el.dataset.milestone==='true'][+id]);
+      document.querySelectorAll('[data-do=filterBadge]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));return;
+    case 'expand':expanded=!expanded;if(!expanded)routeWeek=weekOf(a.idx??Math.min(s.next,lessons.length-1));updateTrail();return;
+    case 'week':routeWeek=Number(id);$('taskList').hidden=true;updateTrail();return;
     case 'room':stop();if(persist())race.show();return;
     case 'challenge':stop();showRound(Number(id));return;
     case 'copyCard':{
@@ -506,8 +572,9 @@ document.addEventListener('click',e=>{
     case 'closeWall':$('wall').close();return;
     case 'todayWords':panel='todayWords';break;
     case 'browse':$('library').click();return;
+    case 'tomorrow':button.closest('.extraLesson').innerHTML='<strong>明天见！进度已保留，可以关掉页面了。</strong>';return;
     case 'extra':
-      if(!startExtra(s,lessons,day(),id?Number(id):undefined))return;
+      if(!startExtra(s,lessons,day()))return;
       a=s.session;routeWeek=weekOf(a.idx);expanded=false;panel=null;archive=null;
       break;
     case 'pauseExtra':case 'resumeExtra':
@@ -515,6 +582,7 @@ document.addEventListener('click',e=>{
       a.paused=action==='pauseExtra';panel=null;expanded=false;
       break;
     case 'node':
+      if(+id!==a.idx&&!completedOrder(s).includes(+id))return;
       if(atLimit(s,a.date)&&!completedOrder(s).includes(Number(id))){
         panel=null;expanded=false;break;
       }
@@ -526,17 +594,24 @@ document.addEventListener('click',e=>{
     case 'speak':playlist=[id];playNext();return;
     case 'home':panel=null;inLibrary=false;archive=null;bookOpen=false;drill=null;break;
     case 'book':return openBook();
-    case 'retry':drill={id,mode:s.mistakes[id].mode};render();window.scrollTo(0,0);return;
+    case 'retryAll':return beginDrill(errorsByCount().map(([key])=>key));
+    case 'retry':return beginDrill([id]);
+    case 'favorite':{
+      const set=favorites();if(set.has(id))set.delete(id);else set.add(id);
+      try{localStorage.setItem(progressKey(readerId)+'.stars',JSON.stringify([...set]));}catch{button.textContent='未保存，请检查存储权限';return;}
+      button.textContent=set.has(id)?'取消收藏':'收藏到本机';if(inLibrary)search();return;
+    }
+    case 'terms':$('terms').hidden=false;$('terms').scrollIntoView({block:'center'});return;
+    case 'top':window.scrollTo(0,0);return;
     case 'bilingual':{
-      s.hideZh=!s.hideZh;
-      document.querySelector('.story').classList.toggle('paired',!s.hideZh);
-      document.querySelector('.zhTitle').hidden=s.hideZh;
-      button.textContent=s.hideZh?'显示中文':'隐藏中文';
-      button.setAttribute('aria-pressed',String(!s.hideZh));
-      persist();return;
+      const paired=document.querySelector('.story').classList.toggle('paired');
+      document.querySelectorAll('.peek').forEach(el=>el.classList.remove('peek'));
+      button.textContent=paired?'隐藏中文':'显示中文';
+      button.setAttribute('aria-pressed',String(paired));
+      if(archive===null){s.hideZh=!paired;persist();}return;
     }
     case 'more':limit+=40;search();return;
-    case 'archive':archive=Number(id);break;
+    case 'archive':if(!completedOrder(s).includes(+id))return;archive=Number(id);break;
     case 'close':sheet.close();return;
     case 'listen':pronounce(words.get(id));return;
     case 'example':pronounce(words.get(id),true);return;
@@ -591,42 +666,46 @@ document.addEventListener('click',e=>{
 
 const roundDialog=$('round');
 function showRound(w){
+ if(!rounds[w]||!unlocked(s,w))return;
+
  s.rounds??={};
  const state=s.rounds[w]??={pos:0,right:0};
- const qs=rounds[w];
+ const qs=rounds[w],index=remaining(state)[0];
  roundDialog.dataset.week=w;
  roundDialog.innerHTML=`<div class="row"><strong>第 ${w+1} 周挑战</strong><button class="link" data-round="close">返回</button></div>
- ${state.done&&!state.replay?`<h2>完成挑战 · ${state.right*2} / 10 分</h2>
- <p>首次答对 ${state.right} 题。再练不会改变比赛成绩。</p><button class="primary" data-round="again">再练一次</button>`:
- `<small>${state.replay?'再练不计分':'每题首次答对得 2 分'} · ${state.pos+1} / 5</small>
- <div class="cue"><span lang="en">${qs[state.pos][1]}</span><small>${esc(words.get(qs[state.pos][0]).zh)}</small></div>
+ ${state.done&&!state.replay?`<h2>完成挑战 · ${state.right*3} / 15 分</h2>
+ <p>首次答对 ${state.right} 题，折合榜单 ${state.right*2} / 10 分。再练不会改变比赛成绩。</p><button class="primary" data-round="again">再练一次</button>`:
+ `<p>共 5 题。首次答对得 3 分，折合榜单 2 分。答错或看答案后再答不得分。跳过后会回到这题，退出保存已答进度。</p>
+ <small>${state.replay?'再练不计分':'当前 '+state.right*3+' 分'} · 已完成 ${state.pos} / 5</small><progress aria-label="挑战进度" value="${state.pos}" max="5"></progress>
+ <div class="cue"><span lang="en">${qs[index][1]}</span><small>${esc(words.get(qs[index][0]).zh)}</small></div>
  <form id="roundForm"><input required aria-label="挑战答案" maxlength="90" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
- <button class="primary">检查</button></form>
- <p role="status"></p><button class="link" data-round="hint">看答案再试</button>`}`;
+ <button class="primary" disabled>检查</button></form>
+ <p role="status"></p><button class="link" data-round="hint">看答案再试</button>${state.pos<4?'<button class="link" data-round="skip">跳过，稍后答</button>':''}`}`;
  if(!roundDialog.open)roundDialog.showModal();
 }
+roundDialog.addEventListener('input',e=>{e.target.form.querySelector('button').disabled=!normalize(e.target.value);});
 roundDialog.addEventListener('click',e=>{
  const op=e.target.dataset.round,w=Number(roundDialog.dataset.week),r=s.rounds[w];
  if(op==='close')roundDialog.close();
- if(op==='again'){Object.assign(r,{pos:0,replay:true,miss:false});persist();showRound(w);}
+ if(op==='skip'){skip(r);persist();showRound(w);}
+ if(op==='again'){Object.assign(r,{pos:0,replay:true,miss:false,order:[0,1,2,3,4],misses:{}});persist();showRound(w);}
  if(op==='hint'){
   r.miss=true;persist();
-  roundDialog.querySelector('[role=status]').textContent='再写一次 · '+words.get(rounds[w][r.pos][0]).en;
+  roundDialog.querySelector('[role=status]').textContent='再写一次 · '+words.get(rounds[w][remaining(r)[0]][0]).en;
  }
 });
 roundDialog.addEventListener('submit',e=>{
  e.preventDefault();
  const w=Number(roundDialog.dataset.week),r=s.rounds[w],input=e.target.querySelector('input');
  if(!normalize(input.value)||repeated(e.target,input.value))return;
- const right=correct(input.value,words.get(rounds[w][r.pos][0]).en);
+ const right=correct(input.value,words.get(rounds[w][remaining(r)[0]][0]).en);
  recordAttempt(w,'week',input.value,right);
  if(!right){
   r.miss=true;persist();input.select();
   roundDialog.querySelector('[role=status]').textContent='再想一想，也可以看答案后重试。';return;
  }
- if(!r.miss&&!r.replay)r.right++;
- r.miss=false;
- if(++r.pos===5){
+ solved(r);
+ if(r.pos===5){
   if(!r.done){
    r.done=true;race.submit({type:'week',n:w+1,right:r.right});
   }
@@ -634,3 +713,51 @@ roundDialog.addEventListener('submit',e=>{
  }
  persist();showRound(w);
 });
+
+// Share view names only. Never put a learner name, answer or room key in the URL.
+function navigation(){
+ const views=['wall','round','contest','listenPanel','readers'];
+ function route(){
+  if(sheet.open)return 'word-'+sheet.dataset.term;
+  const open=views.find(k=>$(k).open);
+  if(open)return open==='round'?'challenge-'+(+roundDialog.dataset.week+1):open;
+  return inLibrary?'library':bookOpen?'errors':archive!==null?'story-'+(archive+1):expanded?'week-'+(routeWeek+1):'';
+ }
+ function saveView(replace=false){
+  const name=route();
+  if(location.hash.slice(1)===name)return;
+  const leaving=views.includes(location.hash.slice(1))||/^#(word|challenge)-/.test(location.hash);
+  history[replace||!name||leaving?'replaceState':'pushState'](null,'',location.pathname+(name?'#'+name:''));
+ }
+ function restore(){
+  const [name,num]=location.hash.slice(1).split('-'),i=Number(num)-1;
+  for(const k of [...views,'sheet'])if($(k).open)$(k).close();
+  panel=drill=null;expanded=false;inLibrary=name==='library';bookOpen=name==='errors';
+  archive=name==='story'&&completedOrder(s).includes(i)?i:null;
+  routeWeek=weekOf(a.idx??Math.min(s.next,lessons.length-1));
+  if(name==='week'&&themes[i]){expanded=true;routeWeek=i;}
+  render();
+  if(name==='wall'){$('wall').innerHTML=wall(s,lessons);$('wall').showModal();}
+  if(name==='round'||name==='challenge')showRound(i);
+  if(name==='listenPanel')$('listenOpen').click();
+  if(name==='readers')showReaders();
+  if(name==='contest')race.show();
+  if(name==='word'&&words.has(location.hash.slice(6)))detail(location.hash.slice(6));
+  saveView(true);
+ }
+ if(location.hash)restore();
+ window.addEventListener('hashchange',restore);
+ const observer=new MutationObserver(()=>saveView());
+ for(const k of [...views,'sheet'])observer.observe($(k),{attributes:true,attributeFilter:['open']});
+ observer.observe(app,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{
+  for(const k of ['reviews','motivation']){
+   const menu=$(k);
+   if(menu?.open&&(!menu.contains(e.target)||e.target.closest('button')))menu.open=false;
+  }
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('.sentence'))e.target.click();
+  if(e.key==='Escape')for(const k of ['reviews','motivation'])if($(k))$(k).open=false;
+ });
+}

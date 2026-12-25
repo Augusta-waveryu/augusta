@@ -35,7 +35,7 @@ with sync_playwright() as pw:
   assert page.locator('.word').count()==6
   shot('day1')
   bank=page.evaluate("async()=>await (await fetch('words.json')).json()")
-  tap('#library');expect('#found',str(len(bank)))
+  tap('#reviews summary');tap('#library');expect('#found',str(len(bank)))
   page.check('#hot');expect('#found',str(sum(bool(x[4]) for x in bank)))
   page.fill('#search','earn money');expect('#found','1 条')
   page.uncheck('#hot');page.fill('#search','')
@@ -67,7 +67,7 @@ with sync_playwright() as pw:
   shot('complete');act('archive');act('home')
   page.clock.set_fixed_time(datetime.datetime(2026,12,23,1,tzinfo=datetime.timezone.utc))
   page.reload(wait_until='networkidle');page.wait_for_selector('#say')
-  expect('h1','A Hat for Two');expect('.taskLabel','待复习 6')
+  expect('h1','A Hat for Two');expect('.readerDay','待复习 6')
   shot('day2');act('read');expect('.tag','到期复习');expect('.cue','_____');study(1,'aquarium')
   page.goto(base+'/learning/',wait_until='networkidle')
   assert page.locator('a[href="/pet/"]').count()>=1

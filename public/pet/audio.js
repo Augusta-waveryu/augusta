@@ -38,7 +38,7 @@ function createPlayer(loop){
       pointer=0;
       while(pointer+1<story.length && media.currentTime>=cuts[pointer+1])pointer++;
     }
-    if(loop)return;
+    if(loop){loop.line?.(story[pointer]);return;}
     const part=(cuts?.length||task.native)?'第 '+(pointer+1)+' / '+story.length+' 句':'正在跟读';
     const label=part+(task.native?' · 设备语音':'');
     if($('audioStatus')?.textContent!==label)status(label);
@@ -77,7 +77,7 @@ function createPlayer(loop){
   function native(){
     const id=generation;
     if(!synth||!window.SpeechSynthesisUtterance)return failed();
-    if(loop)loop.fallback();
+    if(loop){loop.fallback();progress();}
     else if(task.story)progress();
     else if($('wordAudio'))$('wordAudio').textContent='使用设备语音';
     try{

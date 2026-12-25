@@ -80,7 +80,7 @@ with sync_playwright() as pw:
   tab.click('#reader')
   assert tab.locator('[data-reveal]').count()==0 and tab.locator('#issuePin').count()==0
   assert tab.locator('.person').count()==1 and '已读 2 篇 · 3 枚徽章' in tab.inner_text('.person')
-  tab.click('[data-back]');tab.click('[data-do=room]');tab.wait_for_selector('#ranks li')
+  tab.click('[data-back]');tab.click('#motivation summary');tab.click('[data-do=room]');tab.wait_for_selector('#ranks li')
   assert '48 分' in tab.inner_text('#ranks li')
   tab.click('[data-race=back]')
  b=device(desktop)
@@ -113,11 +113,11 @@ with sync_playwright() as pw:
  c.click('#editPair');assert current(c)['next']==0
  c.click('#pair button');c.locator('#pairPreview .person').first.click();check_current(c)
  print('PASS same nickname + avatar, progress disambiguated, go back then choose, no duplicates')
- a.tap('#reader');a.tap('#backup summary');a.tap('#guard')
+ a.tap('#reader');a.tap('#guard')
  a.wait_for_selector('#guard[aria-pressed=true]')
  res=call(dict(op='nicknameFind',name=name,avatar=8))
  assert len(res['matches'])==1 and res['matches'][0]['stories']==0
- a.tap('#issuePin');a.wait_for_selector('#issueResult strong')
+ a.tap('#backup summary');a.tap('#issuePin');a.wait_for_selector('#issueResult strong')
  pin=a.inner_text('#issueResult strong');assert len(pin)==6
  b=device(desktop)
  b.click('#reader');b.click('#transfer summary')
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
  b.reload();synced(b);b.wait_for_selector('#swim .mine');assert current(b)==expected
  b.click('#reader')
  assert b.locator('.person').count()==1 and '已读 2 篇 · 3 枚徽章' in b.inner_text('.person')
- b.click('[data-back]');b.click('[data-do=room]');b.wait_for_selector('#ranks li')
+ b.click('[data-back]');b.click('#motivation summary');b.click('[data-do=room]');b.wait_for_selector('#ranks li')
  assert '48 分' in b.inner_text('#ranks li')
  assert not errors,errors
  print('PASS desktop preview, single restored account, complete state, 2 stories / 3 badges / 48 points, 17 events, 3 mistakes, refresh')

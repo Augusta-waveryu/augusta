@@ -36,6 +36,7 @@ function reset(){
  expiry=setTimeout(()=>lock('管理页已锁定，请重新打开私密链接。'),300000);
 }
 function render(){
+ panel.querySelector('[data-race=visibility]').textContent=board.hideScores?'向同学开放榜单和泳道':'向同学隐藏榜单和泳道';
  panel.querySelector('#ranks').innerHTML=ranks(board,period);
  for(const b of panel.querySelectorAll('.filters button'))b.setAttribute('aria-pressed',String(b.dataset.race===period));
 }
@@ -47,7 +48,7 @@ function show(){
   <section id="analysis"><div class="row"><h2>学习统计</h2><button class="plain" data-race="stats">更新统计</button></div>
    <small id="statsNote"></small><div id="metrics"></div>
   </section>
-  <h2>同学榜单</h2>
+  <h2>同学榜单</h2><button class="plain" data-race="visibility"></button>
   <div class="row filters"><button data-race="today">今日榜</button><button data-race="week">本周榜</button><button data-race="total">累计总榜</button></div>
   <div id="ranks"></div><div role="status"></div>
   <button class="link" data-race="leave">结束比赛并清空房间</button><div id="confirm"></div>`;
@@ -58,7 +59,7 @@ async function request(op){
  if(busy||!credentials)return;
  busy=true;
  try{
-  const result=await api({op,...credentials});
+  const result=await api({op,...credentials,...(op==='visibility'?{hideScores:!board.hideScores}:{})});
   if(!credentials)return;
   if(op==='close')return lock('比赛已结束，房间已清空。');
   const first=!board;
@@ -82,6 +83,7 @@ panel.addEventListener('click',e=>{
  }
  if(!board||!op)return;
  if(op==='stats')return refreshStats();
+ if(op==='visibility')return request(op);
  if(op==='exit')return lock('已退出管理。');
  if(op==='refresh'){refreshStats();return request('manage');}
  if(op==='leave')panel.querySelector('#confirm').innerHTML='<p>将删除全部成员和成绩，无法恢复。</p><button class="plain" data-race="cancel">取消</button> <button data-race="confirm">确认清空</button>';

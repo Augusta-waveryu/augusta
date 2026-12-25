@@ -52,8 +52,8 @@ with sync_playwright() as pw:
   p.screenshot(path=out/(spec+'-blocked.png'))
   p.tap('#reader');p.wait_for_selector('#readers.legacyDialog[open]')
   p.tap('#readers [data-back]');p.wait_for_selector('#readers',state='hidden')
-  p.tap('#library');p.wait_for_selector('#search')
-  p.tap('#library');p.wait_for_selector('#say')
+  p.tap('#reviews summary');p.tap('#library');p.wait_for_selector('#search')
+  p.tap('#reviews summary');p.tap('#library');p.wait_for_selector('#say')
   assert p.evaluate("window.apiCalls>0") and not errors,errors
   print('PASS',spec,'legacy features absent, secondary resources blocked and API stalled, Day 2 preserved, dialogs and library')
   p.close()

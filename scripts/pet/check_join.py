@@ -23,17 +23,17 @@ with sync_playwright() as pw:
    if not ua:
     p.close()
     continue
-   p.tap('#collection')
+   p.tap('#motivation summary');p.tap('#collection')
    assert p.locator('.postcard').is_hidden()
    p.tap('[data-do=closeWall]')
-   p.tap('[data-do=room]')
+   p.tap('#motivation summary');p.tap('[data-do=room]')
    assert p.locator('#joinRoom [name=name]').count()==1
    assert '管理链接' not in p.inner_text('#contest')
    p.locator('[name=icon]').last.tap()
    assert p.inner_text('#chosenAvatar')=='芝麻虎'
    if label=='chrome-ios':assert p.locator('.portraitGrid').evaluate('(el)=>el.scrollTop>0')
    p.tap('[data-race=back]')
-   p.tap('#reader');p.fill('#nickname','小熊 Mia');p.tap('#signup button');p.tap('[data-do=room]')
+   p.tap('#reader');p.fill('#nickname','小熊 Mia');p.tap('#signup button');p.tap('#motivation summary');p.tap('[data-do=room]')
    assert p.inner_text('#joinName')=='小熊 Mia' and not p.locator('#joinRoom [name=name]').count()
    for i in range(24) if label=='ipad' else [2,11,23]:
     option=p.locator('[name=icon]').nth(i)
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
    if label=='ipad':
     p.locator('[name=icon]').nth(6).tap()
     p.screenshot(path=prefix+engine+'-portraits.png')
-   p.tap('[data-race=rename]');p.fill('#nickname','晴天');p.tap('#signup button');p.tap('[data-do=room]')
+   p.tap('[data-race=rename]');p.fill('#nickname','晴天');p.tap('#signup button');p.tap('#motivation summary');p.tap('[data-do=room]')
    assert p.inner_text('#joinName')=='晴天'
    p.close()
   print(engine,'PASS install hint only for iPad Safari browser, 24 touch choices, scrolling, nickname edit/reuse, one entry')

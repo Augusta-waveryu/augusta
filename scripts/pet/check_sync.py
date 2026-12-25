@@ -81,7 +81,7 @@ with sync_playwright() as pw:
   assert state(b)==state(a)
   b.wait_for_selector('#swim .mine')
   assert b.inner_text('#readerName')=='Cloud'
-  assert b.inner_text('[data-do=room]')=='我的房间'
+  assert b.text_content('[data-do=room]')=='我的房间'
   print('PASS legacy migration and ID recovery: nickname, avatar, room, badge, sentence, quiz, mistakes and review schedule')
   # Pause each device independently, then reconnect both to force a stale base.
   for p in (a,b):p.context.set_offline(True)

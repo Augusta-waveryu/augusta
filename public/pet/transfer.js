@@ -34,9 +34,10 @@ export function mountTransfer(dialog,cloud,id,onRestore){
   guard.disabled=true;
   try{
    const enabled=await cloud.guard(id,guard.getAttribute('aria-pressed')!=='true');
+   find('.safety').firstChild.textContent=enabled?'换机保护已开启。':'知道小名和头像就能进入档案。';
    guard.setAttribute('aria-pressed',String(enabled));guard.textContent=enabled?'关闭换机保护':'开启换机保护';
-   find('#issueResult').textContent=enabled?'已开启。换设备时请先生成换机码。':'已关闭。输入小名、选头像，就能继续学习。';
-  }catch(e){find('#issueResult').textContent=e.message;}
+   find('#guardNotice').textContent=enabled?'已开启。换设备时请先生成换机码。':'已关闭。输入小名、选头像，就能继续学习。';
+  }catch(e){find('#guardNotice').textContent=e.message;}
   finally{guard.disabled=false;}
  };
  if(issue)issue.onclick=async()=>{

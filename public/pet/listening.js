@@ -17,9 +17,10 @@ export function pools(state,lessons,today){
 }
 
 // Keep a bounded back stack, so Previous/Next retraces what was actually heard.
-export function rotation(items,first=[],random=Math.random){
+export function rotation(items,first=[],random=Math.random,sequential=false){
  if(!items.length)throw Error('Empty playlist');
  function shuffle(ids,last){
+  if(sequential)return ids;
   for(let i=ids.length-1;i>0;i--){
    const j=Math.floor(random()*(i+1));
    [ids[i],ids[j]]=[ids[j],ids[i]];
@@ -29,6 +30,9 @@ export function rotation(items,first=[],random=Math.random){
  }
  let list=[...first,...shuffle(items.filter(x=>!first.includes(x)))],pos=0;
  return {
+  get playlist(){return list.slice(Math.floor(pos/items.length)*items.length,Math.floor(pos/items.length)*items.length+items.length);},
+  get position(){return pos%items.length;},
+  seek(index){if(Number.isInteger(index)&&index>=0&&index<items.length)pos+=index-pos%items.length;},
   get current(){return list[pos];},
   get hasPrevious(){return pos>0;},
   move(step){
@@ -79,6 +83,7 @@ export function session(deck,cards,player,draw,clock=globalThis){
  }
  return {
   move,pause,show,
+  seek(i){reset();deck.seek(i);run();},
   toggle(){
    if(playing)return pause();
    playing=true;

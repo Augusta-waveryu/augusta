@@ -22,7 +22,9 @@ with sync_playwright() as pw:
   p.wait_for_selector('#say')
   return p
  def op(p,k):p.tap('[data-race="'+k+'"]')
- def act(p,k):p.locator('[data-do="'+k+'"]').first.tap()
+ def act(p,k):
+  if k=="room":p.tap("#motivation summary")
+  p.locator('[data-do="'+k+'"]').first.tap()
  def sync(p):p.locator('#contest [role=status]').filter(has_text='已同步').wait_for()
  links={}
  def open_admin(p):
@@ -79,7 +81,7 @@ with sync_playwright() as pw:
    players.append(p)
    if i!=2:
     p.tap('#reader');p.fill('#nickname',name);p.tap('#signup button')
-   assert p.locator('[data-do=room]').count()==1 and p.inner_text('[data-do=room]')=='加入小组'
+   assert p.locator('[data-do=room]').count()==1 and p.text_content('[data-do=room]')=='加入小组'
    assert p.locator('#swim').is_hidden() and p.locator('#syncHint').is_hidden()
    act(p,'room')
    if i==2:
@@ -88,10 +90,10 @@ with sync_playwright() as pw:
    else:
     assert not p.locator('#joinRoom [name=name]').count()
     assert p.inner_text('#joinName')==name
-   assert p.locator('.portraitGrid .petFace').count()==24
-   assert p.evaluate("document.body.scrollWidth<=innerWidth && document.querySelector('.portraitGrid').scrollWidth<=document.querySelector('.portraitGrid').clientWidth")
+   assert p.locator('#joinRoom .portraitGrid .petFace').count()==24
+   assert p.evaluate("document.body.scrollWidth<=innerWidth && document.querySelector('#joinRoom .portraitGrid').scrollWidth<=document.querySelector('#joinRoom .portraitGrid').clientWidth")
    icon=[6,23,2][i]
-   choice=p.locator('[name=icon]').nth(icon)
+   choice=p.locator('#joinRoom [name=icon]').nth(icon)
    choice.tap()
    assert choice.is_checked() and p.inner_text('#chosenAvatar')==choice.get_attribute('aria-label')
    if i!=2:p.screenshot(path=prefix+'join-'+name+'.png')
@@ -101,22 +103,22 @@ with sync_playwright() as pw:
    assert p.inner_text('#readerName')==name
    assert not p.locator('#joinRoom').count()
    op(p,'back')
-   assert p.locator('[data-do=room]').count()==1 and p.inner_text('[data-do=room]')=='我的房间'
+   assert p.locator('[data-do=room]').count()==1 and p.text_content('[data-do=room]')=='我的房间'
    assert '加入小组' not in p.inner_text('body') and p.locator('#syncHint').is_visible()
    assert p.locator('#swim .mine .petFace').get_attribute('data-avatar')==str(icon)
    p.reload();p.wait_for_selector('#swim .mine')
-   assert p.inner_text('#readerName')==name and p.inner_text('[data-do=room]')=='我的房间'
+   assert p.inner_text('#readerName')==name and p.text_content('[data-do=room]')=='我的房间'
    if i==2:
     p.tap('#reader');p.tap('[data-mode]');p.fill('#nickname','Local Oak');p.tap('#signup button')
     assert p.inner_text('#readerName')=='Local Oak'
     p.wait_for_selector('#swim .mine')
     assert p.inner_text('#swim .mine').startswith('Oak')
     p.tap('#reader');p.fill('#nickname','Maple');p.tap('#signup button')
-    assert p.inner_text('[data-do=room]')=='加入小组' and p.locator('#swim').is_hidden()
+    assert p.text_content('[data-do=room]')=='加入小组' and p.locator('#swim').is_hidden()
     assert p.locator('#sharedHint').is_visible()
     p.tap('#reader');p.locator('.person').filter(has_text='Local Oak').tap()
     p.wait_for_selector('#swim .mine')
-    assert p.inner_text('[data-do=room]')=='我的房间'
+    assert p.text_content('[data-do=room]')=='我的房间'
   print('PASS WebKit + Chrome nickname reuse, first nickname persisted, avatars 6/23/2, switch and rename keep membership')
   print('Joined 3 separate contexts')
   p=players[0]
@@ -128,7 +130,7 @@ with sync_playwright() as pw:
   p.wait_for_function("!JSON.parse(localStorage.getItem('pet.morning.v1')).race.pending.length")
   # The learner can follow the suggestion or pick another future story.
   bank=p.evaluate("async()=>Object.fromEntries((await (await fetch('words.json')).json()).map(r=>r.slice(0,2)))")
-  assert '今天的内容学完啦，还想再学一课吗？' in p.inner_text('#work')
+  assert '今天完成啦，接下来自己选。' in p.inner_text('#work')
   assert '今天读了 1 篇 · 学了 6 个新词' in p.inner_text('#work')
   act(p,'extra')
   act(p,'pauseExtra');p.reload()
@@ -153,11 +155,11 @@ with sync_playwright() as pw:
   p.reload();capped()
   assert not p.inner_text('#toast')
   assert p.locator('.node[data-state="已完成"]').count()==2
-  act(p,'expand');p.tap('.node[data-id="2"]');capped()
+  act(p,'expand');assert p.is_disabled('.node[data-id="2"]');capped();act(p,'expand')
   act(p,'todayWords')
   assert p.locator('#work li').count()==12
   act(p,'home');act(p,'browse');p.wait_for_selector('#search')
-  p.tap('#library');capped()
+  p.tap('#reviews summary');p.tap('#library');capped()
   p.screenshot(path=prefix+'extra.png')
   assert p.evaluate("""async()=>{
     const r=JSON.parse(localStorage.getItem('pet.morning.v1')).race;
@@ -168,7 +170,7 @@ with sync_playwright() as pw:
   }""")
   p.clock.set_fixed_time((p.evaluate('Date.now()')+86400000)/1000)
   p.reload();p.wait_for_selector('#say')
-  assert '待复习 12' in p.inner_text('.taskLabel')
+  assert '待复习 12' in p.inner_text('.readerDay')
   assert p.evaluate("""()=>{
     const s=JSON.parse(localStorage.getItem('pet.morning.v1')),a=s.session;
     return a.idx===2 && a.queue.length===18 && new Set(a.queue).size===18 &&
@@ -177,12 +179,16 @@ with sync_playwright() as pw:
   act(p,'read')
   assert '到期复习' in p.inner_text('#work .tag')
   print('PASS WebKit portrait + landscape, pause/resume, cap after 2, third blocked in UI and API, 12 due tomorrow, next lesson 3')
+  for child in players[1:]:
+   assert child.is_disabled('[data-do=challenge]')
+   child.evaluate('''()=>{const s=JSON.parse(localStorage['pet.morning.v1']);s.next=1;s.writes=[{date:s.session.date,idx:0,id:'r4-8',text:'I like the aquarium.'}];s.session.stage='done';localStorage['pet.morning.v1']=JSON.stringify(s)}''')
+   child.reload();child.wait_for_selector('[data-do=challenge]:enabled')
   submit_round(players[1],0);submit_round(players[2],2)
   expected={'Pine':25,'Mint':10,'Oak':6}
   print('Completed daily tasks and two different weekly results')
   open_admin(host);open_admin(host2)
-  assert host.locator('#ranks .swimmer').count()==3
-  assert host.locator('#ranks .swimmer').filter(has_text='Pine').get_attribute('data-stories')=='2'
+  assert host.locator('#ranks li').count()==3
+  assert not host.locator('#ranks .swimmer').count()
   assert '完成 1 天 · 已读 2 篇 · 徽章 2 枚' in host.locator('#ranks li').filter(has_text='Pine').inner_text()
   host.wait_for_selector('#analysis tbody tr')
   assert host.locator('#analysis tbody tr').count()==3
@@ -236,6 +242,16 @@ with sync_playwright() as pw:
   assert '家长组织台' not in replay.inner_text('body') and not replay.locator('#ranks').count()
   assert sorted(err[1] for err in errors)==[403,403,403,403,403,403,403,409],errors
   print('PASS: private management, locked on reload, missing/invalid key, no management using learner identity')
+  op(host,'visibility')
+  host.wait_for_selector('text=向同学开放榜单和泳道')
+  replay.goto(url);act(replay,'room')
+  replay.wait_for_selector('text=家长已收起榜单和泳道。你的学习记录仍会保存。')
+  assert replay.is_hidden('#swim') and replay.locator('#ranks li').count()==0
+  op(host,'visibility')
+  host.wait_for_selector('text=向同学隐藏榜单和泳道')
+  op(replay,'refresh');replay.wait_for_selector('#ranks li')
+  assert replay.locator('#ranks li').count()==3
+  print('PASS organiser can disable and re-enable leaderboard and lanes')
   op(host,'exit')
   host.wait_for_selector('text=已退出管理。')
   assert not host.locator('#ranks').count()

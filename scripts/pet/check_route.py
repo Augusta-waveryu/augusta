@@ -11,6 +11,7 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
  p.add_init_script("""{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.track=this;return play.call(this)}}""")
+ p.route('**/api/pet*',lambda r:r.abort())
  p.goto(url)
  p.wait_for_selector('#say')
  p.tap('.taskToggle')
@@ -24,6 +25,13 @@ with sync_playwright() as pw:
  }""")
  keys+=extra
  assert p.locator('[data-do=week]').count()==len(keys)
+ assert p.is_disabled('[data-do=challenge]')
+ p.evaluate('''async()=>{
+  const ls=await (await fetch('lessons.json')).json(),s=JSON.parse(localStorage['pet.morning.v1']);
+  s.next=ls.length;s.writes=ls.map((l,i)=>({idx:i,date:s.session.date-ls.length+i,id:l.lines.join(' ').match(/\\[([\\w-]+)\\]/)[1],text:''}));
+  s.session=null;localStorage['pet.morning.v1']=JSON.stringify(s);
+ }''')
+ p.reload();p.wait_for_selector('.node')
  for i in range(len(keys)):
   week(i)
   first=i*7 if i<4 else 30+(i-4)*7
@@ -39,17 +47,17 @@ with sync_playwright() as pw:
   for n in range(first,first+size):
    p.tap(f'.node[data-id="{n}"]')
    assert p.locator('.word').count()==6
-   assert p.locator('.meaning:visible').count()>=6
+   assert not p.locator('.meaning:visible').count();p.tap('#zhSwitch');assert p.locator('.meaning:visible').count()>=6
    if n in [7,14,21,29,total-1]:
     act('play')
     p.wait_for_function(f'window.track && !track.paused && track.currentTime>.18 && track.currentSrc.endsWith("/{n+1:02}.mp3")')
     act('play')
     if n==29:p.screenshot(path=('live-' if url.startswith('https') else '')+'day30.png')
-   if n:act('home')
+   act('home')
   print('PASS week',i+1,flush=True)
- p.reload();p.wait_for_selector('#say')
+ p.reload();p.wait_for_selector('.node')
  assert p.evaluate("Object.values(JSON.parse(localStorage.getItem('pet.morning.v1')).rounds).every(x=>x.done&&x.right===5)")
- act('badges');assert p.locator('.award').count()==total+4
+ p.tap('#motivation summary');act('badges');assert p.locator('.award').count()==total+4
  assert p.evaluate("new Set([...document.querySelectorAll('.award .medal svg')].slice(0,30).map(el=>el.innerHTML)).size===30")
  p.screenshot(path=('live-' if url.startswith('https') else '')+'collection.png')
  assert not errors,errors

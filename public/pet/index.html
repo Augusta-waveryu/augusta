@@ -20,11 +20,11 @@
 <div class="wrap">
 <header>
  <div class="brand"><img src="icon.png" width="48" height="48" alt="">PET 晨读</div>
- <button id="listenOpen" disabled aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>磨耳朵</button>
  <div class="actions">
  <button disabled class="plain" id="reader" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="readerName">注册 / 恢复</span><span aria-hidden="true">⌄</span></button>
+ <details id="reviews"><summary>复习<span id="pendingReview"></span></summary><div> <button id="listenOpen" disabled aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>磨耳朵</button>
  <button disabled class="plain" id="errors">错题本<span id="errorCount" hidden></span></button>
- <button disabled class="plain" id="library"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button>
+ <button disabled class="plain" id="library"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>全部词库</button><small>错题是历次答错、还没订正的词，今天不必清空。</small></div></details>
  </div>
 </header>
 <p role="status" id="syncNotice" class="paper page" hidden></p>
@@ -49,17 +49,17 @@
 })();
 </script>
 <div id="swim"></div>
-<footer><span id="sharedHint" hidden>共用设备时，先看右上角的昵称。</span><b id="cloudState"></b> · 换设备时点右上角账号，输入小名、选头像，就能继续学习。<br>学习记录、错题和造句会同步到本站。<span id="syncHint" hidden>榜单会显示小名和头像。知道这两项的人也能进入档案，可在原设备开启换机保护。</span><span id="installHint" hidden><br>在 Safari 中点分享，选择「添加到主屏幕」，以后从同一入口打开。</span></footer>
+<footer><span id="sharedHint" hidden>共用设备时，先看右上角的昵称。</span><b id="cloudState"></b><span id="syncedTime"></span> · 换设备时点右上角账号，输入小名、选头像，就能继续学习。<br>学习记录、错题和造句会同步到本站。<span id="syncHint" hidden>榜单会显示小名和头像。知道这两项的人也能进入档案，可在原设备开启换机保护。</span><span id="installHint" hidden><br>在 Safari 中点分享，选择「添加到主屏幕」，以后从同一入口打开。</span></footer>
 </div>
 <dialog id="listenPanel" aria-labelledby="listenHeading">
- <div class="row"><h2 id="listenHeading">磨耳朵</h2><button class="link" id="listenExit">退出</button></div>
+ <div class="row"><h2 id="listenHeading">磨耳朵</h2><button class="link" id="listenExit">返回</button></div>
  <p id="listenEmpty" hidden>先学完一篇故事吧！读完就可以来这里听故事、复习单词了。</p>
  <div id="listenBody">
   <div class="listenTabs"><button id="listenStories">故事</button><button id="listenCards">单词卡</button></div>
   <div class="listenPaper" aria-live="polite" aria-atomic="true">
    <div id="listenArt"></div>
    <strong id="listenTitle" lang="en"></strong>
-   <div id="listenSub"></div>
+   <div id="listenLine" lang="en"></div><div id="listenIPA"></div><div id="listenSub"></div>
    <div id="listenStep"></div>
   </div>
   <div class="listenNav">
@@ -67,6 +67,11 @@
    <button id="listenPlay" class="primary"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path/></svg><span>播放</span></button>
    <button id="listenNext">下一篇</button>
   </div>
+  <div class="listenOptions">
+   <select id="listenOrder" aria-label="播放方式"><option value="shuffle">随机循环</option><option value="order">顺序循环</option></select>
+   <select id="listenTimer" aria-label="定时关闭"><option value="0">不定时</option><option value="5">5 分钟后关闭</option><option value="15">15 分钟后关闭</option><option value="30">30 分钟后关闭</option></select>
+   <label id="hideMeaning" hidden><input id="listenHide" type="checkbox"> 隐藏释义</label>
+  </div><details id="queue"><summary id="listenCount"></summary><div id="listenQueue"></div></details>
   <div class="listenFoot">
    <label>语速 <select id="listenSpeed" aria-label="磨耳朵语速"><option value="0.7">0.7× 慢读</option><option value="0.85">0.85× 跟读</option><option value="1">1× 原速</option></select></label>
    <small>只循环已学内容，不计分。<br>请保持屏幕亮着，锁屏或切到后台会暂停。</small>

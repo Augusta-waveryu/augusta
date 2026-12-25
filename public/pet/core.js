@@ -12,6 +12,7 @@ export function correct(input,expected){
 }
 export function prepare(rows,lessons){
   const words=new Map(rows.map(([id,en,zh,group,hot,page])=>[id,{id,en,zh,group,hot,page}]));
+  for(const w of words.values())if(w.id.startsWith('p')&&!w.zh.startsWith('phr.'))w.zh='phr. '+w.zh;
   for(const lesson of lessons){
     lesson.ids=[];
     lesson.sentences=lesson.lines.map(line=>line.replace(/\[([\w-]+)\]/g,(_,id)=>{

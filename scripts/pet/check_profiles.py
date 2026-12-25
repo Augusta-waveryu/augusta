@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         listen(page)
         act('read')
         answer('aquariom')
-        text('#errorCount','1')
+        text('#pendingReview','1')
         # Simulate an existing single-account record with an unfinished answer.
         page.reload();page.wait_for_selector('#answer')
         tap('#reader');register('Maple')
@@ -58,11 +58,11 @@ with sync_playwright() as pw:
         text('h1','Missing Key')
         assert page.input_value('#speed')=='1'
         assert page.locator('.meaning:visible').count()==10
-        tap('#errors');text('.notebook','还没有错题');act('home')
+        tap('#reviews summary');tap('#errors');text('.notebook','还没有错题');act('home')
         act('read')
         answer('aquarium');tap('#answerForm button')
         answer('look after');text('#feedback','再试')
-        tap('#errors');text('.notebook','look after')
+        tap('#reviews summary');tap('#errors');assert page.locator('code[aria-label="look after"]').count()==1
         assert 'aquariom' not in page.locator('.notebook').inner_text()
         act('retry');text('.cue','_____')
         answer('look for');tap('#answerForm button')
@@ -72,7 +72,7 @@ with sync_playwright() as pw:
         tap('#reader');shot('readers')
         page.locator('.person').filter(has_text='Maple').tap()
         assert page.input_value('#answer')=='aquariom'
-        tap('#errors');text('.notebook','aquariom')
+        tap('#reviews summary');tap('#errors');assert page.locator('code[aria-label=aquariom]').count()==1
         act('retry');answer('aq');text('#feedback','再试')
         answer('aquarium');text('#feedback','水族馆')
         tap('#answerForm button')
@@ -91,18 +91,18 @@ with sync_playwright() as pw:
         assert page.locator('#swim .swimmer').count()==0
         assert page.locator('#swim').is_hidden()
         assert page.locator('[data-do=room]').count()==1
-        assert page.inner_text('[data-do=room]')=='加入小组'
+        assert page.text_content('[data-do=room]')=='加入小组'
         act('archive')
         assert page.input_value('#speed')=='0.85'
         assert page.locator('.meaning:visible').count()==0
         page.clock.set_fixed_time(datetime(2026,12,23,1,tzinfo=timezone.utc))
         page.reload();page.wait_for_selector('#say')
-        text('h1','A Hat for Two');text('.taskLabel','待复习 6')
-        switch('Robin');text('.taskLabel','今天没有到期复习')
+        text('h1','Missing Key');act('home');text('h1','A Hat for Two');text('.readerDay','待复习 6')
+        switch('Robin');act('expand');text('.taskLabel','今天没有到期复习');act('expand')
         assert page.input_value('#answer')=='look after'
         tap('#reader');tap('[data-mode]');register('Leaf')
         page.reload();page.wait_for_selector('#answer');text('#readerName','Leaf')
-        tap('#errors');text('.notebook','look after')
+        tap('#reviews summary');tap('#errors');assert page.locator('code[aria-label="look after"]').count()==1
         assert not errors,errors
         print(name,'PASS bilingual, registration, duplicate, switching, separate drafts, mistakes, retry, review, rename, reload')
         browser.close()

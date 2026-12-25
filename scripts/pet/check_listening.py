@@ -22,9 +22,9 @@ with sync_playwright() as pw:
   def play(path):
    wait("window.track && track.currentSrc.includes('"+path+"') && !track.paused && track.currentTime>.06 && track.muted")
   def fit():
-   assert tab.evaluate('listenPanel.scrollWidth<=listenPanel.clientWidth && listenPanel.scrollHeight<=listenPanel.clientHeight+1 && document.documentElement.scrollWidth<=innerWidth')
+   assert tab.evaluate('listenPanel.scrollWidth<=listenPanel.clientWidth && listenExit.getBoundingClientRect().bottom<innerHeight && document.documentElement.scrollWidth<=innerWidth')
   tab.goto(url);tab.wait_for_selector('#say')
-  tap('listenOpen')
+  tab.tap('#reviews summary');tap('listenOpen')
   assert tab.is_visible('#listenEmpty') and not tab.is_visible('#listenPlay')
   tap('listenExit')
   tab.evaluate("""async()=>{
@@ -38,7 +38,7 @@ with sync_playwright() as pw:
   stored=lambda:tab.evaluate("localStorage['pet.morning.v1']")
   prior=stored()
   tab.screenshot(path=out/f'{engine}-{width}-home.png')
-  tap('listenOpen');fit()
+  tab.tap('#reviews summary');tap('listenOpen');fit()
   assert '2 篇' in text('listenStories') and '12 张' in text('listenCards')
   tap('listenPlay');play('stories/03.mp3')
   tab.screenshot(path=out/f'{engine}-{width}-story.png')
@@ -71,14 +71,14 @@ with sync_playwright() as pw:
   assert tab.evaluate('track.paused && window.heard===0') and prior==stored()
   print('PASS',engine,width,'card plays twice, pause timer, meaning, auto-advance, exit, unchanged progress')
   tab.route('**/pet/audio/**/*.mp3',lambda r:r.fulfill(status=404,body=''))
-  tap('listenOpen');tap('listenPlay')
+  tab.tap('#reviews summary');tap('listenOpen');tap('listenPlay')
   wait("speechSynthesis.speaking && listenStep.textContent.includes('设备语音')")
   tap('listenPlay');wait('!speechSynthesis.speaking')
   tap('listenCards');tap('listenPlay')
   wait("speechSynthesis.speaking && listenStep.textContent.includes('设备语音')")
   tap('listenExit');wait('!listenPanel.open')
   assert not tab.evaluate('speechSynthesis.speaking') and prior==stored()
-  tap('reader');tab.locator('[data-person=other]').tap();tap('listenOpen')
+  tap('reader');tab.locator('[data-person=other]').tap();tab.tap('#reviews summary');tap('listenOpen')
   assert tab.is_visible('#listenEmpty')
   assert not errors,errors
   print('PASS',engine,width,'simulated speech fallback for both modes, account isolation, layout, no script errors')

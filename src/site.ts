@@ -18,7 +18,7 @@ export const SITE = {
 
 export const LEARNING = [
   { title: 'PET 词汇晨读', href: '/pet/', status: '持续更新', desc: '每天跟读一篇短故事，回忆 6 个词和短语，再用其中一个造句。' },
-  { title: '数学思维', href: '/siwei/', status: '在更新', desc: '思维树屋：8 个课程分支、58 个知识点，按题型找入口，学一个方法练一类题。' },
+  { title: '数学探险岛', href: 'https://math.waveryu.com/', status: '持续更新', desc: '从六座小岛中选一座，跟着例题学方法，再试试不同难度的练习。' },
   { title: 'AI', href: null, status: '筹备中', desc: '孩子怎么用 AI 学习、怎么理解 AI。' },
   { title: '历史', href: null, status: '筹备中', desc: '' },
   { title: '地理', href: null, status: '筹备中', desc: '' },

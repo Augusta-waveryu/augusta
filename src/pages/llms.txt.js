@@ -3,7 +3,7 @@ import { getPosts, fmtDate } from '../posts';
 
 export async function GET() {
   const posts = await getPosts();
-  const abs = (p) => `${SITE.url}${p}`;
+  const abs = (p) => new URL(p, SITE.url).href;
   const lines = [
     `# ${SITE.name}（${SITE.handle}）`,
     '',

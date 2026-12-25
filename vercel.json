@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/siwei", "destination": "https://math.waveryu.com/", "statusCode": 301 },
+    { "source": "/siwei/:path*", "destination": "https://math.waveryu.com/", "statusCode": 301 }
+  ]
+}

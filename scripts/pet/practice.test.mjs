@@ -64,3 +64,11 @@ test('Manual playlist navigation remains in the learned pool at round boundaries
  d.seek(4);assert.equal(d.position,0);
  assert.deepEqual(d.playlist,[2,8,5]);
 });
+import {challengeScore} from '../../public/pet/challenge-score.js';
+import {points} from '../../lib/pet-room.js';
+test('Round summary and room points match all historical first-attempt counts',()=>{
+ for(let right=0;right<=5;right++){
+  assert.equal(challengeScore(right),2*right);
+  assert.equal(points({type:'week',n:1,badges:0,right}).points,challengeScore(right));
+ }
+});

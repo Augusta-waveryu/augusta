@@ -1,3 +1,4 @@
+import {challengeScore} from './challenge-score.js';
 import {weekOf} from './month.js';
 import {journey,badges,completedOrder,readToday} from './journey.js';
 import {stamp} from './illustrations.js';
@@ -32,7 +33,7 @@ export function dashboard(s,lessons,week,expanded,themes,encourage=false){
  <details id="motivation" ${encourage?'open':''}><summary>激励 · 徽章与房间</summary><div>
  <button id="collection" data-do="badges">徽章墙 · 已获 ${count} / ${all.length} 枚</button>
  <button class="raceOpen" data-do="room">${s.race?'我的房间':'加入小组'}</button></div></details>
- <button class="again" data-do="challenge" data-id="${week}" ${open?'':'disabled'}>第 ${week+1} 周挑战 ${!open?lockIcon+' 先读本周一篇':s.rounds?.[week]?.done?s.rounds[week].right*2+' 榜单分':'→'}</button></div>
+ <button class="again" data-do="challenge" data-id="${week}" ${open?'':'disabled'}>第 ${week+1} 周挑战 ${!open?lockIcon+' 先读本周一篇':s.rounds?.[week]?.done?challengeScore(s.rounds[week].right)+' 榜单分':'→'}</button></div>
  <section id="taskList" ${expanded?'':'hidden'}>
  <div class="weeks">${themes.map((title,i)=>`<button data-do="week" data-id="${i}" aria-pressed="${week===i}">${weekName(i)} · ${title}</button>`).join('')}</div>
  <div class="row"><b>${weekName(week)}已读 ${group.filter(n=>n.done).length} / ${group.length} 篇</b><span><button data-do="slide" data-id="-1" aria-label="向前翻故事">←</button> 左右滑动 <button data-do="slide" data-id="1" aria-label="向后翻故事">→</button></span></div>

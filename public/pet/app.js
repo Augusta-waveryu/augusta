@@ -1,3 +1,4 @@
+import {challengeScore} from './challenge-score.js';
 import {feedback,spelling,remaining,skip,solved} from './practice.js';
 import './compat.js';
 import {courseData} from './course-data.js';
@@ -673,10 +674,10 @@ function showRound(w){
  const qs=rounds[w],index=remaining(state)[0];
  roundDialog.dataset.week=w;
  roundDialog.innerHTML=`<div class="row"><strong>第 ${w+1} 周挑战</strong><button class="link" data-round="close">返回</button></div>
- ${state.done&&!state.replay?`<h2>完成挑战 · ${state.right*3} / 15 分</h2>
- <p>首次答对 ${state.right} 题，折合榜单 ${state.right*2} / 10 分。再练不会改变比赛成绩。</p><button class="primary" data-round="again">再练一次</button>`:
- `<p>共 5 题。首次答对得 3 分，折合榜单 2 分。答错或看答案后再答不得分。跳过后会回到这题，退出保存已答进度。</p>
- <small>${state.replay?'再练不计分':'当前 '+state.right*3+' 分'} · 已完成 ${state.pos} / 5</small><progress aria-label="挑战进度" value="${state.pos}" max="5"></progress>
+ ${state.done&&!state.replay?`<h2>完成挑战 · ${challengeScore(state.right)} / 10 分</h2>
+ <p>首次答对 ${state.right} 题，每题 2 分。再练不会改变比赛成绩。</p><button class="primary" data-round="again">再练一次</button>`:
+ `<p>共 5 题。首次答对得 2 分，满分 10 分。答错或看答案后再答不得分。跳过后会回到这题，退出保存已答进度。</p>
+ <small>${state.replay?'再练不计分':'当前 '+challengeScore(state.right)+' 分'} · 已完成 ${state.pos} / 5</small><progress aria-label="挑战进度" value="${state.pos}" max="5"></progress>
  <div class="cue"><span lang="en">${qs[index][1]}</span><small>${esc(words.get(qs[index][0]).zh)}</small></div>
  <form id="roundForm"><input required aria-label="挑战答案" maxlength="90" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
  <button class="primary" disabled>检查</button></form>

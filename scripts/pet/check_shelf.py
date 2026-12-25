@@ -71,7 +71,7 @@ with sync_playwright() as pw:
   tap('[data-round=hint]');tap('[data-round=skip]');p.reload();p.wait_for_selector('#roundForm')
   for ans in ('give up','captain','by hand','treasure hunt','aquarium'):
    p.fill('#roundForm input',ans);tap('#roundForm button')
-  assert '12 / 15' in p.inner_text('#round') and '8 / 10' in p.inner_text('#round')
+  assert '12 / 15' not in p.inner_text('#round') and '8 / 10' in p.inner_text('#round')
   tap('[data-round=close]')
   act('archive');assert not p.is_visible('#swim') and not p.is_visible('.meaning')
   p.locator('.sentence').first.tap(position={'x':12,'y':13});assert p.is_visible('.meaning')

@@ -1505,5 +1505,210 @@
       "爸爸写的结尾最有趣，他笑得连椅子都在抖。",
       "现在我可以为自己的第一本书感到自豪了，它有三十位作者。"
     ]
+  },
+  {
+    "title": "Playing the Wall",
+    "titleZh": "和墙打球",
+    "question": "没有搭档怎么练球？",
+    "prompt": "写写你想进步的一项运动。",
+    "starter": "I would like to improve my …",
+    "starterZh": "我想提高我的……",
+    "lines": [
+      "My cousin found a tennis [r1-145] beside my bed.",
+      "She thought I must [p-25] tennis.",
+      "I had only bought it to [p-38] a school play.",
+      "I used to [p-27] football and knew very little about tennis.",
+      "Then a ball rolled through a hole in our fence.",
+      "I hit it against the wall to [p-8] catching it on the way back.",
+      "Soon I wanted to [r1-40] against a real player.",
+      "A voice came through the hole.",
+      "Could I please return the ball first?"
+    ],
+    "zh": [
+      "表姐在我的床边发现了一把网球拍。",
+      "她以为我一定很迷网球。",
+      "其实我买它只是为了准备学校的戏。",
+      "我从前特别喜欢足球，对网球却知之甚少。",
+      "后来，一个球从篱笆的洞里滚了进来。",
+      "我对着墙打球，好练习接住弹回来的球。",
+      "没过多久，我想和真正的选手比一比了。",
+      "一个声音从洞那边传来。",
+      "能不能先把球还回去呢？"
+    ],
+    "theme": "小小运动队"
+  },
+  {
+    "title": "The Long Way Round",
+    "titleZh": "绕了个大圈",
+    "question": "为什么走路的队友先到了？",
+    "prompt": "说说你打算怎样去比赛场地。",
+    "starter": "On match day I will …",
+    "starterZh": "比赛那天我会……",
+    "lines": [
+      "I saw the school band [p-37] board a bus.",
+      "They were about to [p-301] the football match.",
+      "Our team was going to the same [r1-181].",
+      "It must [p-21] our hotel, I thought, because the driver had brought a map.",
+      "My friend wanted to [p-96] the match with her dad.",
+      "Our coach laughed and said the ground was [p-420].",
+      "So why did the band need a bus?",
+      "The other entrance had a ramp for their heavy drums, but the road went round a lake.",
+      "We walked across the park and got there before them."
+    ],
+    "zh": [
+      "我看见校乐队正准备上大巴。",
+      "他们马上就要出发去足球赛现场了。",
+      "我们队也要去同一座体育场。",
+      "看到司机带了地图，我心想那里一定离酒店很远。",
+      "朋友想搭爸爸的车去看比赛。",
+      "教练笑着说，球场走路就能到。",
+      "那乐队为什么需要大巴呢？",
+      "原来另一个入口有方便推大鼓的坡道，但车得绕湖走。",
+      "我们走过公园，比他们先到。"
+    ]
+  },
+  {
+    "title": "The Paper Chase",
+    "titleZh": "纸条接力赛",
+    "question": "最后一张纸条藏在哪儿？",
+    "prompt": "设计一个能让大家动起来的游戏。",
+    "starter": "In my game everyone must …",
+    "starterZh": "在我的游戏里每个人都要……",
+    "lines": [
+      "Our [r2-12] club meets on Fridays.",
+      "You do not have to be a fast [r1-24] to join.",
+      "Some of us just want to [p-419].",
+      "I never [p-31] running.",
+      "My brother, however, can [p-45] a game after just ten minutes.",
+      "Today our coach hid five paper clues and told us to [p-258] the field looking for them.",
+      "My brother found four before anyone else found one.",
+      "He spent half an hour hunting for the last clue.",
+      "It was on his back."
+    ],
+    "zh": [
+      "我们的田径俱乐部每周五活动。",
+      "加入俱乐部不要求你是个跑得快的运动员。",
+      "有些人只是想保持健康。",
+      "我跑步从来不会厌倦。",
+      "可弟弟玩一个游戏十分钟就能腻。",
+      "今天教练藏了五张线索纸条，让我们在运动场上跑来跑去找它们。",
+      "别人一张都还没找到时，弟弟已经找到了四张。",
+      "最后一张他找了半个小时。",
+      "它就在他背上。"
+    ]
+  },
+  {
+    "title": "Twins on the Pitch",
+    "titleZh": "球场上的双胞胎",
+    "question": "双胞胎分开比赛会怎样？",
+    "prompt": "给队长提一个公平分组的建议。",
+    "starter": "I think each team should …",
+    "starterZh": "我觉得每队应该……",
+    "lines": [
+      "How do you [p-113] a captain who always picks her friends?",
+      "I decided to [p-228] my sister before our next match.",
+      "I could [p-412] her about our goalkeeper.",
+      "But I had to [p-413] her about the twins.",
+      "They both played well, yet neither could [p-414] the other.",
+      "We asked our coach to [r1-19] a short practice match with the twins on opposite sides.",
+      "Each twin passed the ball to six different people.",
+      "They had never done that before!"
+    ],
+    "zh": [
+      "和一个总是选自己朋友的队长怎么相处呢？",
+      "我决定下场比赛前跟姐姐谈谈。",
+      "关于守门员的人选，我同意她的看法。",
+      "但关于那对双胞胎，我不能同意她。",
+      "两人都踢得好，却没法相互配合。",
+      "我们请教练安排一场短短的练习赛，让双胞胎分在对面两队。",
+      "两个孩子各自把球传给了六位不同的队员。",
+      "他们以前从没这样做过！"
+    ]
+  },
+  {
+    "title": "The Spare Whistle",
+    "titleZh": "备用哨子",
+    "question": "上不了场还能为球队做什么？",
+    "prompt": "写一句鼓励受伤队友的话。",
+    "starter": "You can still …",
+    "starterZh": "你仍然可以……",
+    "lines": [
+      "I hurt my ankle a week before the final.",
+      "I knew Mum would [p-1] my first day back at school.",
+      "How would I [p-411] all those stairs?",
+      "My teacher knew how to [p-410] the problem.",
+      "She moved our class downstairs and asked me to help with the match.",
+      "Even an [r1-95] player could keep the score.",
+      "There was nothing to [p-33] if I needed a chair.",
+      "When the referee lost his whistle, I saved the [r1-178] by lending him mine."
+    ],
+    "zh": [
+      "决赛前一周我伤了脚踝。",
+      "我知道妈妈会担心我返校的第一天。",
+      "那么多楼梯我该怎么应付呢？",
+      "老师知道怎么处理这个问题。",
+      "她把教室搬到了楼下，又请我帮忙办比赛。",
+      "就算是受伤的球员也能记分。",
+      "需要坐椅子也没什么好难为情的。",
+      "裁判找不到哨子时，我借给他自己的哨子，救了场。"
+    ]
+  },
+  {
+    "title": "A Jump in the Rain",
+    "titleZh": "雨中的一跳",
+    "question": "一条粉笔线怎么帮了跳远选手？",
+    "prompt": "给自己定一个可以练习的小目标。",
+    "starter": "This week I will practise …",
+    "starterZh": "这周我要练习……",
+    "lines": [
+      "Our school was holding a long jump [r1-35].",
+      "I wanted to [r1-155] before the weekend.",
+      "Would I [p-98] jump in front of my friends?",
+      "My coach said I needed to [p-36] improve even on wet days.",
+      "I could [p-350] my first three steps indoors.",
+      "He drew a chalk line on the floor of the hall.",
+      "Could I [p-323] ten perfect starts without stepping over it?",
+      "I managed nine before the rain stopped.",
+      "On my last try, the sun came through the window and my shadow crossed the line first."
+    ],
+    "zh": [
+      "学校要举办跳远锦标赛。",
+      "我想在周末前报名。",
+      "我能有机会在朋友们面前跳远吗？",
+      "教练说，即使下雨我也得下决心练好。",
+      "我可以在室内下功夫练好起跑的前三步。",
+      "他在大厅地板上画了一条粉笔线。",
+      "我能成功完成十次起跑，一次也不踩过线吗？",
+      "雨停之前我成功了九次。",
+      "最后一次尝试时，阳光照进窗户，我的影子先过了线。"
+    ]
+  },
+  {
+    "title": "One Locker for Two",
+    "titleZh": "两个人的储物柜",
+    "question": "为什么两个人只要一张证书？",
+    "prompt": "说说你和朋友的一个共同点。",
+    "starter": "My friend and I both enjoy …",
+    "starterZh": "我和朋友都喜欢……",
+    "lines": [
+      "The new sports centre promised excellent [r1-75].",
+      "Each room would [p-52] mats and balls.",
+      "Every visitor would [p-51] a clean towel.",
+      "But could I [p-141] there without any of my friends?",
+      "At the door a girl pointed to my socks and then to her own.",
+      "We did [p-153] after all, right down to the little green frogs on our toes!",
+      "We entered the three-legged race together and won a [r2-26].",
+      "We asked for just one copy because we had already decided to share a locker."
+    ],
+    "zh": [
+      "新运动中心说这里有一流的设施。",
+      "每间活动室都会配备充足的垫子和球。",
+      "每位来客都能领到一条干净的毛巾。",
+      "可朋友们都没来，我一个人能玩得开心吗？",
+      "门口有个女孩指了指我的袜子，又指了指她自己的。",
+      "原来我们真有共同点，连袜尖上的小青蛙都一样！",
+      "我们一起参加了两人三足比赛，赢得一张证书。",
+      "我们只要了一份，因为我们已经决定合用一个储物柜了。"
+    ]
   }
 ]

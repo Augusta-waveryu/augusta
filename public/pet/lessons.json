@@ -1216,5 +1216,91 @@
       "只见翅膀一闪，它又飞起来了。",
       "原来一只蝙蝠边飞边喝水，还有一只就在它上方跳舞。"
     ]
+  },
+  {
+    "title": "A Postcard from the Sky",
+    "titleZh": "从天而降的明信片",
+    "question": "一只小鸟能飞多远？",
+    "prompt": "写下你想追踪的一种动物。",
+    "starter": "I wonder how birds …",
+    "starterZh": "我想知道鸟儿怎么……",
+    "lines": [
+      "A postcard landed on our mat with a picture of a bird.",
+      "It was from a scientist at the [r1-108] nature centre.",
+      "She had promised to describe one journey [p-327].",
+      "Small birds can travel [p-424] without a map.",
+      "This one had flown all the way from Africa to our village.",
+      "I began to [r1-200] how the scientist knew.",
+      "How could she [p-6] the route?",
+      "I turned the card over [p-329] find out.",
+      "There was a photograph of a tiny tracker, no bigger than a pea, on the back."
+    ],
+    "zh": [
+      "一张印着小鸟的明信片落在门垫上。",
+      "它来自本地自然中心的一位科学家。",
+      "她答应过要详细描述一次旅行。",
+      "小鸟没有地图也能飞越遥远的距离。",
+      "这只鸟从非洲一路飞到了我们村。",
+      "我不禁好奇这位科学家是怎么知道的。",
+      "她怎么能确定飞行路线呢？",
+      "为了弄清楚，我把卡片翻了过来。",
+      "背面有一张照片，拍的是一个只有豌豆那么大的微型追踪器。"
+    ]
+  },
+  {
+    "title": "The Sleeping Giant",
+    "titleZh": "沉睡的巨人",
+    "question": "山洞里的巨人会醒来吗？",
+    "prompt": "为一次探险写一句提醒。",
+    "starter": "Inside the cave we must …",
+    "starterZh": "在山洞里我们必须……",
+    "lines": [
+      "We were going to [p-150] under a hill.",
+      "Children visiting the [r2-25] had to stay with a guide.",
+      "Each child also had to [p-11] an adult.",
+      "I asked Mum whether the giant inside would [p-42] the one in my storybook.",
+      "She told me to [p-215] on the wet steps.",
+      "At last our guide lifted her lamp.",
+      "I could see a huge nose and a pair of closed eyes.",
+      "The giant was [p-328] a rock, and his beard was made of roots!"
+    ],
+    "zh": [
+      "我们要去山丘下面探险。",
+      "参观山洞的孩子们得跟着向导。",
+      "每个孩子还得有一位大人陪伴。",
+      "我问妈妈，里面的巨人会不会和我故事书里的那个相似。",
+      "她嘱咐我走湿台阶时要特别小心。",
+      "终于，向导举起了灯。",
+      "我看到一个巨大的鼻子和一双闭着的眼睛。",
+      "那个巨人其实是一块岩石，他的胡子是树根做的！"
+    ]
+  },
+  {
+    "title": "The Potato That Won",
+    "titleZh": "获奖的土豆",
+    "question": "一颗小土豆怎么打败了大南瓜？",
+    "prompt": "写写你想展出的东西。",
+    "starter": "At our garden show I could …",
+    "starterZh": "在花园展上我可以……",
+    "lines": [
+      "We hoped to [p-394] enough potatoes for the village show.",
+      "Our tiny [r2-41] filled just one bowl.",
+      "We knew we did not [p-97] winning a prize for size.",
+      "Would anyone [p-34] a potato as small as a grape?",
+      "Then my sister found one with ears and a curly tail.",
+      "We put it beside a pumpkin on the vegetable [r2-56].",
+      "Visitors stopped to [p-346] our little pig.",
+      "Even the farmer who grew the biggest pumpkin voted for it in the funniest vegetable competition."
+    ],
+    "zh": [
+      "我们希望挖出足够的土豆去参加村里的展览。",
+      "我们收获的那点庄稼只装满了一个碗。",
+      "我们知道自己不太可能凭个头得奖。",
+      "会有人喜欢一颗葡萄那么小的土豆吗？",
+      "后来妹妹找到一颗长着耳朵和卷尾巴的土豆。",
+      "我们把它放在蔬菜展台的一个南瓜旁边。",
+      "参观的人纷纷停下来说说我们的小猪。",
+      "就连种出最大南瓜的农民，也在最有趣蔬菜比赛中投了它一票。"
+    ]
   }
 ]

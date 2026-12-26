@@ -56,7 +56,11 @@ with sync_playwright() as pw:
   p.reload();p.wait_for_selector('.swimmer')
   assert '我的造句' in p.inner_text('#work') and 'under the desk.' in p.inner_text('#work')
   assert p.inner_text('.swimmer:first-child b')=='Alex'
-  shot('done');act('tomorrow');assert '明天见' in p.inner_text('#work')
+  shot('done')
+  assert p.is_visible('#listenOpen') and not p.evaluate('reviews.open')
+  tap('#listenOpen');p.wait_for_selector('#listenPlay')
+  assert p.locator('#listenQueue button').count()==3
+  tap('#listenExit');act('tomorrow');assert '明天见' in p.inner_text('#work')
   tap('#reader');assert p.is_visible('#guard') and '知道小名' in p.inner_text('#readers');tap('[data-back]')
   tap('#motivation summary');act('room')
   p.wait_for_selector('#ranks .mine')
@@ -92,7 +96,7 @@ with sync_playwright() as pw:
   act('favorite');act('close');p.select_option('#learned','star')
   assert '1 条' in p.inner_text('#found')
   shot('library');act('home')
-  tap('#reviews summary');tap('#listenOpen');p.wait_for_selector('#listenCount')
+  tap('#listenOpen');p.wait_for_selector('#listenCount')
   assert '一轮' in p.inner_text('#listenCount')
   p.select_option('#listenOrder','order');assert p.locator('#listenQueue button').count()==3
   tap('#listenPlay');p.wait_for_function("window.track && track.muted && track.currentTime>0")

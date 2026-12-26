@@ -336,7 +336,7 @@ article .page{padding-top:11px}
 #readers:has(#transfer[open]) > :is(#signup,[data-mode],.people,.cloudPanel,#recover,small,#accountError){display:none}
 
 /* Breakfast listening */
-#listenOpen{background:#ffdc82;color:#59390c;border-color:#efc662;box-shadow:0 3px 0 #e6b852}
+#listenOpen{background:#fff5d9;color:#59390c;border-color:#efc662}
 #listenOpen svg{stroke-width:2.3}
 #listenPanel{width:min(94vw,700px);max-height:94vh;max-height:94dvh;padding:14px clamp(14px,3vw,32px) 24px}
 #listenHeading{font-weight:800;line-height:1.3;font-size:26px;font-family:inherit}
@@ -365,7 +365,11 @@ article .page{padding-top:11px}
  #listenOpen{padding-inline:12px}
 }
 @media(max-width:790px){
- .actions{width:100%;justify-content:space-between}
+ .readerHeader{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .readerHeader .actions{display:contents}
+ .readerHeader #reader{justify-self:end;min-width:0}
+ .readerHeader #listenOpen svg{display:block}
+ .readerHeader #reviews summary{min-height:48px}
 }
 @media(max-width:570px){
  .listenFoot{flex-direction:column}
@@ -468,7 +472,6 @@ progress::-webkit-progress-value{background:#147663;border-radius:15px}
 @media(min-width:1000px){#listenArt svg{width:160px}.listenPaper{min-height:280px;margin:10px 0}}
 @media(max-height:860px){.listenPaper{min-height:185px;margin:8px 0;padding:12px}#listenArt svg{width:95px}#listenTitle{font-size:36px;margin-top:6px}#listenStep,.listenFoot{margin-top:5px}}
 @media(max-width:700px){
- .actions{width:auto;display:flex;flex-wrap:wrap;margin-left:auto}
  #reviews summary,#motivation summary{padding:6px 10px}
  .routeHead .again{margin-left:0;font-size:15px}
  .routeHead{justify-content:space-between;gap:6px}

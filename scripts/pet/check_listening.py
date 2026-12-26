@@ -23,8 +23,16 @@ with sync_playwright() as pw:
    wait("window.track && track.currentSrc.includes('"+path+"') && !track.paused && track.currentTime>.06 && track.muted")
   def fit():
    assert tab.evaluate('listenPanel.scrollWidth<=listenPanel.clientWidth && listenExit.getBoundingClientRect().bottom<innerHeight && document.documentElement.scrollWidth<=innerWidth')
-  tab.goto(url);tab.wait_for_selector('#say')
-  tab.tap('#reviews summary');tap('listenOpen')
+  def shortcut():
+   assert tab.locator('#listenOpen').count()==1 and tab.is_enabled('#listenOpen')
+   assert tab.is_visible('#listenOpen') and not tab.evaluate('reviews.open')
+   assert tab.evaluate('''()=>{
+    const b=listenOpen.getBoundingClientRect()
+    return b.width>=44 && b.height>=44 && b.top>=0 && b.bottom<=innerHeight &&
+      listenOpen.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+   }''')
+  tab.goto(url);tab.wait_for_selector('#say');shortcut()
+  tap('listenOpen')
   assert tab.is_visible('#listenEmpty') and not tab.is_visible('#listenPlay')
   tap('listenExit')
   tab.evaluate("""async()=>{
@@ -34,17 +42,22 @@ with sync_playwright() as pw:
    save(localStorage,s)
    localStorage.setItem('pet.readers.v1',JSON.stringify({active:'first',people:[{id:'first',name:'Morning'},{id:'other',name:'Other'}]}))
   }""")
-  tab.reload();tab.wait_for_selector('#say')
+  tab.reload();tab.wait_for_selector('#say');shortcut()
   stored=lambda:tab.evaluate("localStorage['pet.morning.v1']")
   prior=stored()
   tab.screenshot(path=out/f'{engine}-{width}-home.png')
-  tab.tap('#reviews summary');tap('listenOpen');fit()
+  tap('listenOpen');fit()
+  wait("location.hash==='#listenPanel' && listenPanel.open")
   assert '2 篇' in text('listenStories') and '12 张' in text('listenCards')
   tap('listenPlay');play('stories/03.mp3')
   tab.screenshot(path=out/f'{engine}-{width}-story.png')
-  tap('listenPlay');wait('track.paused');tab.wait_for_timeout(100);pos=tab.evaluate('track.currentTime')
+  tap('listenPlay');wait('track.paused')
+  # WebKit can settle on a different frame immediately after pausing.
+  tab.wait_for_timeout(500);pos=tab.evaluate('track.currentTime')
   tab.wait_for_timeout(300)
-  assert tab.evaluate('track.paused && track.currentTime')==pos
+  paused,end=tab.evaluate('[track.paused,track.currentTime]')
+  print('Paused position',pos,end)
+  assert paused and end==pos
   tab.select_option('#listenSpeed','0.85');tap('listenPlay');wait('track.currentTime>'+str(pos+.05)+' && track.playbackRate===.85')
   tab.evaluate('track.playbackRate=8');play('stories/01.mp3')
   tap('listenPrev');play('stories/03.mp3')
@@ -71,14 +84,14 @@ with sync_playwright() as pw:
   assert tab.evaluate('track.paused && window.heard===0') and prior==stored()
   print('PASS',engine,width,'card plays twice, pause timer, meaning, auto-advance, exit, unchanged progress')
   tab.route('**/pet/audio/**/*.mp3',lambda r:r.fulfill(status=404,body=''))
-  tab.tap('#reviews summary');tap('listenOpen');tap('listenPlay')
+  tap('listenOpen');tap('listenPlay')
   wait("speechSynthesis.speaking && listenStep.textContent.includes('设备语音')")
   tap('listenPlay');wait('!speechSynthesis.speaking')
   tap('listenCards');tap('listenPlay')
   wait("speechSynthesis.speaking && listenStep.textContent.includes('设备语音')")
   tap('listenExit');wait('!listenPanel.open')
   assert not tab.evaluate('speechSynthesis.speaking') and prior==stored()
-  tap('reader');tab.locator('[data-person=other]').tap();tab.tap('#reviews summary');tap('listenOpen')
+  tap('reader');tab.locator('[data-person=other]').tap();tap('listenOpen')
   assert tab.is_visible('#listenEmpty')
   assert not errors,errors
   print('PASS',engine,width,'simulated speech fallback for both modes, account isolation, layout, no script errors')

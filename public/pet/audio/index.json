@@ -780,6 +780,103 @@
         30.503,
         35.405
       ]
+    },
+    "58": {
+      "file": "stories/59.mp3",
+      "cuts": [
+        0.0,
+        8.519,
+        13.96,
+        17.646,
+        23.063,
+        27.441,
+        32.135,
+        36.915,
+        40.624
+      ]
+    },
+    "59": {
+      "file": "stories/60.mp3",
+      "cuts": [
+        0.0,
+        4.862,
+        9.927,
+        14.615,
+        18.181,
+        23.314,
+        28.717,
+        33.321
+      ]
+    },
+    "60": {
+      "file": "stories/61.mp3",
+      "cuts": [
+        0.0,
+        4.559,
+        8.01,
+        12.65,
+        18.76,
+        21.197,
+        25.316,
+        31.902
+      ]
+    },
+    "61": {
+      "file": "stories/62.mp3",
+      "cuts": [
+        0.0,
+        7.101,
+        11.057,
+        15.646,
+        20.323,
+        25.008,
+        30.758,
+        35.943,
+        42.114,
+        45.434
+      ]
+    },
+    "62": {
+      "file": "stories/63.mp3",
+      "cuts": [
+        0.0,
+        5.779,
+        9.771,
+        16.939,
+        19.767,
+        25.743,
+        32.17,
+        41.218,
+        45.292
+      ]
+    },
+    "63": {
+      "file": "stories/64.mp3",
+      "cuts": [
+        0.0,
+        7.597,
+        14.089,
+        19.332,
+        23.606,
+        27.711,
+        32.204,
+        36.278,
+        41.613
+      ]
+    },
+    "64": {
+      "file": "stories/65.mp3",
+      "cuts": [
+        0.0,
+        4.961,
+        8.413,
+        12.116,
+        17.862,
+        24.357,
+        27.36,
+        30.915,
+        34.605
+      ]
     }
   },
   "words": {
@@ -1826,6 +1923,132 @@
     },
     "r2-26": {
       "file": "words/r2-26.mp3"
+    },
+    "p-16": {
+      "file": "words/p-16.mp3"
+    },
+    "r1-83": {
+      "file": "words/r1-83.mp3"
+    },
+    "p-57": {
+      "file": "words/p-57.mp3"
+    },
+    "p-373": {
+      "file": "words/p-373.mp3"
+    },
+    "p-66": {
+      "file": "words/p-66.mp3"
+    },
+    "r1-36": {
+      "file": "words/r1-36.mp3"
+    },
+    "p-136": {
+      "file": "words/p-136.mp3"
+    },
+    "p-259": {
+      "file": "words/p-259.mp3"
+    },
+    "r1-197": {
+      "file": "words/r1-197.mp3"
+    },
+    "r1-62": {
+      "file": "words/r1-62.mp3"
+    },
+    "p-256": {
+      "file": "words/p-256.mp3"
+    },
+    "p-253": {
+      "file": "words/p-253.mp3"
+    },
+    "r1-39": {
+      "file": "words/r1-39.mp3"
+    },
+    "p-341": {
+      "file": "words/p-341.mp3"
+    },
+    "p-310": {
+      "file": "words/p-310.mp3"
+    },
+    "p-311": {
+      "file": "words/p-311.mp3"
+    },
+    "r1-102": {
+      "file": "words/r1-102.mp3"
+    },
+    "p-324": {
+      "file": "words/p-324.mp3"
+    },
+    "p-315": {
+      "file": "words/p-315.mp3"
+    },
+    "r1-45": {
+      "file": "words/r1-45.mp3"
+    },
+    "r1-47": {
+      "file": "words/r1-47.mp3"
+    },
+    "p-347": {
+      "file": "words/p-347.mp3"
+    },
+    "p-428": {
+      "file": "words/p-428.mp3"
+    },
+    "p-396": {
+      "file": "words/p-396.mp3"
+    },
+    "r2-20": {
+      "file": "words/r2-20.mp3"
+    },
+    "p-398": {
+      "file": "words/p-398.mp3"
+    },
+    "p-55": {
+      "file": "words/p-55.mp3"
+    },
+    "p-366": {
+      "file": "words/p-366.mp3"
+    },
+    "p-423": {
+      "file": "words/p-423.mp3"
+    },
+    "r1-165": {
+      "file": "words/r1-165.mp3"
+    },
+    "p-17": {
+      "file": "words/p-17.mp3"
+    },
+    "r2-6": {
+      "file": "words/r2-6.mp3"
+    },
+    "p-7": {
+      "file": "words/p-7.mp3"
+    },
+    "r2-8": {
+      "file": "words/r2-8.mp3"
+    },
+    "p-400": {
+      "file": "words/p-400.mp3"
+    },
+    "p-426": {
+      "file": "words/p-426.mp3"
+    },
+    "p-221": {
+      "file": "words/p-221.mp3"
+    },
+    "r1-192": {
+      "file": "words/r1-192.mp3"
+    },
+    "r1-150": {
+      "file": "words/r1-150.mp3"
+    },
+    "p-257": {
+      "file": "words/p-257.mp3"
+    },
+    "p-344": {
+      "file": "words/p-344.mp3"
+    },
+    "p-330": {
+      "file": "words/p-330.mp3"
     }
   },
   "examples": {
@@ -2872,6 +3095,132 @@
     },
     "r2-26": {
       "file": "examples/58-07.mp3"
+    },
+    "p-16": {
+      "file": "examples/59-01.mp3"
+    },
+    "r1-83": {
+      "file": "examples/59-02.mp3"
+    },
+    "p-57": {
+      "file": "examples/59-03.mp3"
+    },
+    "p-373": {
+      "file": "examples/59-04.mp3"
+    },
+    "p-66": {
+      "file": "examples/59-05.mp3"
+    },
+    "r1-36": {
+      "file": "examples/59-06.mp3"
+    },
+    "p-136": {
+      "file": "examples/60-01.mp3"
+    },
+    "p-259": {
+      "file": "examples/60-02.mp3"
+    },
+    "r1-197": {
+      "file": "examples/60-03.mp3"
+    },
+    "r1-62": {
+      "file": "examples/60-05.mp3"
+    },
+    "p-256": {
+      "file": "examples/60-06.mp3"
+    },
+    "p-253": {
+      "file": "examples/60-07.mp3"
+    },
+    "r1-39": {
+      "file": "examples/61-01.mp3"
+    },
+    "p-341": {
+      "file": "examples/61-02.mp3"
+    },
+    "p-310": {
+      "file": "examples/61-03.mp3"
+    },
+    "p-311": {
+      "file": "examples/61-04.mp3"
+    },
+    "r1-102": {
+      "file": "examples/61-05.mp3"
+    },
+    "p-324": {
+      "file": "examples/61-07.mp3"
+    },
+    "p-315": {
+      "file": "examples/62-01.mp3"
+    },
+    "r1-45": {
+      "file": "examples/62-02.mp3"
+    },
+    "r1-47": {
+      "file": "examples/62-03.mp3"
+    },
+    "p-347": {
+      "file": "examples/62-05.mp3"
+    },
+    "p-428": {
+      "file": "examples/62-06.mp3"
+    },
+    "p-396": {
+      "file": "examples/62-07.mp3"
+    },
+    "r2-20": {
+      "file": "examples/63-01.mp3"
+    },
+    "p-398": {
+      "file": "examples/63-02.mp3"
+    },
+    "p-55": {
+      "file": "examples/63-03.mp3"
+    },
+    "p-366": {
+      "file": "examples/63-04.mp3"
+    },
+    "p-423": {
+      "file": "examples/63-05.mp3"
+    },
+    "r1-165": {
+      "file": "examples/63-07.mp3"
+    },
+    "p-17": {
+      "file": "examples/64-01.mp3"
+    },
+    "r2-6": {
+      "file": "examples/64-02.mp3"
+    },
+    "p-7": {
+      "file": "examples/64-03.mp3"
+    },
+    "r2-8": {
+      "file": "examples/64-04.mp3"
+    },
+    "p-400": {
+      "file": "examples/64-05.mp3"
+    },
+    "p-426": {
+      "file": "examples/64-06.mp3"
+    },
+    "p-221": {
+      "file": "examples/65-01.mp3"
+    },
+    "r1-192": {
+      "file": "examples/65-02.mp3"
+    },
+    "r1-150": {
+      "file": "examples/65-03.mp3"
+    },
+    "p-257": {
+      "file": "examples/65-04.mp3"
+    },
+    "p-344": {
+      "file": "examples/65-05.mp3"
+    },
+    "p-330": {
+      "file": "examples/65-07.mp3"
     }
   },
   "sources": {
@@ -2990,6 +3339,20 @@
     "57-story": "b79d39d50591f0d7",
     "57-words": "6e931d3aeeae3cd1",
     "58-story": "123a8b74e9b5af9a",
-    "58-words": "93395c21c8e43691"
+    "58-words": "93395c21c8e43691",
+    "59-story": "d084289931d8b8a0",
+    "59-words": "8e3c9edc60f83403",
+    "60-story": "e36b7b29df86f463",
+    "60-words": "dc2bd226330edbef",
+    "61-story": "1d375c4cdf7ca15d",
+    "61-words": "5313eb2dee671e4b",
+    "62-story": "ca30bf65aec60b6d",
+    "62-words": "98e13038b122a52a",
+    "63-story": "1a4380176b31738a",
+    "63-words": "e015e1b438826cac",
+    "64-story": "2d21ee23e07a04b2",
+    "64-words": "e1320847abc4248e",
+    "65-story": "0a594d6473eb2228",
+    "65-words": "5e15dfaae7a5aa09"
   }
 }

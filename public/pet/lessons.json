@@ -1710,5 +1710,214 @@
       "我们一起参加了两人三足比赛，赢得一张证书。",
       "我们只要了一份，因为我们已经决定合用一个储物柜了。"
     ]
+  },
+  {
+    "title": "Footprints at Midnight",
+    "titleZh": "午夜的脚印",
+    "question": "博物馆的夜客是从哪里进来的？",
+    "prompt": "给博物馆的夜客留个问题。",
+    "starter": "I wonder why you …",
+    "starterZh": "我想知道你为什么……",
+    "lines": [
+      "Our museum wants to [p-16] its dinosaurs, but everyone talks about the footprints.",
+      "A night [r1-83] found them beside the biggest skeleton.",
+      "Did someone [p-57] through a window?",
+      "Why did the tracks [p-373] stop at the foot of a wall?",
+      "We helped the staff [p-66] a little test.",
+      "First we had to [r1-36] the floor for wet paint.",
+      "Then we rolled a toy dinosaur across it.",
+      "The tracks were a perfect match.",
+      "Someone had been testing a new toy for the museum shop!"
+    ],
+    "zh": [
+      "我们博物馆想以恐龙闻名，大家谈论的却都是脚印。",
+      "一个夜班保安在最大的骨架旁发现了它们。",
+      "有人从窗户闯进来了吗？",
+      "为什么这些足迹似乎到了墙根就停住了？",
+      "我们帮工作人员做了一个小实验。",
+      "首先得检查地板上有没有未干的油漆。",
+      "然后我们让一只玩具恐龙从上面滚过。",
+      "印迹完全吻合。",
+      "原来有人在给博物馆商店试新玩具！"
+    ],
+    "theme": "小镇侦探社"
+  },
+  {
+    "title": "A Tune on the Stairs",
+    "titleZh": "楼梯上的曲调",
+    "question": "是谁在空房间里弹琴？",
+    "prompt": "说说你会去哪里寻找声音的来源。",
+    "starter": "I would listen near …",
+    "starterZh": "我会在这里附近听……",
+    "lines": [
+      "My friends and I often [p-136] at the music library.",
+      "We like to [p-259] the room where old instruments are kept.",
+      "One day we heard a tune coming from [r1-197].",
+      "It stopped as soon as we left the room.",
+      "But when we went [r1-62] again, the music started.",
+      "I decided to [p-256] the building to look through the back window.",
+      "There was nobody at the piano [p-253] I could see.",
+      "Then I noticed a cat walking slowly along the keys of a much smaller piano."
+    ],
+    "zh": [
+      "我和朋友常去音乐图书馆玩。",
+      "我们喜欢在存放老乐器的房间里四处走走。",
+      "有一天，我们听见楼上传来一段曲子。",
+      "我们一离开房间，音乐就停了。",
+      "可是当我们又下楼时，音乐又响起来了。",
+      "我决定绕到楼后面，从后窗往里看。",
+      "在我看来，那架钢琴前并没有人。",
+      "接着我注意到，一只猫正慢慢走过另一架小得多的钢琴的琴键。"
+    ]
+  },
+  {
+    "title": "The Button Museum",
+    "titleZh": "纽扣博物馆",
+    "question": "小银勺原先在什么地方？",
+    "prompt": "介绍你想放进展柜的一件东西。",
+    "starter": "My collection includes …",
+    "starterZh": "我的收藏包括……",
+    "lines": [
+      "My aunt keeps a [r1-39] of buttons in a glass case.",
+      "They come in [p-341] shapes.",
+      "One, [p-310], looks exactly like a fried egg.",
+      "Everything in the case looked like a button [p-311] a tiny silver spoon.",
+      "Why was that [r1-102] there?",
+      "My aunt gave me a clue in the form of a photograph.",
+      "It showed a doll in a green coat and, [p-324], a picnic basket.",
+      "When I looked closely at the coat, I saw four little forks and a gap at the top."
+    ],
+    "zh": [
+      "姑姑把收藏的纽扣放在玻璃柜里。",
+      "它们形状各异。",
+      "比如，有一颗看着就像个煎蛋。",
+      "除了一个小银勺，柜子里的东西看起来都是纽扣。",
+      "那件东西为什么放在那里？",
+      "姑姑给我一张照片作为线索。",
+      "照片上有个穿绿外套的娃娃，另外还有一个野餐篮。",
+      "仔细看外套时，我看见四把小叉子，最上面还空着一个位置。"
+    ]
+  },
+  {
+    "title": "Two Sams",
+    "titleZh": "两个萨姆",
+    "question": "两张寻兔启事里有什么线索？",
+    "prompt": "描述一只让人一眼就能认出的动物。",
+    "starter": "You can recognise my pet by …",
+    "starterZh": "你可以这样认出我的宠物……",
+    "lines": [
+      "How could two white rabbits [p-315] the same garden on the same day?",
+      "The notices on the gate were [r1-45].",
+      "One told us to [r1-47] a boy named Sam.",
+      "The other showed a picture of a rabbit called Sam.",
+      "We decided to [p-347] the photograph for clues.",
+      "The rabbit had one black ear [p-428] two white ones.",
+      "Where would a hungry rabbit [p-396] on market day?",
+      "We found it at the carrot stall, asleep beside its owner.",
+      "His badge said Sam too.",
+      "There had only been one lost rabbit!"
+    ],
+    "zh": [
+      "怎么会有两只白兔在同一天从同一座花园里跑掉？",
+      "门上的启事让人看糊涂了。",
+      "一张叫我们联系一个名叫萨姆的男孩。",
+      "另一张印着一只名叫萨姆的兔子的照片。",
+      "我们决定靠照片找线索。",
+      "这只兔子有一只黑耳朵，并没有两只白耳朵。",
+      "赶集日，一只饿兔子最后会跑到哪里去呢？",
+      "我们在胡萝卜摊找到了它，它睡在主人旁边。",
+      "他的姓名牌上也写着萨姆。",
+      "原来走失的兔子只有一只！"
+    ]
+  },
+  {
+    "title": "Two Names on a Door",
+    "titleZh": "门上的两个名字",
+    "question": "木门上为什么有两个一模一样的名字？",
+    "prompt": "为你想采访的人写一个问题。",
+    "starter": "When you were young, did you …",
+    "starterZh": "你小时候有没有……",
+    "lines": [
+      "I was writing a short [r2-20] of our village baker.",
+      "Did she [p-398] in the flat above the shop?",
+      "Her parents had managed to [p-55] five children in those two rooms.",
+      "When did they [p-366]?",
+      "She took me upstairs to see how the place had changed [p-423].",
+      "There were two names on the kitchen door, both hers.",
+      "She was about to [r1-165] and had just given the shop to her granddaughter, who shared her name.",
+      "I turned to a fresh page in my notebook.",
+      "Which baker was I writing about?"
+    ],
+    "zh": [
+      "我正在为村里的面包师写一篇小传。",
+      "她是在店铺楼上的公寓里长大的吗？",
+      "她的父母在那两个房间里养大了五个孩子。",
+      "他们是什么时候搬走的呢？",
+      "她带我上楼去看这些年来这里的变化。",
+      "厨房门上写了两个名字，都和她的名字一样。",
+      "她快退休了，刚把店交给了同名的孙女。",
+      "我把笔记本翻到新的一页。",
+      "我写的到底是哪位面包师呢？"
+    ]
+  },
+  {
+    "title": "The Little Stone Door",
+    "titleZh": "小石门",
+    "question": "城墙上的小门是给谁用的？",
+    "prompt": "提一个关于老建筑的问题。",
+    "starter": "I would like to know why …",
+    "starterZh": "我想知道为什么……",
+    "lines": [
+      "Our town may [p-17] its castle, but I love the little door below it.",
+      "It is set in an [r2-6] wall and barely reaches my knee.",
+      "Could it [p-7] the smallest door in town?",
+      "I asked an expert on local [r2-8].",
+      "She offered to [p-400] the passage behind it.",
+      "She said a little digging would [p-426].",
+      "We watched her brush away some sand.",
+      "A channel ran from the old kitchen to a pond.",
+      "The door had never been meant for feet, only for water."
+    ],
+    "zh": [
+      "我们镇也许因为城堡而出名，我却喜欢城堡下面的那扇小门。",
+      "小门嵌在古老的墙里，几乎够不到我的膝盖。",
+      "它能算是镇上最小的门吗？",
+      "我请教了一位研究本地建筑的专家。",
+      "她主动提出打开门后的通道。",
+      "她说值得往下挖一点。",
+      "我们看着她刷去了一些沙土。",
+      "一条水渠从旧厨房一直通到池塘。",
+      "原来这扇门从来就不是让人走的，它是让水流过的！"
+    ]
+  },
+  {
+    "title": "The Map in the Mirror",
+    "titleZh": "镜子里的地图",
+    "question": "为什么要背对着地图看路？",
+    "prompt": "推荐一个适合朋友参观的地方。",
+    "starter": "For a day out I recommend …",
+    "starterZh": "出去玩一天的话我推荐……",
+    "lines": [
+      "Dad promised to [p-221] for a final detective adventure.",
+      "We wanted a mystery [r1-192] of our town.",
+      "Could anyone [r1-150] a good guide?",
+      "A girl offered to [p-257] her grandfather's old printing shop.",
+      "The lines on a wooden board began to [p-344] the streets near my school.",
+      "But the river was on the wrong side!",
+      "The map was a mistake, [p-330].",
+      "The girl held a mirror beside the board.",
+      "Suddenly the river was in the right place and I could even read the name of my street."
+    ],
+    "zh": [
+      "爸爸答应带我们出去，进行最后一次侦探探险。",
+      "我们想在镇上来一次解谜游。",
+      "有人能推荐一位好向导吗？",
+      "一个女孩主动提出带我们参观她爷爷的老印刷店。",
+      "一块木板上的印迹开始让我想起学校附近的街道。",
+      "可是河在错误的那一边！",
+      "在我看来，这幅地图画错了。",
+      "女孩在木板旁举起一面镜子。",
+      "突然，河回到了正确的位置，我甚至能读出我家那条街的名字了。"
+    ]
   }
 ]

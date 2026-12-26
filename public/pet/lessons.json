@@ -888,5 +888,214 @@
       "我用英语描述了一下，朋友们马上猜出来了。",
       "忘掉的那个词就是“词典”！"
     ]
+  },
+  {
+    "title": "A Stage for a Mouse",
+    "titleZh": "小老鼠的舞台",
+    "question": "第一位观众为什么没买票？",
+    "prompt": "写一句话，说说你想演什么。",
+    "starter": "Our class could …",
+    "starterZh": "我们班可以……",
+    "lines": [
+      "On Monday we decided to [p-199] a play about a mouse.",
+      "The school [r1-85] was already full of chairs for a meeting.",
+      "Where else could we [p-142] without making too much noise?",
+      "I thought the garden might [p-19] a tiny theatre.",
+      "We hung a sheet between two trees and made seats out of logs.",
+      "Our show would [p-24] a kitchen, so I brought a piece of cheese.",
+      "Before we could [p-302] the first scene, the cheese moved.",
+      "A real mouse was having lunch behind the curtain!"
+    ],
+    "zh": [
+      "星期一，我们决定上演一出关于老鼠的戏。",
+      "学校礼堂里已经摆满了开会用的椅子。",
+      "还有什么地方能让我们玩得开心，又不会太吵呢？",
+      "我觉得花园也许适合搭个小剧场。",
+      "我们在两棵树之间挂了一条床单，用木头当座位。",
+      "这出戏的场景设在厨房里，所以我带来了一块奶酪。",
+      "我们还没来得及为第一幕做准备，奶酪就动了。",
+      "原来一只真老鼠正在幕布后面吃午饭！"
+    ],
+    "theme": "校园剧场开幕啦"
+  },
+  {
+    "title": "An Upside Down Ticket",
+    "titleZh": "倒过来的门票",
+    "question": "怎样让人一眼认出门票的正面？",
+    "prompt": "给你的演出设计一张票。",
+    "starter": "My ticket will …",
+    "starterZh": "我的门票会……",
+    "lines": [
+      "I offered to [r2-47] the tickets for our garden play.",
+      "Each ticket had to [p-20] an ordinary bus ticket.",
+      "I drew a mouse with long ears above the date.",
+      "My brother took one [r1-57] very seriously.",
+      "He said the tail should [p-35] the mouse, not the number six.",
+      "I told him to [p-170] the ticket again.",
+      "He turned it the right way up and began to laugh.",
+      "Now he wanted to [p-23] the project too.",
+      "His first job was to draw an arrow pointing up."
+    ],
+    "zh": [
+      "我主动提出给花园剧设计门票。",
+      "每张票都得和普通公交车票不一样。",
+      "我在日期上方画了一只长耳朵老鼠。",
+      "弟弟特别在意一个细节。",
+      "他说尾巴应该连在老鼠身上，不能接在数字六上。",
+      "我叫他再看看门票。",
+      "他把票转正，笑了起来。",
+      "现在他也想参与这个项目了。",
+      "他的第一项工作就是画一个向上的箭头。"
+    ]
+  },
+  {
+    "title": "A Voice Behind the Tree",
+    "titleZh": "树后的声音",
+    "question": "谁敢在全校面前学猫叫？",
+    "prompt": "写一件你想试又有点紧张的事。",
+    "starter": "I might …",
+    "starterZh": "我可能会……",
+    "lines": [
+      "I thought I would [p-3] speaking in front of the whole school.",
+      "My job was to [r1-17] at the window and shout for help.",
+      "You have to [p-9] funny voices to play a mouse.",
+      "Could I do that on stage?",
+      "My sister suggested that I [p-225] a different role.",
+      "The cat could [p-28] mice and hide behind a tree.",
+      "I tried a frightened little cry.",
+      "Everyone turned to [p-163] what they thought was a lost kitten.",
+      "Perhaps I could act after all!"
+    ],
+    "zh": [
+      "我以为自己会因为要在全校面前说话而紧张。",
+      "我的任务是出现在窗边，大声呼救。",
+      "要演老鼠，你得擅长模仿滑稽的声音。",
+      "我上了台能做到吗？",
+      "姐姐建议我换一个角色。",
+      "那只猫可以害怕老鼠，躲在树后面。",
+      "我试着怯生生地叫了一声。",
+      "大家都转身来照顾那只他们以为走丢了的小猫。",
+      "说不定我还真的能演戏呢！"
+    ]
+  },
+  {
+    "title": "The Loudest Rain",
+    "titleZh": "最响的雨",
+    "question": "没有下雨，舞台上怎么会有雨声？",
+    "prompt": "想一句制作音效的办法。",
+    "starter": "We could use …",
+    "starterZh": "我们可以用……",
+    "lines": [
+      "Our play needed a storm, but we wanted to [r1-27] getting wet.",
+      "I asked the sound team to [p-239] the music.",
+      "I had to [p-197] my bag before I could open the cupboard.",
+      "Something inside it began to rattle.",
+      "Could that noise [p-74] my lunch box?",
+      "I found a handful of dry peas in the bottom of my bag.",
+      "We decided to [p-196] the drums and shake the peas in a tin.",
+      "The audience would [p-12] our storm, especially if someone sneezed for thunder."
+    ],
+    "zh": [
+      "我们的戏里需要一场暴风雨，但又想避免淋湿。",
+      "我请音效组把音乐调小。",
+      "我得先放下书包才能打开橱柜。",
+      "包里有东西哗啦哗啦响了起来。",
+      "那声音会不会来自我的午餐盒？",
+      "我在书包底下找到了一把干豌豆。",
+      "我们决定收起鼓，在铁罐里摇豌豆。",
+      "要是再有人打个喷嚏当雷声，观众一定会惊叹于我们的暴风雨。"
+    ]
+  },
+  {
+    "title": "The Wrong Address",
+    "titleZh": "寄错地方的请柬",
+    "question": "为什么面包师带着一袋面粉来看戏？",
+    "prompt": "给一位特别的客人写句话。",
+    "starter": "I hope you can …",
+    "starterZh": "我希望你能……",
+    "lines": [
+      "I sent an [r1-100] to the baker across the road.",
+      "It said that we needed help in the kitchen on Friday.",
+      "I forgot to [r1-73] that it was a pretend kitchen.",
+      "When he arrived with flour, I thought I might [p-110].",
+      "He asked if we would [p-43] make a small change to the story.",
+      "Could the mouse [p-109] the bakery through a hole in a loaf?",
+      "We all liked the idea.",
+      "Now we just had to [p-111] the boy who was playing the loaf."
+    ],
+    "zh": [
+      "我给马路对面的面包师寄了一张请柬。",
+      "上面说星期五我们需要人来厨房帮忙。",
+      "我忘了解释那是个假厨房。",
+      "他带着面粉赶到时，我想自己可能惹麻烦了。",
+      "他问我们愿不愿意稍微改改故事。",
+      "老鼠能不能从一条面包上的洞钻进面包店？",
+      "我们都喜欢这个点子。",
+      "现在我们只需要联系上扮演面包的那个男孩。"
+    ]
+  },
+  {
+    "title": "The Last Dry Seat",
+    "titleZh": "最后一个干座位",
+    "question": "演出前真的下起雨来，戏还能演吗？",
+    "prompt": "写一句你会怎样改变计划。",
+    "starter": "If it rains, we can …",
+    "starterZh": "如果下雨，我们可以……",
+    "lines": [
+      "A real storm hit the garden just before our first show.",
+      "Our [r1-121] stared at the wet seats.",
+      "She wanted to [p-64] the play.",
+      "We could not [p-198] the show until Monday because our baker would be away.",
+      "Then I saw a dry bench beside the [r1-63] to the library.",
+      "The glass roof above it covered a long path.",
+      "We could [p-121] with the play there!",
+      "We moved the curtain and asked everyone to bring a cushion.",
+      "Only one person had to [p-243] getting wet.",
+      "The cat was still behind the tree."
+    ],
+    "zh": [
+      "首场戏就要开始时，花园里真的刮起了暴风雨。",
+      "组织者盯着湿漉漉的座位。",
+      "她想取消演出。",
+      "我们没法把戏推迟到星期一，因为那天面包师不在。",
+      "这时我看见图书馆入口旁有一条干燥的长椅。",
+      "长椅上方的玻璃顶棚盖住了一条长长的小路。",
+      "我们可以在那里照常演出！",
+      "我们把幕布搬了过去，请每个人带一个坐垫。",
+      "只有一个人还得担心被雨淋湿。",
+      "那只猫还在树后面呢。"
+    ]
+  },
+  {
+    "title": "The Extra Bow",
+    "titleZh": "多谢了一次幕",
+    "question": "谢幕时，谁抢走了掌声？",
+    "prompt": "说说你想把掌声送给谁。",
+    "starter": "I think people will …",
+    "starterZh": "我觉得大家会……",
+    "lines": [
+      "Dad promised to [r1-79] our play from the front row.",
+      "I hoped he would [p-13] my frightened cat.",
+      "When the mouse came out, I forgot my line.",
+      "I heard my sister whisper that I should [p-65].",
+      "I hid my face in my paws and began to shake.",
+      "I thought they would [p-10] my silence.",
+      "People thought I was acting!",
+      "A cat like that would [p-48] small children, Dad said afterwards.",
+      "We came out to bow [p-269] three times.",
+      "On the last bow, a real mouse ran across the stage and stole the show."
+    ],
+    "zh": [
+      "爸爸答应坐在前排拍下我们的戏。",
+      "我希望我演的胆小猫会给他留下深刻印象。",
+      "老鼠出场时，我忘了台词。",
+      "我听见姐姐小声提醒我继续演。",
+      "我用爪子捂住脸，开始发抖。",
+      "我以为他们会对我的沉默感到惊讶。",
+      "大家还以为我在演戏！",
+      "爸爸后来告诉我，那样的猫会很受小孩子欢迎。",
+      "我们出来鞠躬谢幕至少三次。",
+      "最后一次谢幕时，一只真老鼠跑过舞台，抢尽了风头。"
+    ]
   }
 ]

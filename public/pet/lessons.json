@@ -1302,5 +1302,208 @@
       "参观的人纷纷停下来说说我们的小猪。",
       "就连种出最大南瓜的农民，也在最有趣蔬菜比赛中投了它一票。"
     ]
+  },
+  {
+    "title": "The Smallest Stall",
+    "titleZh": "最小的摊位",
+    "question": "一个鞋盒能开店吗？",
+    "prompt": "给班级小摊想一个好点子。",
+    "starter": "At our stall we could …",
+    "starterZh": "在小摊上我们可以……",
+    "lines": [
+      "Our class wanted to [p-429] for a new reading corner.",
+      "We had to [p-300] a space at the Saturday market.",
+      "First we would [p-148] the market manager.",
+      "I did not [p-4] explaining our plan to her.",
+      "How could we [r1-12] a shop that fitted inside a shoe box?",
+      "My little brother offered to [p-365].",
+      "He opened the lid and handed the manager a tiny book of jokes.",
+      "She read the first page and laughed.",
+      "We had our stall and our first customer."
+    ],
+    "zh": [
+      "我们班想赚钱添置一个新的阅读角。",
+      "我们得申请周六集市的摊位。",
+      "首先，我们要和集市负责人开个会。",
+      "我没什么信心向她解释我们的计划。",
+      "一家装在鞋盒里的小店该怎么做广告呢？",
+      "弟弟主动来帮忙。",
+      "他打开盒盖，递给负责人一本迷你笑话书。",
+      "她看了第一页就笑了。",
+      "我们有了摊位，也有了第一位顾客。"
+    ],
+    "theme": "小镇周末集市"
+  },
+  {
+    "title": "A Penny for a Joke",
+    "titleZh": "一便士一个笑话",
+    "question": "为什么顾客想把笑话退回去？",
+    "prompt": "为小店写一个优惠活动。",
+    "starter": "This Saturday you can buy …",
+    "starterZh": "这周六你可以买……",
+    "lines": [
+      "We put our little books [p-357] beside the flower stall.",
+      "We wanted everyone to enjoy a good story [p-266].",
+      "My brother suggested [r1-1] for twins.",
+      "They could buy two books [p-265].",
+      "Would the deal [p-374] a pair of identical dogs too?",
+      "Their owner thought so and bought a book for each dog.",
+      "An hour later she came back for a [r1-153].",
+      "The dogs had eaten both books!",
+      "My brother gave her a penny back and wrote down his first true story."
+    ],
+    "zh": [
+      "我们把小书摆在花摊旁边出售。",
+      "我们希望大家都能花很少的钱读到好故事。",
+      "弟弟提议给双胞胎一项特别优惠。",
+      "他们买两本书可以打折。",
+      "这项优惠也适用于两只一模一样的狗吗？",
+      "主人觉得可以，给每只狗各买了一本。",
+      "一小时后，她回来要求退款。",
+      "两只狗把书都吃了！",
+      "弟弟退给她一便士，写下了自己的第一个真实故事。"
+    ]
+  },
+  {
+    "title": "A Bag of Whiskers",
+    "titleZh": "一袋胡须",
+    "question": "布袋里为什么传出呼噜声？",
+    "prompt": "说说收摊时你能帮什么忙。",
+    "starter": "I can help by …",
+    "starterZh": "我可以这样帮忙……",
+    "lines": [
+      "There were [p-342] bags under the market tables.",
+      "I stayed behind to [p-406] after lunch.",
+      "One blue bag seemed to [r1-48] a very noisy clock.",
+      "Did it [p-376] the woman who sold watches?",
+      "She shook her head and bent down to listen.",
+      "The clock began to purr.",
+      "We asked the stall holders not to [p-217] any more bags until we found the owner.",
+      "Only the baker would [p-47] a bag full of cat hair.",
+      "His missing kitten was fast asleep inside."
+    ],
+    "zh": [
+      "集市的桌子底下有好多袋子。",
+      "午饭后我留下来收拾。",
+      "一个蓝袋子里好像装着一只很吵的钟。",
+      "它属于那位卖手表的女士吗？",
+      "她摇摇头，弯下腰听了听。",
+      "那只钟竟然打起了呼噜。",
+      "我们请摊主们先别拿走其他袋子，等找到主人再说。",
+      "大概只有面包师会对一袋猫毛感到满意。",
+      "他走失的小猫正睡在袋子里。"
+    ]
+  },
+  {
+    "title": "The Borrowed Bell",
+    "titleZh": "借来的铃铛",
+    "question": "谁替小店付了押金？",
+    "prompt": "写写你想借什么以及怎样归还。",
+    "starter": "Could you lend me …",
+    "starterZh": "你能借给我……",
+    "lines": [
+      "Could the music shop [r1-105] us a bell for our stall?",
+      "The man on the phone asked me to [p-134] while he looked.",
+      "He had one, but we had to leave a [r1-55] of five pounds.",
+      "Who could I [p-388] for help?",
+      "Did Mum still [p-151] with the dentist next door?",
+      "I found her there and she lent me five pounds, which I promised to [p-189] that evening.",
+      "When I returned the bell, the man gave me my five pounds and a note.",
+      "The note said he loved our jokes."
+    ],
+    "zh": [
+      "乐器店能借给我们一个摆摊用的铃铛吗？",
+      "接电话的男子让我先别挂，他去找找。",
+      "他找到一个，但我们得交五英镑押金。",
+      "我可以找谁帮忙呢？",
+      "妈妈是不是还约了隔壁的牙医？",
+      "我在那里找到了她，她借给我五英镑，我答应当天晚上还给她。",
+      "还铃铛时，那人给了我我的五英镑和一张纸条。",
+      "纸条上说他很喜欢我们的笑话。"
+    ]
+  },
+  {
+    "title": "A Garden of Books",
+    "titleZh": "书签花园",
+    "question": "为什么书架上开满了花？",
+    "prompt": "写一句请大家支持阅读角的话。",
+    "starter": "Please help us …",
+    "starterZh": "请帮我们……",
+    "lines": [
+      "Would our teacher [p-336] a garden inside the market hall?",
+      "We asked for [r1-129] to borrow three empty shelves.",
+      "She said we must [p-184] keep the floor clean.",
+      "How could we [p-372] shoppers for help with our new reading corner?",
+      "We decided to [p-361] bookmarks shaped like flowers.",
+      "Anyone wishing to [r1-186] the project could bring a book and put a flower inside it.",
+      "By lunchtime all three shelves were in bloom.",
+      "And there was no mud on the floor!"
+    ],
+    "zh": [
+      "老师会赞成我们在集市大厅里建一座花园吗？",
+      "我们请求许可，想借三个空书架。",
+      "她说我们必须尽力保持地面清洁。",
+      "我们怎样才能请来逛集市的人帮忙建新的阅读角呢？",
+      "我们决定分发花朵形状的书签。",
+      "愿意支持这个计划的人可以带一本书来，在书里夹一朵花。",
+      "到了午饭时间，三个书架都开满了花。",
+      "地上一点泥巴也没有！"
+    ]
+  },
+  {
+    "title": "The Vanishing Cakes",
+    "titleZh": "会消失的蛋糕",
+    "question": "哪种蛋糕连盒子都能吃？",
+    "prompt": "介绍一道你想推荐的点心。",
+    "starter": "My favourite cake has …",
+    "starterZh": "我最喜欢的蛋糕有……",
+    "lines": [
+      "How did you first [p-154] our market?",
+      "We asked visitors this question beside the main [r2-14], a tower of tiny cakes.",
+      "Our town might soon [p-15] its disappearing cakes.",
+      "The baker offered [p-340] flavours, from lemon to purple carrot.",
+      "He [p-385] sell them in little paper boxes.",
+      "Now even the boxes were made of biscuit.",
+      "It was easy to [p-89] the idea.",
+      "One visitor ate the box first and then asked us for a bag to carry the cake home."
+    ],
+    "zh": [
+      "你最初是怎么听说我们集市的？",
+      "我们在集市最吸引人的地方，也就是一座小蛋糕塔旁，问来客这个问题。",
+      "我们镇可能很快就会因为会消失的蛋糕出名。",
+      "面包师提供了多种口味，从柠檬到紫胡萝卜都有。",
+      "他以前常把蛋糕装在小纸盒里卖。",
+      "现在连盒子都是饼干做的。",
+      "这个点子很容易让人喜欢上。",
+      "一位客人先吃完了盒子，又向我们要个袋子把蛋糕带回家。"
+    ]
+  },
+  {
+    "title": "The Last Laugh",
+    "titleZh": "最后一个笑话",
+    "question": "比赛中谁笑得最响？",
+    "prompt": "夸夸身边一个人的本领。",
+    "starter": "I think my friend can …",
+    "starterZh": "我觉得我的朋友能……",
+    "lines": [
+      "We held a joke [r2-33] to celebrate our new reading corner.",
+      "I thought I would [p-5] going first, but my knees shook.",
+      "People say I [p-224] my dad.",
+      "We both [p-149] forgetting the ends of jokes.",
+      "Would the audience [p-49] half a story?",
+      "I gave them a pencil each and asked them to finish it.",
+      "Dad wrote the funniest ending and laughed so hard that his chair shook.",
+      "Now I could [p-32] my first book, written by thirty people."
+    ],
+    "zh": [
+      "我们举行了一场笑话比赛，庆祝新阅读角落成。",
+      "我以为第一个上场会让我兴奋，可我的膝盖却在发抖。",
+      "大家都说我像爸爸。",
+      "我们俩都特别擅长忘掉笑话的结尾。",
+      "观众听到半个故事会满意吗？",
+      "我给每人一支铅笔，请他们续写。",
+      "爸爸写的结尾最有趣，他笑得连椅子都在抖。",
+      "现在我可以为自己的第一本书感到自豪了，它有三十位作者。"
+    ]
   }
 ]

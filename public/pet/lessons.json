@@ -1097,5 +1097,124 @@
       "我们出来鞠躬谢幕至少三次。",
       "最后一次谢幕时，一只真老鼠跑过舞台，抢尽了风头。"
     ]
+  },
+  {
+    "title": "A Visitor in a Jar",
+    "titleZh": "瓶子里的访客",
+    "question": "小小实验室里来了什么客人？",
+    "prompt": "写写你想观察的小动物。",
+    "starter": "I would like to study …",
+    "starterZh": "我想研究……",
+    "lines": [
+      "My sister and I turned our garden shed into a [r1-104].",
+      "We wanted to [p-67] with seeds and soil.",
+      "We never expected anyone else to [p-22] our work.",
+      "On Tuesday I noticed a small green [r2-39] inside an empty jar.",
+      "It seemed to [p-29] energy, jumping up the glass again and again.",
+      "I tipped the jar gently onto its side.",
+      "A tiny frog hopped out and sat on my shoe.",
+      "We thought it would [p-46] catching flies all morning.",
+      "It fell asleep instead."
+    ],
+    "zh": [
+      "我和姐姐把花园里的小棚子改成了实验室。",
+      "我们想用种子和泥土做实验。",
+      "我们没想到还会有谁对我们的工作感兴趣。",
+      "星期二，我注意到一个空瓶里有一只绿色的小生物。",
+      "它好像浑身是劲，一次又一次沿着玻璃往上跳。",
+      "我轻轻放倒了瓶子。",
+      "一只小青蛙跳了出来，坐在我的鞋上。",
+      "我们以为它整个上午都会忙着抓苍蝇。",
+      "结果它睡着了。"
+    ],
+    "theme": "后院里的科学家"
+  },
+  {
+    "title": "A Hotel for Beetles",
+    "titleZh": "甲虫旅馆",
+    "question": "谁在旅馆门口留下了牙印？",
+    "prompt": "给小动物安排一个住处。",
+    "starter": "Our little hotel could …",
+    "starterZh": "我们的小旅馆可以……",
+    "lines": [
+      "I wanted to [r1-38] sticks for a beetle hotel.",
+      "The wooden box had to [p-26] three rooms.",
+      "One room would [p-30] dry leaves.",
+      "I added a sign to welcome guests [p-254] beetles and spiders.",
+      "My sister thought no one would [p-322] that afternoon.",
+      "She was right.",
+      "The next morning something had eaten half the sign.",
+      "I began to [p-2] the size of our first guest.",
+      "Then I found three tiny snails asleep on the back of the card.",
+      "The only words left on the sign were Free Breakfast!"
+    ],
+    "zh": [
+      "我想收集树枝，给甲虫造一座旅馆。",
+      "木箱得分成三个房间。",
+      "其中一个房间要装满干树叶。",
+      "我加了一块牌子，欢迎甲虫和蜘蛛之类的客人。",
+      "妹妹觉得那天下午不会有谁搬进来。",
+      "她猜对了。",
+      "第二天早上，有什么东西吃掉了半块牌子。",
+      "我开始担心第一位客人的个头了。",
+      "接着我发现三只小蜗牛在卡片背面睡着了。",
+      "牌子上只剩下了“免费早餐”几个字！"
+    ]
+  },
+  {
+    "title": "Three Snails Turn Left",
+    "titleZh": "三只蜗牛向左转",
+    "question": "蜗牛究竟在朝哪里爬？",
+    "prompt": "猜一猜小动物会选哪条路。",
+    "starter": "I think the snail will …",
+    "starterZh": "我觉得蜗牛会……",
+    "lines": [
+      "We decided to [p-68] on the snails in our garden.",
+      "Would light [p-152] the direction they chose?",
+      "We put two cardboard tunnels on the grass near the [r2-59] of a flower bed.",
+      "One was dark inside and the other had a clear roof.",
+      "I thought the biggest snail would [p-41] choose the dark tunnel.",
+      "It moved [p-335] the others, then stopped.",
+      "All three turned left at exactly the same spot, just before the tunnels.",
+      "They seemed to [p-387] eat the lettuce beside my notebook!"
+    ],
+    "zh": [
+      "我们决定研究花园里的蜗牛。",
+      "光线会影响它们选择的方向吗？",
+      "我们在花坛边缘附近的草地上放了两条纸板隧道。",
+      "一条里面很暗，另一条有透明的顶。",
+      "我觉得最大的蜗牛很可能会选暗的那条。",
+      "它爬到了其他蜗牛前面，又停了下来。",
+      "就在隧道口前，三只蜗牛竟然都在同一个地方向左转。",
+      "看来它们更喜欢吃我笔记本旁边的生菜！"
+    ]
+  },
+  {
+    "title": "Dancing in the Dark",
+    "titleZh": "黑暗里的舞会",
+    "question": "花园的灯为什么要关一晚？",
+    "prompt": "想个保护夜行动物的办法。",
+    "starter": "At night we could …",
+    "starterZh": "晚上我们可以……",
+    "lines": [
+      "Our neighbours wanted to [p-114] the old light beside the pond.",
+      "I had never thought of light as a kind of [r1-133].",
+      "I began to [p-246] animals that need darkness.",
+      "Some bats, [p-309], avoid bright paths.",
+      "We agreed to [r1-188] the light for one evening and watch from the house.",
+      "At dusk we saw something that seemed to [p-94] the water.",
+      "It rose again with a flash of wings.",
+      "A bat was drinking on the wing, and another was dancing just above it."
+    ],
+    "zh": [
+      "邻居们想拆掉池塘旁边的旧灯。",
+      "我从没想过光也会是一种污染。",
+      "我开始阅读关于需要黑暗的动物的资料。",
+      "比如，有些蝙蝠会避开明亮的小路。",
+      "我们决定关一晚灯，从屋里观察。",
+      "天快黑时，我们看到有个东西似乎掉进了水里。",
+      "只见翅膀一闪，它又飞起来了。",
+      "原来一只蝙蝠边飞边喝水，还有一只就在它上方跳舞。"
+    ]
   }
 ]

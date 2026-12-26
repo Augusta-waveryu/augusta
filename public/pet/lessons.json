@@ -1919,5 +1919,208 @@
       "女孩在木板旁举起一面镜子。",
       "突然，河回到了正确的位置，我甚至能读出我家那条街的名字了。"
     ]
+  },
+  {
+    "title": "A Gate for Everyone",
+    "titleZh": "大家都能进的花园",
+    "question": "一条粉笔线帮大家发现了什么？",
+    "prompt": "想一个让花园更方便进出的办法。",
+    "starter": "At the entrance we could …",
+    "starterZh": "在入口处我们可以……",
+    "lines": [
+      "We drew a plan to [p-334] three parts.",
+      "Would there be enough [r1-179] for a pond?",
+      "Gran asked us to [r1-46] how people would get in.",
+      "The path was wide, but the narrow gate made [r1-5] difficult for anyone using a wheelchair.",
+      "How could we [r1-50] the club to change it?",
+      "We drew the entrance in chalk and invited everyone to push a large wheelbarrow through.",
+      "Nobody managed it.",
+      "That afternoon we voted to [p-418] a much wider one."
+    ],
+    "zh": [
+      "我们画了张图，打算把花园分成三个部分。",
+      "地方够挖一个池塘吗？",
+      "奶奶让我们考虑大家要怎样进来。",
+      "小路很宽，但门很窄，坐轮椅的人很难进出。",
+      "怎样才能说服俱乐部改造这扇门？",
+      "我们用粉笔画出入口，请大家推着一辆大手推车穿过去。",
+      "谁都没成功。",
+      "当天下午我们投票决定把门换成宽得多的一扇。"
+    ],
+    "theme": "我们的小花园"
+  },
+  {
+    "title": "A Row of Socks",
+    "titleZh": "一排袜子",
+    "question": "小苗为什么从袜子里钻出来？",
+    "prompt": "说说你想种什么。",
+    "starter": "If I had a garden, I would grow …",
+    "starterZh": "如果有个花园，我想种……",
+    "lines": [
+      "We had one hour to [r1-136] the soil for planting.",
+      "Dad said the [r1-144] of the soil mattered more than the size of the seeds.",
+      "I was about to [p-204] little holes when six hungry pigeons landed.",
+      "How could we [p-313] eating everything?",
+      "My brother suggested covering each hole with an old sock.",
+      "I did not [r1-71] his plan to work.",
+      "But the following week every plant was growing [r1-142].",
+      "Each sock had a hole in the toe, just big enough for a little green leaf."
+    ],
+    "zh": [
+      "我们有一小时整地，准备播种。",
+      "爸爸说土壤的质量比种子的大小更重要。",
+      "我正要把种子放进小坑里，六只饥饿的鸽子飞落下来。",
+      "怎样才能防止鸟儿把种子吃光呢？",
+      "弟弟提议用旧袜子盖住每个小坑。",
+      "我没指望这个办法会成功。",
+      "可是到了下一周，每棵苗都长得好好的。",
+      "每只袜子的脚尖都有个洞，刚好够一片小绿叶钻出来。"
+    ]
+  },
+  {
+    "title": "The Purple Patch",
+    "titleZh": "紫色的一角",
+    "question": "我们用什么办法选出蜜蜂喜欢的花？",
+    "prompt": "为花园选一种植物并说明理由。",
+    "starter": "I would choose this plant because …",
+    "starterZh": "我会选这种植物，因为……",
+    "lines": [
+      "We wanted to [p-417] food from spring to autumn.",
+      "Which flowers would be [r1-183] for our sunny corner?",
+      "It was [r1-49] to order plants online.",
+      "But every [r2-45] promised hundreds of visitors.",
+      "We took a notebook to the park instead.",
+      "My job was to [p-415] the pictures in our guide.",
+      "My brother counted the bees on each type of flower.",
+      "After three visits we made our [r1-37].",
+      "The purple flowers won, although one very busy bee may have voted twice."
+    ],
+    "zh": [
+      "我们想从春到秋都给蜜蜂提供食物。",
+      "哪些花适合我们阳光充足的那个角落？",
+      "网上订植物很方便。",
+      "可每份介绍都说能吸引成百上千的小访客。",
+      "于是我们带着笔记本去了公园。",
+      "我的任务是把叶子和指南里的图片作比较。",
+      "弟弟数每种花上的蜜蜂。",
+      "去了三次后，我们作出了选择。",
+      "紫色的花赢了，尽管有一只大忙蜂可能投了两票。"
+    ]
+  },
+  {
+    "title": "A Splash at Dusk",
+    "titleZh": "傍晚的扑通声",
+    "question": "池塘边的响声是谁弄出来的？",
+    "prompt": "写一句向工作人员求助的话。",
+    "starter": "Could you please help me find …",
+    "starterZh": "您能帮我找找……",
+    "lines": [
+      "I heard a splash as I began to [p-378] the garden gate.",
+      "It was nearly dark, and I had remembered to [p-56].",
+      "A yellow shape was caught in the reeds.",
+      "Did we need to [p-314] the pond?",
+      "I stayed on the path and called the park [r1-182].",
+      "A ranger came to [r1-21] us with a long net.",
+      "I was [r1-82] for her help, even when the duck turned out to be made of rubber.",
+      "A small boy was even happier to see it."
+    ],
+    "zh": [
+      "我正往花园门口走，听见扑通一声。",
+      "天快黑了，好在我记得随身带手电筒。",
+      "一团黄色的东西卡在芦苇丛里。",
+      "我们得从池塘里救出一只鸭子吗？",
+      "我留在小路上，打电话给公园工作人员。",
+      "一位巡护员带着长柄网赶来帮忙。",
+      "尽管最后发现那是只橡皮鸭，我还是很感激她的帮助。",
+      "有个小男孩见到鸭子更开心。"
+    ]
+  },
+  {
+    "title": "The Early Club",
+    "titleZh": "清晨俱乐部",
+    "question": "闹钟响了，为什么还是迟到了？",
+    "prompt": "给等你的朋友写一句道歉的话。",
+    "starter": "I am sorry I …",
+    "starterZh": "很抱歉我……",
+    "lines": [
+      "I promised to [r1-25] the first meeting of our morning garden club.",
+      "Could I [p-386] jobs before breakfast?",
+      "I set my alarm for seven, but it rang inside a drawer full of socks.",
+      "By the time I arrived, our leader was ready to [r1-31] the meeting.",
+      "I hurried over to [p-375].",
+      "She accepted my [r1-16].",
+      "She said she could [r1-80] me on one condition.",
+      "I had to bring the alarm clock to the garden the next morning.",
+      "She wanted to test it on the sleepy cat."
+    ],
+    "zh": [
+      "我答应参加清晨园艺俱乐部的第一次会议。",
+      "我能习惯在早餐前干活吗？",
+      "我把闹钟定在七点，可它在装满袜子的抽屉里响了。",
+      "等我赶到时，负责人都准备取消会议了。",
+      "我赶忙过去为迟到向她道歉。",
+      "她接受了我的道歉。",
+      "她说可以原谅我，但有一个条件。",
+      "第二天早上我得把闹钟带到花园里。",
+      "她想拿那只瞌睡猫试试闹钟。"
+    ]
+  },
+  {
+    "title": "A Diary in Pictures",
+    "titleZh": "图画日记",
+    "question": "为什么奶奶在日记里画了把勺子？",
+    "prompt": "用一句话记下今天的发现。",
+    "starter": "Today I noticed …",
+    "starterZh": "今天我注意到……",
+    "lines": [
+      "Gran used to [p-425] in a cottage beside the garden.",
+      "She kept a [r1-151] of every seed she planted.",
+      "The first [r1-64] in her diary was a drawing of a spoon.",
+      "I asked if I could show it during my school [r1-137].",
+      "She laughed and told me why she drew it.",
+      "In the margin I found a question and an answer in her handwriting.",
+      "What if I [p-421] one day?",
+      "That picture will always [r1-157] me of my first gardening tool.",
+      "She had planted a whole row of beans with a teaspoon."
+    ],
+    "zh": [
+      "奶奶以前独自住在花园旁的小屋里。",
+      "她把自己种下的每一粒种子都记录了下来。",
+      "日记的第一则是一幅勺子的画。",
+      "我问她能不能在学校做展示时用这幅画。",
+      "她笑着告诉我为什么画它。",
+      "我在页边找到了她亲笔写下的一问一答。",
+      "要是有一天我失去记忆怎么办？",
+      "那幅画总会让我想起第一件园艺工具。",
+      "她曾用一把茶匙种下整整一排豆子。"
+    ]
+  },
+  {
+    "title": "A Feast on the Grass",
+    "titleZh": "草地上的大餐",
+    "question": "谁最先尝到了花园里的豆子？",
+    "prompt": "计划一次野餐，写出你会带的食物。",
+    "starter": "For our picnic I will bring …",
+    "starterZh": "野餐时我要带……",
+    "lines": [
+      "We decided to [p-144] beside the new pond.",
+      "The whole club would [p-100] to taste our first beans.",
+      "Gran offered to [r1-6] the youngest children on a walk round the beds.",
+      "I had to [r1-170] the biggest beans for lunch.",
+      "We planned to [p-116] the rest to our neighbours.",
+      "Then I noticed a neat little hole in one pod.",
+      "Inside was a tiny green caterpillar enjoying one [r1-124] part of the meal.",
+      "It had eaten the middle of every bean and left the skins for us."
+    ],
+    "zh": [
+      "我们决定在新池塘边野餐。",
+      "整个俱乐部要聚在一起品尝头一批豆子。",
+      "奶奶主动提出陪最小的孩子们绕着菜畦散步。",
+      "我得挑出最大的豆子当午饭。",
+      "剩下的我们打算送给邻居。",
+      "这时我发现一只豆荚上有个整齐的小洞。",
+      "里面有条绿色的小毛毛虫，正在享用这顿饭中特定的部分。",
+      "它把每颗豆子的芯都吃了，留下豆皮给我们。"
+    ]
   }
 ]
